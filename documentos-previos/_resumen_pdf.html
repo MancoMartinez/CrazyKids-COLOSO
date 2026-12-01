@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>CrazyKids — Resumen del Sistema</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: #1d2433;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    background: #fff;
+  }
+  .page-header {
+    border-bottom: 1px solid #c9c2b1;
+    padding-bottom: 14pt;
+    margin-bottom: 22pt;
+  }
+  .eyebrow {
+    font-size: 8pt;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: #b14a3a;
+    font-weight: 600;
+    margin-bottom: 8pt;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 300;
+    font-size: 28pt;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 10pt;
+  }
+  h1 em { font-style: italic; color: #b14a3a; }
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12pt;
+    color: #4a5266;
+    font-weight: 300;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16pt;
+    margin: 22pt 0 10pt;
+    color: #1d2433;
+    border-bottom: 1px solid #d8d1c2;
+    padding-bottom: 6pt;
+  }
+  h2 .num {
+    font-style: italic;
+    color: #b14a3a;
+    font-weight: 400;
+    margin-right: 10pt;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 12pt;
+    margin: 14pt 0 6pt;
+    color: #1d2433;
+  }
+  p { margin-bottom: 8pt; color: #2a3142; }
+  p.lead {
+    font-family: 'Fraunces', serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    color: #4a5266;
+    font-weight: 300;
+    margin-bottom: 10pt;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 14pt;
+    font-size: 9.5pt;
+  }
+  th {
+    text-align: left;
+    background: #f5f1ea;
+    border-bottom: 1.5px solid #1d2433;
+    padding: 7pt 9pt;
+    font-size: 8pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #1d2433;
+    font-weight: 600;
+  }
+  td {
+    padding: 7pt 9pt;
+    border-bottom: 1px solid #e6dfd0;
+    vertical-align: top;
+  }
+  td strong { font-family: 'Fraunces', serif; font-weight: 500; font-size: 10.5pt; }
+  tr:last-child td { border-bottom: none; }
+
+  .flow-steps {
+    counter-reset: step;
+    margin: 8pt 0 14pt;
+  }
+  .flow-step {
+    display: grid;
+    grid-template-columns: 28pt 1fr;
+    gap: 14pt;
+    padding: 9pt 0;
+    border-bottom: 1px solid #e6dfd0;
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14pt;
+    color: #b14a3a;
+    line-height: 1;
+    padding-top: 2pt;
+  }
+  .step-body strong {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 11.5pt;
+    margin-bottom: 2pt;
+    color: #1d2433;
+  }
+  .step-body span {
+    font-size: 10pt;
+    color: #4a5266;
+    line-height: 1.5;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18pt;
+  }
+
+  .callout {
+    background: #f5f1ea;
+    border-left: 3px solid #b14a3a;
+    padding: 12pt 14pt;
+    margin: 12pt 0;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11pt;
+    color: #2a3142;
+    line-height: 1.5;
+  }
+
+  ul.clean {
+    list-style: none;
+    margin: 6pt 0 12pt;
+  }
+  ul.clean li {
+    padding: 5pt 0 5pt 16pt;
+    position: relative;
+    font-size: 10pt;
+    color: #2a3142;
+    line-height: 1.5;
+    border-bottom: 1px dotted #d8d1c2;
+  }
+  ul.clean li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: #b14a3a;
+    font-weight: 600;
+  }
+  ul.clean li:last-child { border-bottom: none; }
+  ul.clean li strong {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 10.5pt;
+    color: #1d2433;
+  }
+
+  .doc-footer {
+    margin-top: 24pt;
+    padding-top: 12pt;
+    border-top: 1px solid #c9c2b1;
+    font-size: 8pt;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #8b8578;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .closing {
+    background: #1d2433;
+    color: #fbf8f2;
+    padding: 18pt 20pt;
+    margin-top: 20pt;
+    border-radius: 2pt;
+  }
+  .closing h3 {
+    color: #fbf8f2;
+    font-size: 13pt;
+    margin-top: 0;
+  }
+  .closing h3 em { color: #e8c8bf; font-style: italic; }
+  .closing p {
+    color: rgba(251,248,242,.8);
+    font-family: 'Fraunces', serif;
+    font-size: 11pt;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* Avoid awkward page breaks */
+  h2, h3 { page-break-after: avoid; }
+  table, .flow-step, .callout { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="eyebrow">CrazyKids · Documento de resumen</div>
+  <h1>Cómo funciona el sistema de <em>WhatsApp y CRM.</em></h1>
+  <div class="subtitle">Plataformas utilizadas, recorrido del cliente, y lo que se construyó para que todo conecte.</div>
+</div>
+
+<p class="lead">Un sistema que recibe a cada cliente por WhatsApp, lo atiende con el tono de la marca, captura su información, y la entrega organizada al equipo de ventas en un panel privado. Funciona las veinticuatro horas, sin que nadie tenga que copiar datos a mano.</p>
+
+<!-- SECCION 1 -->
+<h2><span class="num">I</span>Las plataformas que se usan</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%">Plataforma</th>
+      <th style="width:25%">Para qué sirve</th>
+      <th>Qué hace dentro del sistema</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>WhatsApp Cloud API</strong><br><span style="font-size:9pt;color:#8b8578;">de Meta</span></td>
+      <td>Canal oficial de WhatsApp para negocios</td>
+      <td>Es por donde llegan y salen todos los mensajes. CrazyKids tiene un número oficial registrado en Meta, y este servicio es el que permite que un sistema automático lo conteste.</td>
+    </tr>
+    <tr>
+      <td><strong>Fly.io</strong></td>
+      <td>Servidor donde vive el sistema</td>
+      <td>Es la "casa" donde corre el bot y el CRM. Pequeño, eficiente, encendido siempre. Desde acá se pueden ver registros, métricas y reiniciar si hace falta.</td>
+    </tr>
+    <tr>
+      <td><strong>Publuu</strong></td>
+      <td>Catálogo digital</td>
+      <td>El catálogo de CrazyKids en formato flip-book interactivo. El bot envía el enlace cuando el cliente lo necesita.</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub</strong></td>
+      <td>Custodia del código fuente</td>
+      <td>Guarda todas las versiones del sistema. Si algo se rompe, se puede volver a una versión anterior.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">El sistema corre en un solo servidor. Una sola casa para el bot y para el CRM. Eso lo hace simple de mantener y barato de operar.</div>
+
+<!-- SECCION 2 -->
+<h2><span class="num">II</span>Cómo funciona, paso por paso</h2>
+
+<h3>El cliente escribe al WhatsApp</h3>
+
+<div class="flow-steps">
+  <div class="flow-step">
+    <div class="step-num">01</div>
+    <div class="step-body">
+      <strong>Bienvenida y nombre</strong>
+      <span>El bot saluda con calidez y pregunta con quién está hablando. Un solo mensaje, sin frialdad.</span>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="step-num">02</div>
+    <div class="step-body">
+      <strong>Tipo de cliente</strong>
+      <span>Pregunta si es compra por unidad o mayorista. La primera lo deriva al asesor con el catálogo. La segunda continúa con tres preguntas más.</span>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="step-num">03</div>
+    <div class="step-body">
+      <strong>Ciudad</strong>
+      <span>Solo a mayoristas. Permite coordinar envíos y entender la cobertura geográfica.</span>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="step-num">04</div>
+    <div class="step-body">
+      <strong>¿Ya compró antes?</strong>
+      <span>Distingue clientes nuevos de recurrentes desde el primer contacto.</span>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="step-num">05</div>
+    <div class="step-body">
+      <strong>Urgencia del pedido</strong>
+      <span>Esta semana, este mes o solo explorando. Le dice al asesor a quién llamar primero.</span>
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="step-num">06</div>
+    <div class="step-body">
+      <strong>Cierre con el catálogo y aviso al asesor</strong>
+      <span>El bot envía el catálogo, se despide y notifica al vendedor por WhatsApp con un link directo al lead en el CRM.</span>
+    </div>
+  </div>
+</div>
+
+<h3>El equipo de ventas gestiona los leads en el CRM</h3>
+
+<p>Cada lead que captura el bot aparece automáticamente en el CRM como una tarjeta. El asesor entra desde cualquier navegador con su contraseña y trabaja sobre un tablero estilo Kanban con once etapas: desde "Nuevo lead" hasta "Venta exitosa" o "Cliente recurrente".</p>
+
+<ul class="clean">
+  <li><strong>Mover una tarjeta de etapa</strong> arrastrándola con el mouse. Sin formularios.</li>
+  <li><strong>Abrir la ficha del cliente</strong> y ver todo lo que el bot capturó.</li>
+  <li><strong>Agregar notas y correo</strong> que se guardan solos al salir del campo.</li>
+  <li><strong>Escribir por WhatsApp</strong> con un clic, desde el mismo panel.</li>
+  <li><strong>Buscar a cualquier cliente</strong> por nombre, teléfono o ciudad.</li>
+  <li><strong>Ver todo en tiempo real:</strong> si un asesor mueve un lead, los demás lo ven sin recargar.</li>
+</ul>
+
+<!-- SECCION 3 -->
+<h2><span class="num">III</span>Qué se construyó para lograr el resultado</h2>
+
+<p class="lead">El sistema está hecho a medida. No es una herramienta comprada que se adapta; es una solución pensada para cómo CrazyKids vende.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:35%">Pieza construida</th>
+      <th>Qué resuelve para el negocio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Bot conversacional con memoria</strong></td>
+      <td>Recuerda en qué punto de la conversación quedó cada cliente. Si vuelve mañana, sabe si ya le preguntó el nombre o si está esperando la ciudad. Nada se repite.</td>
+    </tr>
+    <tr>
+      <td><strong>Mensajes editables sin código</strong></td>
+      <td>Todos los textos del bot están en un solo archivo. Cambiar la bienvenida o las opciones del menú no requiere tocar lógica.</td>
+    </tr>
+    <tr>
+      <td><strong>Notificación al asesor</strong></td>
+      <td>Cuando un lead termina el flujo, el bot le manda un WhatsApp al vendedor con un enlace directo a su ficha. Cero copy-paste.</td>
+    </tr>
+    <tr>
+      <td><strong>CRM tipo Kanban</strong></td>
+      <td>Once etapas de venta visualmente claras. El asesor sabe en qué momento está cada cliente con un vistazo.</td>
+    </tr>
+    <tr>
+      <td><strong>Actualización en tiempo real</strong></td>
+      <td>Varios asesores pueden trabajar en el tablero al mismo tiempo. Los movimientos de uno son visibles para los demás al instante.</td>
+    </tr>
+    <tr>
+      <td><strong>Silencio inteligente</strong></td>
+      <td>Después de capturar al cliente, el bot guarda silencio durante treinta minutos para no pisar la conversación humana del asesor.</td>
+    </tr>
+    <tr>
+      <td><strong>Reactivación automática</strong></td>
+      <td>Si un cliente queda en silencio por siete días o más, el bot lo vuelve a engancharse con un menú de opciones para reabrir el diálogo.</td>
+    </tr>
+    <tr>
+      <td><strong>Verificación de seguridad</strong></td>
+      <td>Cada mensaje que recibe el bot se valida con la firma oficial de Meta. Es imposible inyectar mensajes falsos desde fuera.</td>
+    </tr>
+    <tr>
+      <td><strong>Protección contra duplicados</strong></td>
+      <td>Si WhatsApp reenvía un mensaje por error, el bot lo reconoce y no contesta dos veces.</td>
+    </tr>
+    <tr>
+      <td><strong>Pruebas automáticas</strong></td>
+      <td>Más de sesenta pruebas verifican que el flujo funcione antes de cada publicación. Permite mejorar el sistema sin riesgo de romper lo que ya andaba.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECCION 4 -->
+<h2><span class="num">IV</span>Lo que esto significa, en términos de operación</h2>
+
+<div class="two-col">
+  <ul class="clean">
+    <li><strong>Atención 24 horas</strong> sin contratar personal nocturno.</li>
+    <li><strong>Cero leads perdidos</strong> entre chats sin leer.</li>
+    <li><strong>Priorización automática:</strong> el asesor ve primero a quien necesita el pedido esta semana.</li>
+    <li><strong>Historia completa</strong> de cada cliente en una ficha, no en cuarenta mensajes.</li>
+  </ul>
+  <ul class="clean">
+    <li><strong>Tono de marca</strong> consistente en cada conversación, sin importar quién responda.</li>
+    <li><strong>Datos propios:</strong> la información vive en un servidor de CrazyKids, no en una herramienta de terceros.</li>
+    <li><strong>Costo bajo:</strong> infraestructura cercana a cero mensual.</li>
+    <li><strong>Crece con el negocio:</strong> agregar etapas, textos o automatizaciones es directo.</li>
+  </ul>
+</div>
+
+<div class="closing">
+  <h3>El resumen, <em>en una frase.</em></h3>
+  <p>El cliente escribe. El bot atiende y califica. El CRM organiza. El asesor cierra la venta. Cuatro actores, un solo recorrido, sin trabajo manual entre medias.</p>
+</div>
+
+<div class="doc-footer">
+  <span>CrazyKids · Resumen del sistema</span>
+  <span>Mayo 2026</span>
+</div>
+
+</body>
+</html>

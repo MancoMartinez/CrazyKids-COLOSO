@@ -1,0 +1,55 @@
+# fly.toml — configuración de despliegue en Fly.io
+# Reemplaza "crazykids-bot" con el nombre que elijas al hacer `fly launch`.
+
+app = "crazykids-bot"
+primary_region = "iad"  # Virginia — región más estable en free tier
+
+[build]
+
+[env]
+  LOG_JSON = "true"
+  LOG_LEVEL = "INFO"
+
+# Las siguientes variables se definen como secrets (nunca en este archivo):
+#   fly secrets set WHATSAPP_TOKEN=...
+#   fly secrets set WHATSAPP_PHONE_ID=...
+#   fly secrets set WHATSAPP_VERIFY_TOKEN=...
+#   fly secrets set WHATSAPP_APP_SECRET=...
+#   fly secrets set VENDOR_PHONE=...
+#   fly secrets set CATALOG_URL=...
+#   fly secrets set STORE_ADDRESS=...
+#   fly secrets set STORE_MAPS_URL=...
+
+[[mounts]]
+  source = "crazykids_data"
+  destination = "/data"
+
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+    force_https = true
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [services.concurrency]
+    type = "requests"
+    hard_limit = 25
+    soft_limit = 20
+
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "10s"
+    grace_period = "30s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

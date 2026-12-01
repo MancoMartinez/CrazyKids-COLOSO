@@ -1,0 +1,14 @@
+export const chapters = [
+  ['inicio', 'La oportunidad'], ['mercado', 'El contexto'], ['base', 'La base actual'], ['sistema', 'La operación'], ['equipo', 'El equipo'], ['ruta', 'La implementación'], ['impacto', 'El impacto'], ['decision', 'El siguiente paso'], ['fuentes', 'Las fuentes'],
+];
+export const sources = [
+  { name: 'DANE', title: 'Estadísticas Vitales 2025', text: '433.678 nacimientos en 2025. Cifra preliminar. Caída de 4,5 % frente a 2024. Serie 2016 a 2025. Boletín del 20 de marzo de 2026.', url: 'https://www.dane.gov.co/files/operaciones/EEVV/2026/20-mar-2026/bol-EEVV-IIsem2025pr.pdf' },
+  { name: 'Expert Market Research', title: 'Colombia Children’s Clothing Market', text: 'Estimación de USD 1.400 millones en 2025. Proyección de USD 1.830 millones para 2035. Crecimiento anual compuesto estimado de 2,70 %. El editor presenta valores indicativos.', url: 'https://www.expertmarketresearch.com/reports/colombia-childrens-clothing-market' },
+];
+export const phases = [
+  { number: '01', title: 'Activa el circuito real', owner: 'Crazy Kids + desarrollo', text: 'Carga productos y fotos. Sustituye el PDF por el enlace personal. Confirma la publicación de la app de Meta.', deliverable: 'Un mayorista externo completa un pedido con referencias reales.', dependencies: 'Maestro de productos, responsable del catálogo y acceso de administración en Meta.' },
+  { number: '02', title: 'Abre el catálogo al mercado', owner: 'Marca + desarrollo', text: 'Asigna dominio. Publica fichas por referencia. Comparte productos desde redes y ferias.', deliverable: 'Cada referencia cuenta con un enlace público y una ruta al pedido mayorista.', dependencies: 'Dominio, fotografía y contenido de las referencias.' },
+  { number: '03', title: 'Recupera conversaciones', owner: 'Comercial + desarrollo', text: 'Consulta pedidos desde WhatsApp. Activa recordatorios de cotización y repetición de compra.', deliverable: 'Una cotización pendiente activa seguimiento. El cliente consulta el estado de su pedido.', dependencies: 'Reglas de contacto, consentimiento y plantillas aprobadas por Meta.' },
+  { number: '04', title: 'Coordina la operación', owner: 'Dirección + operaciones', text: 'Asigna usuarios y metas. Activa alertas, pronóstico, exportación y seguimiento del despacho.', deliverable: 'Cada pedido tiene responsable, siguiente tarea e historial hasta la entrega.', dependencies: 'Roles del equipo, metas, tiempos de atención y política de despacho.' },
+  { number: '05', title: 'Conecta inventario y facturación', owner: 'Contabilidad + desarrollo', text: 'Relaciona el pedido confirmado con existencias y documentos contables.', deliverable: 'El sistema intercambia un pedido de prueba con el software elegido.', dependencies: 'Software contable definido, acceso a integración y reglas de inventario. Requiere alcance y estimación propios.' },
+];

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#3939FF">
+<link rel="icon" type="image/png" href="/static/ck-icon.png">
+<title>Catálogo Mayorista · Crazy Kids</title>
+<script>
+  // Se aplica antes del primer paint para que no haya destello blanco.
+  (function(){ document.documentElement.setAttribute('data-theme', localStorage.getItem('ck-theme') || 'light'); })();
+</script>
+<link rel="stylesheet" href="/static/ck.css">
+<script src="/static/ck-prendas.js"></script>
+<style>
+  html, body { height: 100%; }
+  html { overflow-x: hidden; }
+  body { padding-bottom: 92px; }
+
+  /* ── Cabecera ──────────────────────────────────────────────────────── */
+  #top {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  #topbar {
+    height: 58px; display: flex; align-items: center; gap: 10px;
+    padding: 0 16px; max-width: 1180px; margin: 0 auto;
+  }
+
+  /* El héroe es donde el estallido del logo se vuelve arquitectura: los
+     rayos salen del borde izquierdo, detrás del titular. */
+  #hero {
+    position: relative; overflow: hidden;
+    padding: 30px 16px 26px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  #hero-inner { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
+  #hero::before {
+    content: ''; position: absolute; z-index: 0;
+    left: -180px; top: 50%; width: 520px; height: 520px;
+    transform: translateY(-50%);
+    background: repeating-conic-gradient(from 0deg at 50% 50%,
+      var(--accent) 0deg 1.1deg, transparent 1.1deg 13deg);
+    opacity: .07;
+    mask-image: radial-gradient(closest-side, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 78%);
+    pointer-events: none;
+  }
+  #hero::after {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(600px 240px at 88% 120%, var(--accent2-soft), transparent 70%);
+  }
+  #hero h1 { max-width: 15ch; margin: 10px 0 12px; }
+
+  /* ── Filtros ───────────────────────────────────────────────────────── */
+  #filtros {
+    position: sticky; top: 58px; z-index: 55;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  #filtros-inner { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  #buscador { position: relative; }
+  #buscador svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text3); pointer-events: none; }
+  #buscador input { padding-left: 36px; }
+  .fila-pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; min-width: 0; }
+
+  /* ── Grilla ────────────────────────────────────────────────────────── */
+  #grid-wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 720px) { #grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; } }
+
+  .prod {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), border-color .2s;
+  }
+  .prod:hover { transform: translateY(-3px); box-shadow: var(--sh-md); border-color: var(--line2); }
+  .prod.en-carrito { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--sh-sm); }
+  .prod-body { padding: 11px 12px 13px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .prod-nombre {
+    font-family: var(--font-display); font-weight: 600; font-size: 13.5px;
+    line-height: 1.25; letter-spacing: -.015em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .prod-precio { font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .prod-pie { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .prod-badge-cant {
+    position: absolute; right: 8px; bottom: 8px;
+    min-width: 26px; height: 26px; padding: 0 8px;
+    border-radius: 99px; background: var(--brand-grad); color: #fff;
+    font-family: var(--font-display); font-weight: 800; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: var(--sh-brand); font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Hoja inferior (detalle y carrito) ─────────────────────────────── */
+  .sheet-bg {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(10,9,22,.5);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none; transition: opacity .25s var(--ease);
+  }
+  .sheet-bg.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; z-index: 201;
+    left: 0; right: 0; bottom: 0;
+    max-height: 92vh;
+    background: var(--surface);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    box-shadow: var(--sh-lg);
+    transform: translateY(101%);
+    transition: transform .34s var(--ease-out);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sheet.open { transform: none; }
+  @media (min-width: 760px) {
+    .sheet { left: 50%; right: auto; bottom: 0; width: 640px; transform: translate(-50%, 101%); max-height: 88vh; }
+    .sheet.open { transform: translate(-50%, 0); }
+  }
+  .sheet-head {
+    position: relative; flex-shrink: 0;
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-head::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background: var(--brand-grad); }
+  .sheet-grip { width: 38px; height: 4px; border-radius: 99px; background: var(--line3); margin: 0 auto 12px; }
+  .sheet-body { overflow-y: auto; padding: 16px 18px 20px; flex: 1; -webkit-overflow-scrolling: touch; }
+  .sheet-foot {
+    flex-shrink: 0; padding: 13px 18px;
+    padding-bottom: calc(13px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  /* ── Matriz talla × color ──────────────────────────────────────────────
+     Es el patrón estándar del mayoreo textil: el comprador no pide "una
+     camiseta", pide una curva repartida entre tallas de un color. La grilla
+     lo hace en una pantalla en vez de en veinte mensajes de WhatsApp. */
+  .matriz { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .matriz th, .matriz td { padding: 0; }
+  .matriz thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--surface);
+    padding: 0 0 8px;
+    font-family: var(--font-display); font-size: 10px; font-weight: 800;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--text3);
+    text-align: center;
+  }
+  .matriz thead th:first-child { text-align: left; padding-left: 2px; }
+  .matriz tbody td { padding: 3px 3px; }
+  .matriz .col-color {
+    padding-right: 10px;
+    font-size: 12px; font-weight: 600; color: var(--text2);
+    white-space: nowrap; min-width: 92px;
+  }
+  .celda {
+    width: 100%; min-width: 42px; height: 38px;
+    text-align: center;
+    border: 1px solid var(--line2);
+    border-radius: var(--r-xs);
+    background: var(--surface2);
+    font-family: var(--font-display); font-weight: 700; font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    -moz-appearance: textfield;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .celda::-webkit-outer-spin-button, .celda::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .celda:focus { outline: none; border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .celda.lleno { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+  .fila-total { font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--text2); text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* Semáforo de curva: la regla comercial hecha visible mientras se pide,
+     no un error después de enviar. */
+  #curva-aviso {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 13px; border-radius: var(--r-sm);
+    font-size: 12.5px; font-weight: 500;
+    background: var(--warn-soft); color: var(--warn);
+    border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+  }
+  #curva-aviso.ok { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+
+  /* ── Barra de carrito ──────────────────────────────────────────────── */
+  #barra {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: saturate(1.7) blur(16px);
+    -webkit-backdrop-filter: saturate(1.7) blur(16px);
+    border-top: 1px solid var(--line2);
+    transform: translateY(120%);
+    transition: transform .34s var(--ease-out);
+  }
+  #barra.visible { transform: none; }
+  #barra-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+
+  .linea-carrito {
+    display: grid; grid-template-columns: 46px 1fr auto;
+    gap: 11px; align-items: center;
+    padding: 11px 0; border-bottom: 1px solid var(--line);
+  }
+  .linea-carrito:last-child { border-bottom: 0; }
+  .linea-mini { width: 46px; height: 56px; border-radius: var(--r-xs); background: var(--surface3); display: grid; place-items: center; overflow: hidden; }
+  .linea-mini svg { width: 60%; opacity: .45; color: var(--accent); }
+
+  #exito { text-align: center; padding: 34px 20px 26px; }
+  #exito-burst { width: 88px; height: 88px; margin: 0 auto 18px; }
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div id="topbar">
+    <a href="/catalogo" class="ck-brand">
+      <img src="/static/ck-icon.png" alt="Crazy Kids">
+      <span class="ck-brand-txt">
+        <span class="ck-brand-name">Crazy Kids</span>
+        <span class="ck-brand-sub">Catálogo mayorista</span>
+      </span>
+    </a>
+    <div style="flex:1"></div>
+    {% if lead %}
+    <span class="ck-chip ck-chip-accent" title="Tu enlace personalizado">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      {{ lead.nombre or 'Cliente' }}
+    </span>
+    {% endif %}
+    <button class="ck-icon-btn" id="btn-tema" title="Cambiar tema" aria-label="Cambiar tema">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</div>
+
+<section id="hero">
+  <div id="hero-inner">
+    <span class="ck-eyebrow ck-eyebrow-accent">Temporada 2026 · Precios mayorista</span>
+    <h1 class="ck-h1">
+      {% if lead and lead.nombre %}
+        Hola {{ lead.nombre.split(' ')[0] }},<br><span class="ck-grad-text">arma tu pedido</span> aquí.
+      {% else %}
+        Catálogo vivo,<br><span class="ck-grad-text">pedido en un toque</span>.
+      {% endif %}
+    </h1>
+    <p style="color:var(--text2);font-size:14.5px;max-width:46ch;">
+      Referencias actualizadas al día, con talla, color y curva mínima.
+      Selecciona cantidades y envíalo. Le llega directo a tu asesor.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+      <span class="ck-chip"><b id="kpi-refs"></b>&nbsp;referencias</span>
+      <span class="ck-chip"><b id="kpi-cols"></b>&nbsp;colecciones</span>
+      <span class="ck-chip ck-chip-ok">Sin mínimo de compra total</span>
+    </div>
+  </div>
+</section>
+
+<div id="filtros">
+  <div id="filtros-inner">
+    <div id="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input class="ck-field" id="q" type="search" placeholder="Buscar por nombre o referencia (ej: CK-1042)" autocomplete="off">
+    </div>
+    <div class="fila-pills ck-noscroll" id="pills-cat"></div>
+    <div class="fila-pills ck-noscroll" id="pills-gen"></div>
+  </div>
+</div>
+
+<main id="grid-wrap">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;">
+    <span class="ck-eyebrow" id="resultado-label">Cargando</span>
+    <span class="ck-meta-dim" id="resultado-n"></span>
+  </div>
+  <div id="grid"></div>
+  <div id="vacio" class="ck-empty" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+    <div>
+      <div class="ck-h3" style="color:var(--text2)">Sin resultados</div>
+      <p class="ck-meta-dim" style="margin-top:4px">Prueba con otra referencia o quita algún filtro.</p>
+    </div>
+  </div>
+</main>
+
+<!-- Barra flotante de pedido -->
+<div id="barra">
+  <div id="barra-inner">
+    <div style="flex:1;min-width:0;">
+      <div class="ck-eyebrow">Tu pedido</div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-top:3px;">
+        <span class="ck-num-sm" style="font-size:19px" id="barra-u">0</span>
+        <span class="ck-meta-dim">unidades</span>
+        <span style="color:var(--line3)">·</span>
+        <span class="ck-num-sm" style="font-size:19px" id="barra-v">$0</span>
+      </div>
+    </div>
+    <button class="ck-btn ck-btn-primary ck-btn-lg" id="btn-ver-carrito">
+      Revisar
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="sheet-bg" id="bg"></div>
+
+<!-- Detalle de referencia -->
+<div class="sheet" id="sheet-prod" role="dialog" aria-modal="true" aria-labelledby="sp-nombre">
+  <div class="sheet-head">
+    <div class="sheet-grip"></div>
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <div style="flex:1;min-width:0">
+        <span class="ck-eyebrow ck-eyebrow-accent" id="sp-ref"></span>
+        <h2 class="ck-h2" id="sp-nombre" style="margin-top:6px"></h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px" id="sp-chips"></div>
+      </div>
+      <button class="ck-icon-btn" data-cerrar aria-label="Cerrar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="sheet-body">
+    <div style="display:flex;gap:16px;margin-bottom:18px;flex-wrap:wrap">
+      <div style="width:132px;flex-shrink:0" id="sp-img"></div>
+      <div style="flex:1;min-width:190px;display:grid;gap:12px;align-content:start">
+        <div>
+          <div class="ck-eyebrow">Precio mayorista</div>
+          <div class="ck-num" style="font-size:32px;margin-top:4px" id="sp-precio"></div>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div>
+            <div class="ck-eyebrow">Sugerido venta</div>
+            <div class="ck-num-sm" style="font-size:16px;margin-top:4px;color:var(--text2)" id="sp-sug"></div>
+          </div>
+          <div>
+            <div class="ck-eyebrow">Tu margen</div>
+            <div class="ck-num-sm" style="font-size:16px;margin-top:4px;color:var(--ok)" id="sp-margen"></div>
+          </div>
+        </div>
+        <p class="ck-meta" id="sp-desc" style="margin-top:2px"></p>
+      </div>
+    </div>
+
+    <div class="ck-eyebrow" style="margin-bottom:10px">Cantidades por talla y color</div>
+    <div style="overflow-x:auto;margin:0 -18px;padding:0 18px 4px">
+      <table class="matriz" id="sp-matriz"></table>
+    </div>
+
+    <div id="curva-aviso" style="margin-top:16px">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <span id="curva-txt"></span>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <div style="flex:1">
+      <div class="ck-eyebrow">Subtotal referencia</div>
+      <div style="display:flex;align-items:baseline;gap:7px;margin-top:2px">
+        <span class="ck-num-sm" style="font-size:18px" id="sp-u">0</span><span class="ck-meta-dim">u</span>
+        <span style="color:var(--line3)">·</span>
+        <span class="ck-num-sm" style="font-size:18px" id="sp-sub">$0</span>
+      </div>
+    </div>
+    <button class="ck-btn ck-btn-primary" id="sp-guardar">Agregar al pedido</button>
+  </div>
+</div>
+
+<!-- Carrito / envío -->
+<div class="sheet" id="sheet-cart" role="dialog" aria-modal="true" aria-labelledby="sc-titulo">
+  <div class="sheet-head">
+    <div class="sheet-grip"></div>
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div style="flex:1">
+        <span class="ck-eyebrow ck-eyebrow-accent">Resumen</span>
+        <h2 class="ck-h2" id="sc-titulo" style="margin-top:6px">Tu pedido</h2>
+      </div>
+      <button class="ck-icon-btn" data-cerrar aria-label="Cerrar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="sheet-body" id="sc-body"></div>
+  <div class="sheet-foot" id="sc-foot">
+    <div style="flex:1">
+      <div class="ck-eyebrow">Total estimado</div>
+      <div style="display:flex;align-items:baseline;gap:7px;margin-top:2px">
+        <span class="ck-num-sm" style="font-size:19px" id="sc-u">0</span><span class="ck-meta-dim">u</span>
+        <span style="color:var(--line3)">·</span>
+        <span class="ck-num-sm" style="font-size:19px" id="sc-v">$0</span>
+      </div>
+    </div>
+    <button class="ck-btn ck-btn-primary ck-btn-lg" id="sc-enviar">Enviar pedido</button>
+  </div>
+</div>
+
+<script>
+const TOKEN = {{ token|tojson }};
+const VENDOR = {{ vendor_phone|tojson }};
+const LEAD_NOMBRE = {{ (lead.nombre if lead else None)|tojson }};
+
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
+
+let PRODUCTOS = [];
+let FILTRO = { categoria: '', genero: '', q: '' };
+// carrito: { REF: { '<talla>|<color>': cantidad } }
+let CARRITO = JSON.parse(localStorage.getItem('ck-carrito-' + (TOKEN || 'anon')) || '{}');
+let actual = null;      // producto abierto en la hoja de detalle
+let borrador = {};      // cantidades en edición, se confirman al guardar
+
+const $ = s => document.querySelector(s);
+const guardarCarrito = () =>
+  localStorage.setItem('ck-carrito-' + (TOKEN || 'anon'), JSON.stringify(CARRITO));
+
+/* ── Tema ─────────────────────────────────────────────────────────────── */
+$('#btn-tema').onclick = () => {
+  const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('ck-theme', t);
+};
+
+/* ── Hojas inferiores ─────────────────────────────────────────────────── */
+function abrir(sel) {
+  $('#bg').classList.add('open');
+  $(sel).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function cerrar() {
+  $('#bg').classList.remove('open');
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+  document.body.style.overflow = '';
+}
+$('#bg').onclick = cerrar;
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = cerrar);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+/* ── Carga ────────────────────────────────────────────────────────────── */
+async function cargar() {
+  const r = await fetch('/api/catalogo/productos');
+  PRODUCTOS = await r.json();
+  $('#kpi-refs').textContent = PRODUCTOS.length;
+  $('#kpi-cols').textContent = new Set(PRODUCTOS.map(p => p.coleccion).filter(Boolean)).size;
+  construirFiltros();
+  render();
+  actualizarBarra();
+}
+
+function construirFiltros() {
+  const cats = [...new Set(PRODUCTOS.map(p => p.categoria))]
+    .map(c => ({ v: c, l: PRODUCTOS.find(p => p.categoria === c).categoria_label,
+                 n: PRODUCTOS.filter(p => p.categoria === c).length }));
+  const gens = [...new Set(PRODUCTOS.map(p => p.genero))]
+    .map(g => ({ v: g, l: PRODUCTOS.find(p => p.genero === g).genero_label,
+                 n: PRODUCTOS.filter(p => p.genero === g).length }));
+
+  const pintar = (cont, items, campo, etiquetaTodos) => {
+    cont.innerHTML =
+      `<button class="ck-pill ${!FILTRO[campo] ? 'active' : ''}" data-v="">${etiquetaTodos}
+         <span class="ck-pill-n">${PRODUCTOS.length}</span></button>` +
+      items.map(i => `<button class="ck-pill ${FILTRO[campo] === i.v ? 'active' : ''}" data-v="${i.v}">
+         ${i.l}<span class="ck-pill-n">${i.n}</span></button>`).join('');
+    cont.querySelectorAll('.ck-pill').forEach(b => b.onclick = () => {
+      FILTRO[campo] = b.dataset.v;
+      construirFiltros();
+      render();
+    });
+  };
+  pintar($('#pills-cat'), cats, 'categoria', 'Todo');
+  pintar($('#pills-gen'), gens, 'genero', 'Todos');
+}
+
+$('#q').oninput = e => { FILTRO.q = e.target.value.trim().toLowerCase(); render(); };
+
+function filtrados() {
+  return PRODUCTOS.filter(p =>
+    (!FILTRO.categoria || p.categoria === FILTRO.categoria) &&
+    (!FILTRO.genero || p.genero === FILTRO.genero) &&
+    (!FILTRO.q || p.nombre.toLowerCase().includes(FILTRO.q) || p.referencia.toLowerCase().includes(FILTRO.q))
+  );
+}
+
+const unidadesDe = ref =>
+  Object.values(CARRITO[ref] || {}).reduce((a, b) => a + b, 0);
+
+function render() {
+  const lista = filtrados();
+  $('#resultado-label').textContent =
+    FILTRO.categoria || FILTRO.genero || FILTRO.q ? 'Resultados' : 'Todo el catálogo';
+  $('#resultado-n').textContent = `${lista.length} referencia${lista.length === 1 ? '' : 's'}`;
+  $('#vacio').hidden = lista.length > 0;
+
+  $('#grid').innerHTML = lista.map(p => {
+    const u = unidadesDe(p.referencia);
+    const agotado = p.stock_estado === 'agotado';
+    return `
+      <article class="prod ${u ? 'en-carrito' : ''}" data-ref="${p.referencia}"
+               style="${agotado ? 'opacity:.55' : ''}">
+        <div style="position:relative">
+          ${ckPlaceholder(p.categoria, p.referencia,
+            p.stock_estado !== 'disponible'
+              ? `<span class="ck-ph-tag ck-chip ck-chip-${p.stock_tono}">${p.stock_label}</span>` : '')}
+          ${u ? `<span class="prod-badge-cant">${u}</span>` : ''}
+        </div>
+        <div class="prod-body">
+          <div class="prod-nombre">${p.nombre}</div>
+          <div class="prod-precio">${money(p.precio_mayorista)}</div>
+          <div class="prod-pie">
+            <span class="ck-meta-dim">${p.genero_label} · min ${p.curva_minima}</span>
+            ${p.margen_pct ? `<span class="ck-chip ck-chip-ok">+${p.margen_pct}%</span>` : ''}
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  $('#grid').querySelectorAll('.prod').forEach(el =>
+    el.onclick = () => abrirProducto(el.dataset.ref));
+}
+
+/* ── Detalle: la matriz talla × color ─────────────────────────────────── */
+function abrirProducto(ref) {
+  actual = PRODUCTOS.find(p => p.referencia === ref);
+  if (!actual) return;
+  borrador = { ...(CARRITO[ref] || {}) };
+
+  $('#sp-ref').textContent = actual.referencia;
+  $('#sp-nombre').textContent = actual.nombre;
+  $('#sp-precio').textContent = money(actual.precio_mayorista);
+  $('#sp-sug').textContent = money(actual.precio_sugerido);
+  $('#sp-margen').textContent = actual.margen_pct ? '+' + actual.margen_pct + '%' : 'Sin calcular';
+  $('#sp-desc').textContent = [actual.material, actual.empaque].filter(Boolean).join(' · ');
+  $('#sp-img').innerHTML = ckPlaceholder(actual.categoria, '');
+  $('#sp-chips').innerHTML = [
+    `<span class="ck-chip ck-chip-${actual.stock_tono}">${actual.stock_label}</span>`,
+    `<span class="ck-chip">${actual.categoria_label}</span>`,
+    `<span class="ck-chip">${actual.genero_label}</span>`,
+    actual.coleccion ? `<span class="ck-chip ck-chip-accent2">${actual.coleccion}</span>` : ''
+  ].join('');
+
+  const tallas = actual.tallas.length ? actual.tallas : ['Única'];
+  const colores = actual.colores.length ? actual.colores : ['Único'];
+
+  $('#sp-matriz').innerHTML = `
+    <thead><tr>
+      <th>Color</th>
+      ${tallas.map(t => `<th>${t}</th>`).join('')}
+      <th>Σ</th>
+    </tr></thead>
+    <tbody>
+      ${colores.map(c => `
+        <tr>
+          <td class="col-color">${c}</td>
+          ${tallas.map(t => {
+            const k = `${t}|${c}`;
+            const v = borrador[k] || '';
+            return `<td><input class="celda ${v ? 'lleno' : ''}" type="number" min="0" max="999"
+                      inputmode="numeric" value="${v}" data-k="${k}" aria-label="${c} talla ${t}"></td>`;
+          }).join('')}
+          <td class="fila-total" data-total-color="${c}">0</td>
+        </tr>`).join('')}
+    </tbody>`;
+
+  $('#sp-matriz').querySelectorAll('.celda').forEach(inp => {
+    inp.oninput = () => {
+      const n = Math.max(0, Math.min(999, parseInt(inp.value || '0', 10) || 0));
+      if (n) borrador[inp.dataset.k] = n; else delete borrador[inp.dataset.k];
+      inp.classList.toggle('lleno', n > 0);
+      recalcDetalle();
+    };
+  });
+
+  recalcDetalle();
+  abrir('#sheet-prod');
+}
+
+function recalcDetalle() {
+  const total = Object.values(borrador).reduce((a, b) => a + b, 0);
+  $('#sp-u').textContent = total;
+  $('#sp-sub').textContent = money(total * actual.precio_mayorista);
+
+  $('#sp-matriz').querySelectorAll('[data-total-color]').forEach(td => {
+    const c = td.dataset.totalColor;
+    td.textContent = Object.entries(borrador)
+      .filter(([k]) => k.split('|')[1] === c)
+      .reduce((a, [, v]) => a + v, 0);
+  });
+
+  const min = actual.curva_minima;
+  const aviso = $('#curva-aviso');
+  const ok = total === 0 || total >= min;
+  aviso.classList.toggle('ok', total >= min);
+  $('#curva-txt').textContent = total === 0
+    ? `Curva mínima de esta referencia: ${min} unidades repartidas entre las tallas que quieras.`
+    : total >= min
+      ? `Curva completa. ${total} unidades de ${actual.referencia}.`
+      : `Te faltan ${min - total} unidades para completar la curva mínima de ${min}.`;
+  // "Quitar" solo tiene sentido si la referencia ya estaba en el pedido; si
+  // no, dejar el botón en cero sería ofrecer deshacer algo que nunca se hizo.
+  const yaEstaba = unidadesDe(actual.referencia) > 0;
+  const btn = $('#sp-guardar');
+  btn.disabled = total === 0 ? !yaEstaba : total < min;
+  btn.textContent = total === 0 && yaEstaba ? 'Quitar del pedido' : 'Agregar al pedido';
+}
+
+$('#sp-guardar').onclick = () => {
+  const total = Object.values(borrador).reduce((a, b) => a + b, 0);
+  if (total > 0) CARRITO[actual.referencia] = { ...borrador };
+  else delete CARRITO[actual.referencia];
+  guardarCarrito();
+  render();
+  actualizarBarra();
+  cerrar();
+};
+
+/* ── Barra y carrito ──────────────────────────────────────────────────── */
+function totalesCarrito() {
+  let u = 0, v = 0;
+  for (const [ref, celdas] of Object.entries(CARRITO)) {
+    const p = PRODUCTOS.find(x => x.referencia === ref);
+    if (!p) continue;
+    const n = Object.values(celdas).reduce((a, b) => a + b, 0);
+    u += n; v += n * p.precio_mayorista;
+  }
+  return { u, v };
+}
+
+function actualizarBarra() {
+  const { u, v } = totalesCarrito();
+  $('#barra-u').textContent = u;
+  $('#barra-v').textContent = money(v);
+  $('#barra').classList.toggle('visible', u > 0);
+}
+
+$('#btn-ver-carrito').onclick = () => { pintarCarrito(); abrir('#sheet-cart'); };
+
+function pintarCarrito() {
+  const refs = Object.keys(CARRITO).filter(r => unidadesDe(r) > 0);
+  const { u, v } = totalesCarrito();
+  $('#sc-u').textContent = u;
+  $('#sc-v').textContent = money(v);
+
+  $('#sc-body').innerHTML = refs.map(ref => {
+    const p = PRODUCTOS.find(x => x.referencia === ref);
+    if (!p) return '';
+    const n = unidadesDe(ref);
+    const desglose = Object.entries(CARRITO[ref])
+      .map(([k, q]) => { const [t, c] = k.split('|'); return `${t} ${c} ×${q}`; })
+      .join(' · ');
+    return `
+      <div class="linea-carrito">
+        <div class="linea-mini">${ckPrendaSVG(p.categoria)}</div>
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="ck-eyebrow ck-eyebrow-accent">${p.referencia}</span>
+            <span class="ck-chip">${n} u</span>
+          </div>
+          <div class="ck-h3" style="margin:3px 0 2px">${p.nombre}</div>
+          <div class="ck-meta-dim" style="font-size:11.5px;line-height:1.4">${desglose}</div>
+        </div>
+        <div style="text-align:right;display:grid;gap:6px;justify-items:end">
+          <span class="ck-num-sm" style="font-size:15px">${money(n * p.precio_mayorista)}</span>
+          <button class="ck-btn ck-btn-sm" data-editar="${ref}">Editar</button>
+        </div>
+      </div>`;
+  }).join('') + `
+    <div style="margin-top:18px">
+      <label class="ck-eyebrow ck-label" for="sc-nota">Nota para tu asesor (opcional)</label>
+      <textarea class="ck-field" id="sc-nota" rows="3"
+        placeholder="Ej: necesito despacho antes del 20, facturar a nombre de..."></textarea>
+    </div>`;
+
+  $('#sc-body').querySelectorAll('[data-editar]').forEach(b =>
+    b.onclick = () => { cerrar(); setTimeout(() => abrirProducto(b.dataset.editar), 260); });
+}
+
+/* ── Envío ────────────────────────────────────────────────────────────── */
+$('#sc-enviar').onclick = async () => {
+  const btn = $('#sc-enviar');
+  const lineas = [];
+  for (const [ref, celdas] of Object.entries(CARRITO)) {
+    for (const [k, cantidad] of Object.entries(celdas)) {
+      const [talla, color] = k.split('|');
+      lineas.push({ referencia: ref, talla, color, cantidad });
+    }
+  }
+  if (!lineas.length) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch('/api/catalogo/pedido', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: TOKEN, lineas, nota: ($('#sc-nota') || {}).value || '' })
+    });
+    const data = await r.json();
+
+    if (!r.ok) {
+      // 422 = curva insuficiente. Se señala la referencia concreta en vez de
+      // un "error al enviar" que obligue al cliente a adivinar.
+      const faltantes = data?.detail?.faltantes;
+      if (faltantes) {
+        alert('Falta completar la curva mínima en:\n\n' +
+          faltantes.map(f => `${f.referencia}: pediste ${f.pedido}, mínimo ${f.minimo}`).join('\n'));
+      } else {
+        alert(data?.detail || 'No pudimos enviar el pedido. Intenta de nuevo.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Enviar pedido';
+      return;
+    }
+
+    CARRITO = {};
+    guardarCarrito();
+    render();
+    actualizarBarra();
+    mostrarExito(data);
+  } catch (e) {
+    alert('No hay conexión. Tu pedido quedó guardado, intenta enviarlo de nuevo.');
+    btn.disabled = false;
+    btn.textContent = 'Enviar pedido';
+  }
+};
+
+function mostrarExito(pedido) {
+  const wa = VENDOR ? `https://wa.me/${VENDOR}?text=${encodeURIComponent(
+    `Hola, acabo de enviar el pedido ${pedido.codigo} desde el catálogo.`)}` : '';
+  $('#sc-body').innerHTML = `
+    <div id="exito">
+      <div id="exito-burst">
+        <svg viewBox="0 0 100 100" class="ck-flare">
+          ${Array.from({ length: 16 }, (_, i) => {
+            const a = (i * 22.5) * Math.PI / 180;
+            return `<line x1="${50 + 20 * Math.cos(a)}" y1="${50 + 20 * Math.sin(a)}"
+                          x2="${50 + 44 * Math.cos(a)}" y2="${50 + 44 * Math.sin(a)}"
+                          stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>`;
+          }).join('')}
+          <circle cx="50" cy="50" r="13" fill="none" stroke="url(#g)" stroke-width="5"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3939FF"/><stop offset="100%" stop-color="#FB7ABE"/>
+          </linearGradient></defs>
+        </svg>
+      </div>
+      <span class="ck-eyebrow ck-eyebrow-accent">Pedido ${pedido.codigo}</span>
+      <h2 class="ck-h1" style="margin:10px 0 8px;font-size:28px">Ya le llegó<br>a tu asesor</h2>
+      <p class="ck-meta" style="max-width:34ch;margin:0 auto 6px">
+        ${pedido.total_unidades} unidades en ${pedido.referencias} referencias
+        por ${money(pedido.total_valor)}. Te confirmamos disponibilidad y forma de pago por WhatsApp.
+      </p>
+      ${wa ? `<a href="${wa}" class="ck-btn ck-btn-primary" style="margin-top:18px;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 15l-1.2 4.3 4.4-1.2A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.2-.8-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2 0 .4-.1.5l-.3.4c-.1.2-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.8 1.1 2.1 1.3.2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.5-.1l2 1c.2.1.4.2.4.3.1.1.1.6-.1 1.1Z"/></svg>
+        Avisarle por WhatsApp</a>` : ''}
+      <div style="margin-top:10px">
+        <button class="ck-btn ck-btn-ghost" onclick="cerrar()">Seguir viendo el catálogo</button>
+      </div>
+    </div>`;
+  $('#sc-foot').hidden = true;
+}
+
+cargar();
+</script>
+</body>
+</html>

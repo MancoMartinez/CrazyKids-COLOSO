@@ -1,0 +1,10 @@
+[project]
+name = "crazykids-bot"
+version = "1.0.0"
+description = "Bot de WhatsApp para CrazyKids (flujo determinístico, 6 pasos)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"

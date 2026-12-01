@@ -1,0 +1,206 @@
+{
+  "title": "Crazy Kids · El espacio de la asesora",
+  "question": "Elige qué dirección llevar al diseño final. Las imágenes son propuestas, no cambios en la app.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Recorrido visible",
+      "thesis": "La conversación avanza por etapas y conserva su contexto en un solo espacio.",
+      "palette": [
+        "#F3F5F8",
+        "#FFFFFF",
+        "#4D3ADD",
+        "#202632"
+      ],
+      "materials": [
+        "Superficies de porcelana",
+        "Planos con profundidad contenida"
+      ],
+      "viewport": "Etapas arriba, conversación central y pedido lateral. La ficha de Valentina conecta el recorrido.",
+      "risk": "La secuencia ocupa espacio que una usuaria frecuente podría preferir dedicar al chat.",
+      "raised": [
+        {
+          "from": "Jerarquía de cartel",
+          "raise": "Hacer inequívoca la acción principal."
+        },
+        {
+          "from": "Agenda de calendario",
+          "raise": "Dar a cada seguimiento una fecha reconocible."
+        },
+        {
+          "from": "Campo de datos",
+          "raise": "Alinear los datos y controlar la densidad."
+        },
+        {
+          "from": "Estaciones de proceso",
+          "raise": "Mostrar consecuencias antes de confirmar."
+        },
+        {
+          "from": "Trayectorias de partículas",
+          "raise": "Reservar una trayectoria legible para el motion graphic."
+        },
+        {
+          "from": "Etiquetas de colección",
+          "raise": "Mantener nombres literales y estados inequívocos."
+        }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.png"
+    },
+    {
+      "id": "model-pick",
+      "label": "Mesa de atención",
+      "kicker": "IMPECCABLE’S PICK",
+      "thesis": "Conversa, consulta el pedido y actúa sin cambiar de contexto.",
+      "palette": [
+        "#EEF1F5",
+        "#FFFFFF",
+        "#5742D8",
+        "#202632"
+      ],
+      "materials": [
+        "Blanco óptico",
+        "Controles satinados"
+      ],
+      "viewport": "Bandeja estrecha a la izquierda, conversación amplia y expediente a la derecha. Una acción principal junto al pedido.",
+      "risk": "Su estructura de tres columnas resulta familiar. La diferencia depende de la precisión de cada control.",
+      "comp": ".impeccable/mocks/decision/model-pick.png"
+    },
+    {
+      "id": "posters-covers-sleeves-festival-lineup-poster",
+      "label": "Jerarquía de cartel",
+      "thesis": "Prioriza tareas por tamaño tipográfico.",
+      "palette": [
+        "#593BDB",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "Tipografía condensada"
+      ],
+      "viewport": "Tareas grandes sobre un bloque tipográfico.",
+      "risk": "La jerarquía extrema dificulta leer conversación y pedido simultáneamente.",
+      "case": "Pierde identificación y claridad: la asesora necesita contexto paralelo, no una cartelera.",
+      "kept": "Hacer inequívoca la acción principal.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-festival-lineup-poster-hero.webp"
+    },
+    {
+      "id": "vernacular-ephemera-calendar-pinup-pad",
+      "label": "Agenda de calendario",
+      "thesis": "Conecta cada contacto con su fecha.",
+      "palette": [
+        "#F2E8D5",
+        "#9E352F"
+      ],
+      "materials": [
+        "Láminas y calendario"
+      ],
+      "viewport": "Una agenda temporal bajo una lámina de colección.",
+      "risk": "La fecha desplaza el pedido actual.",
+      "case": "Pierde identificación y claridad al imponer el calendario al flujo mayorista.",
+      "kept": "Dar a cada seguimiento una fecha reconocible.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-calendar-pinup-pad-hero.webp"
+    },
+    {
+      "id": "ikeda-datamatics",
+      "label": "Campo de datos",
+      "thesis": "Muestra los eventos como una trama de información.",
+      "palette": [
+        "#000000",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "Columnas de datos"
+      ],
+      "viewport": "Eventos densos con selección de columna.",
+      "risk": "La trama dificulta reconocer las acciones comerciales.",
+      "case": "Pierde ambos ejes: lectura abstracta para una tarea de atención.",
+      "kept": "Alinear los datos y controlar la densidad.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "signals-instruments-darkroom-safelight-bay",
+      "label": "Estaciones de proceso",
+      "thesis": "Cada pedido pasa por estaciones con puntos de confirmación.",
+      "palette": [
+        "#9E651E",
+        "#2C2823"
+      ],
+      "materials": [
+        "Bandejas y luz ámbar"
+      ],
+      "viewport": "Pedido en una estación y controles de avance.",
+      "risk": "La metáfora fotográfica exige aprendizaje ajeno a la venta.",
+      "case": "Pierde ambos ejes frente a etapas comerciales con nombres directos.",
+      "kept": "Mostrar consecuencias antes de confirmar.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-darkroom-safelight-bay-hero.webp"
+    },
+    {
+      "id": "dream-surreal-impossible-worlds-gravity-rain-garden",
+      "label": "Trayectorias de partículas",
+      "thesis": "El contexto viaja entre destinos del flujo.",
+      "palette": [
+        "#526660",
+        "#456BDB"
+      ],
+      "materials": [
+        "Campos de movimiento"
+      ],
+      "viewport": "Partículas enlazan nodos del caso.",
+      "risk": "Una simulación espacial ocupa el lugar de las tareas.",
+      "case": "Pierde ambos ejes como interfaz diaria; el movimiento tiene lugar en la explicación.",
+      "kept": "Reservar una trayectoria legible para el motion graphic.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-gravity-rain-garden-hero.webp"
+    },
+    {
+      "id": "textiles-weave-drape-fashion-industrial-quote-grammar",
+      "label": "Etiquetas de colección",
+      "thesis": "Nombra cada zona como una etiqueta de producto.",
+      "palette": [
+        "#FFFFFF",
+        "#222222",
+        "#FF7829"
+      ],
+      "materials": [
+        "Placas y etiquetas"
+      ],
+      "viewport": "Zonas comerciales con rótulos industriales.",
+      "risk": "Las franjas de advertencia y citas añaden ruido a la atención.",
+      "case": "Pierde ambos ejes: remite a moda urbana, no a la operación de ropa infantil.",
+      "kept": "Mantener nombres literales y estados inequívocos.",
+      "verdict": "declined",
+      "hero": "https://impeccable.style/worlds/cards/textiles-weave-drape-fashion-industrial-quote-grammar-hero.webp"
+    }
+  ],
+  "canon": true,
+  "canonCard": {
+    "label": "CRM convencional",
+    "thesis": "Una bandeja comercial con navegación y paneles estándar.",
+    "palette": [
+      "#FFFFFF",
+      "#F4F5F7",
+      "#5638D6"
+    ],
+    "materials": [
+      "Paneles planos",
+      "Controles estándar"
+    ],
+    "viewport": "Menú lateral, tabla de contacto y detalle seleccionado.",
+    "risk": "Menor diferenciación visual frente a otros CRM.",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "steer": true,
+  "buildPath": {
+    "value": "comp",
+    "toggle": true
+  }
+}

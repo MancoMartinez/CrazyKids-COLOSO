@@ -1,0 +1,574 @@
+Transcripción automática de la reunión del 12 de noviembre de 2026 (audio Carrera_12B.m4a, 44 min).
+Generada por reconocimiento de voz: tiene errores de palabras y no distingue quién habla. Usar como apoyo, no como acta.
+
+[00:00] ¿Cuánto es la cantidad de corte?
+[00:02] Ok.
+[00:03] Ah, bueno, entonces sería agregar esa opción a esto.
+[00:05] Sí, sí.
+[00:06] Porque acá lo estoy calculando, pero por prenda más no.
+[00:08] Pero ahí estás calculando.
+[00:09] Y es por metros.
+[00:10] Exacto.
+[00:11] O sea, hay un consumo.
+[00:12] Pues es como para que le quede más fácil a cualquiera si la foto salió.
+[00:14] Es que lo que te estás diciendo es el consumo de tela,
+[00:17] pero lo que ellos están hablando es como la cantidad de prendas por talla que van a salir en ese corte.
+[00:22] Entonces, en datos del corte, agregar solo es opción a esto.
+[00:25] Sí, como decir el trazo, como va especificado,
+[00:28] Detalla 4 van 100, detalla 6 van 100, detalla 8 van 150, eso es lo que ella dice.
+[00:33] Ah, ok. Gracias.
+[00:39] Sí, gracias.
+[00:40] Es lo único que te mire.
+[00:42] No quiero mirar.
+[00:45] ¿Cómo dice Gabriel?
+[00:47] No, no.
+[00:49] Si, ahí sí, mira ahí sí.
+[00:50] No.
+[00:52] ¿Qué vas?
+[00:53] ¿Qué es la buena parte?
+[00:55] No, pues no habla en serio lo que estamos nosotros, que estamos en así.
+[00:58] No, es que yo bajo y miro la cuba cuando me ha llegado.
+[01:00] Ya, ni me voy a hacer.
+[01:02] ¿La cuba o la cuba?
+[01:04] No, ni la cuba, sí.
+[01:06] No, ni la cuba, sí.
+[01:07] No, ni la cuba, sí.
+[01:09] La cuba aquí con él.
+[01:13] ¿Qué pasa con la dacia?
+[01:14] No, a ti no te pasa.
+[01:16] No, no, no, no pasa.
+[01:17] No, ya, que digamos desde que el primer paso es trazos, ¿sí?
+[01:21] Lo que tú tienes ahí, ¿cierto?
+[01:23] Desde trazo, digamos, rene, asignaría la ruta de ese trazo.
+[01:27] Sí.
+[01:28] Sí, la persona que está arriba.
+[01:30] Dicamos que inicia el corte y una vez que no, la ruta de cada referencia.
+[01:34] Está en este, faltan en el anterior.
+[01:37] Digamos que esa referencia va a apagar o apagar.
+[01:39] Que sería una programación de corte, que es un antes de esto.
+[01:42] Sí, como es la pregunta.
+[01:43] Antes de la programación del corte.
+[01:45] Sí, le voy a contar esa exacta, la misma pregunta.
+[01:47] ¿Qué es de donde al final lo tomaron?
+[01:49] ¿De dónde empieza el corte?
+[01:51] Aquí no está, pero es desde programación.
+[01:55] Acá está lo parcial, porque igual, o sea, no se logran implementar todo, pero es de ese
+[02:02] etapa.
+[02:03] ¿Listo?
+[02:04] Desde que yo te programo el tío y tal, como están en Tartel.
+[02:09] Ajá.
+[02:10] Eso.
+[02:11] Ahora me hablo bien mucho.
+[02:14] Ah, bueno, acá están las estaciones antes del satélite, entonces el satélite,
+[02:19] entonces acá es como cada estación muestra desde cuando espera el corte y ahí se asigna
+[02:23] el encargado y donde se inicia entonces está acá bordado, está en espera, está el encargado
+[02:30] cuando se asigne cuando comienza cuando acabó y desde cuando está en espera y acá se coloca
+[02:35] el encargado y acá se coloca iniciar bordado en este caso por ahora está así si queremos
+[02:40] implementar algo más igual no hay lío pero así está en este momento esta parte en
+[02:46] Estaciones antes de... no sé, antes del satélite, entonces está bien cargado, ya se me viene un ejemplo.
+[02:57] Comenzó el 12 de noviembre del 26, no hay fecha de fin, está todavía un ejemplo y el avance registrado,
+[03:04] X, en este momento como hasta ahora empezó, entonces sería 0 de 420.
+[03:09] Entonces, esto era el tema de las puntadas por prenda.
+[03:12] no sé si realmente lo colocamos acá o es algo que llegaría a sobrar o lo cambiamos de dirección
+[03:16] no dejémoslo como opción porque digamos que nunca sobra si se puede dejar se deja y pues igual renear
+[03:23] el programa del bordado sabe cuántas puntadas hay entonces se puede colocarlo ahí y llenar lo que
+[03:31] mandó a bordado porque digamos que la cantidad de puntadas para nosotros de pronto también es
+[03:37] para medirle el trabajo al verario de cortado.
+[03:42] Sí, porque muchas veces dicen bueno pero eso no le rindió nada, no ha hecho nada y tal le rindió pero resulta que este va más apretado.
+[03:49] So far as to make this image and give all of us extra ears.
+[03:52] Esa es serio, no?
+[03:56] No es que es el resumen de octubre de la empresa, pero pues, ya, solo estamos listados.
+[04:02] Ok, entonces dejémoslo opcional.
+[04:04] y abajo entonces ahí se supone que se complementaba con las prendas que se
+[04:10] acercaron ese día quien fue el operario el número de puntas talla sub observaciones
+[04:15] y ahí se registra el avance que llegaría el panel que les mostré donde
+[04:19] muestra cuántas prendas bueno el avance que se registró para tener un control
+[04:23] sobre eso y si se acabó entonces se entrega y se pasa la siguiente estación
+[04:27] que ya pasaría como eso pasaría a la tablet de la otra persona que está
+[04:31] encargado de lo que sigue. Exacto, del satélite. Y ya esto es como se registra el avance o se entrega.
+[04:40] Están esas dos opciones. Y así se vería. Entonces digamos inicio el 12, acabo el 12.
+[04:48] Un ejemplo, reporte de diario sobre un registro, pero pues si fuera en varios registros,
+[04:52] una segunda semana, pues acá los vamos a ver todos desplegados con el entrega y el estado
+[04:56] va a ser entregado. De hecho el software funciona así, con Estados. Se entrega, está en este,
+[05:03] está en otro y es la única manera de verificar que todo está fluyendo correctamente o para
+[05:07] encontrar las cosas donde están en ese momento. Lo más importante es eso, los Estados. Y acá
+[05:13] está la asignación. Entonces acá es lo del satélite. Acá lo asignamos como referencias,
+[05:20] prendas, nombres, tallas y ahí se va agregando. Eso es como lo asignaríamos al satélite, las
+[05:31] prendas para tener un control también. Acá es como el demo de cambiar la ruta pero eso ya se los
+[05:39] expliqué. Ah bueno acá está el tema de, esto me saltó una parte, espero. Pues estas se supone
+[05:57] que son las remisiones, pero entonces sí, mira, acá están las remisiones y cantidades
+[06:02] cuando se envío, cuando se devuelve y cuando hace falta. Entonces eso es lo que se carga con
+[06:07] pues los ingresos previos o se puede hacer completar o se puede colocar acá en las
+[06:14] diferentes etapas pues ese detalle de las remisiones al satélite y ya pues uno
+[06:20] completa el satélite entonces acá ya marca como un check verde que paso y no se
+[06:25] pasa terminación si es que se devuelve o según la etapa o si no se puede marcar
+[06:30] check y continuó lo importante es que acá nada es bloqueante nada porque son
+[06:35] muchas variaciones en los procesos y el tipo de prendas
+[06:39] una pregunta, en la parte de cuando se envía satelite, que estaba mostrando, si es un momento,
+[06:45] nosotros manejamos unas remisiones con números, esas se oye, tiene digamos espacio ahí, digamos, para escribirla.
+[06:56] Quiera lo que mostraba que, ahí está la remisión de entrada, la remisión de salida.
+[07:03] Pero ese número lo ha generado, ¿no?
+[07:05] ¿Puedes... hay donde ir a la casa?
+[07:07] No, señor.
+[07:08] Es que... pide donde el carro y ya sacamos tu...
+[07:11] eh... enviamos tu...
+[07:12] ¿Sóngel?
+[07:13] Pide donde el carro y ya sacamos tu...
+[07:15] Sí, ahí tiene que estar el hígado.
+[07:16] ¿Ya está ando, ¿vale?
+[07:19] ¿Dónde está? ¿Dónde está?
+[07:20] ¿Dónde está?
+[07:21] No.
+[07:27] Eh... ya está, rehusa, otra cosa.
+[07:29] Entonces, sobre las remisiones, sí, ahí está el espacio para...
+[07:32] Para uno ingresable ahí.
+[07:34] Ajá, para que quede el dato.
+[07:36] Eh... ah, bueno.
+[07:38] Empezá acá, se creó, fue una cola de terminación.
+[07:40] Sí, pues porque claro, no son inmediatos, hay procesos que quedan en cola, literal, ¿no?
+[07:45] Entonces la idea es tener la visibilidad sobre qué procesos están en cola,
+[07:49] lo que se ha recibido, el encargado y ya el estado, tal vez la etapa en la que está,
+[07:56] porque es una manera también de tener control de bueno.
+[07:58] ¿Eso es el panorama general?
+[08:00] Sí, digamos, en el panorama tenemos los cartes que llegan ahora acá y cuáles están.
+[08:08] Todo lo que está arreglado es porque ya lo sacaron y que fecha los abuelos.
+[08:12] Y lo que está pendiente es, por ejemplo,
+[08:15] es el que está metido ese mes.
+[08:18] Eso básicamente sería esto, pero acá, ¿ok?
+[08:22] Entonces, ahí tú ya sabes que porque están,
+[08:25] es que todo lo que le voy a decir es lo que preguntaste.
+[08:29] Digámoslo que en el Pregunto Alítica,
+[08:31] que ahí se puede poner el número de envió que nosotros le hacemos al satélite,
+[08:36] digamos lo que tú decías el otro día, no de pronto sería más fácil que hay en el momento en que le asignemos al corte el satélite
+[08:44] el genere como un boucher y ese sea el que enviemos y con eso ahí ya pasa a satélite
+[08:49] genere como una orden
+[08:51] si como la orden, para nosotros no sé como imprimir, como hacer y pasando acá el número
+[08:55] así no no
+[08:56] que se puede colocar más digamos
+[08:58] no eso queda
+[08:58] sino que el TgNere, ese bouchercito lo podamos imprimir y ese sea el que le enviemos al satélite
+[09:03] si
+[09:03] no es que eso ya estaba
+[09:05] sino que como es que este a bueno es que tú no lo habías visto pero sí este proceso como es
+[09:10] previo a esa remisión o sea va antes de esa generación de la factura al satélite pero
+[09:16] esa ya está y carga todos los datos que le hagamos en esta parte entonces llega y tú le has
+[09:21] imprimir pdf o enviar por whatsapp y el genera todo y lo envía con los datos de acá pero la
+[09:27] de envío hasta ahora el corte no el pago sino la de envío del satélite
+[09:33] si como la salida de acá es el trabajo que tiene que hacer
+[09:37] no hay que ponerle el número de orden sino ya el sistema va a generar un
+[09:41] número de corte el Jota 2530 ya tiene una salida de acá para el
+[09:49] satélite que es la 28 y siempre se va a hablar de la salida 28 que es la autónica
+[09:54] y en la misma 28 para que ya le pague, para que el liquide el valor, ya ya vamos a dejar
+[10:01] el uso a esa mamá.
+[10:02] Que está en la teoría.
+[10:03] Fíjamos que la idea de todo esto es minimizar el proceso de todo y que todos doblemos el
+[10:14] mismo idioma y que sea fácil de manejar, ¿cómo te decía?
+[10:17] Y que a partir de cuando está así, sí se matizabí el mismo general número y al
+[10:23] minimizar procesos, minimizamos errores también, porque no toca digitar que a
+[10:28] veces de pronto humanamente nos podemos equivocar todos al digitar un
+[10:31] número, pero resulta que ya el sistema es el que colocó y ya sabe sobre eso.
+[10:37] Ok, literátil.
+[10:39] Ah bueno, acá está, digamos entonces, como otra parte que iba antes de entonces
+[10:45] está el corte de la misma falta que hemos revisado desde las otras etapas,
+[10:48] entonces está la recepción en terminación, el proceso de terminación,
+[10:52] entonces a como lleva el piso de terminación y me llevan las opciones que hay en ese piso de
+[10:56] terminación, o sea lo que se está haciendo en terminación porque no sólo terminación,
+[11:01] o sea son muchas cosas dentro de, entonces ahí lo lleva y entonces acá sólo sabemos,
+[11:06] o sea más o menos es esto, pero acá, entonces dónde está el corte y para dónde va,
+[11:11] o a dónde llegó en este caso sí ya os voy a dejar, y acá está el proceso de terminación,
+[11:18] esta tache, bueno tache, presilla, botones, etiquetes, todas las opciones que tenemos ahorita disponibles
+[11:28] y acá están las opciones entregadas, si está por confirmar, etcétera o si va a iniciar la tarea
+[11:32] o se marca como hecho para esa penta. Porque así? Sí, porque la idea es que sea una tablet.
+[11:38] Ah, sí, es exacto. Casi todo está pensado para que lo puedas manejar conmigo.
+[11:42] así como si fuese un celular
+[11:45] y no, el computador
+[11:48] y ya, se hace de esta manera
+[11:50] porque claro entonces
+[11:51] hay diferentes encargados, etapas
+[11:53] diferentes tipos de cosas en terminación
+[11:56] entonces pues para marcar lo hecho
+[11:58] y acá ya se pasa abuelga
+[12:00] cuando se termina para esa referencia
+[12:02] todo lo de terminación
+[12:04] una, bueno no sé si, pronto
+[12:06] para analizarlo
+[12:07] de pronto en las etapas
+[12:09] en todas las etapas
+[12:11] que uno tiene, se puede hacer un preview de los detalles siempre, digamos, en esa parte
+[12:17] que se vea, digamos, el nombre de corte, la referencia y pues pronto las tallas que forman
+[12:22] ese corte, porque uno a veces en todas las etapas como que necesita uno de eso primero
+[12:26] pues digamos en esa parte necesitan para los cauches como para tener eso y para que
+[12:31] pronto ellas en, al momento de poner cortar los cordones, de cortar el caucho pues
+[12:37] que sepan y siempre dejan la culpa cuando usted ya me digamos que el corte digamos que en esa parte
+[12:42] se da pronto la parte de arriba algo pequeños decen digamos 6 8 10 16 la cantidad que hay por talla
+[12:47] si de pronto traer siempre esa información y tener la presta digamos que sea visible en toda la parte de
+[12:53] confirmación que sea visible la curva como ya se ve desde el corte entonces que se da también
+[12:59] digamos en el satélite cuando se recibe que se da el tallado para que también salga
+[13:03] lo que pasa es que acá en el proceso de terminación, lo que hice gran es
+[13:07] llegó el corte de la falda y esa falda no siempre viene cortada en las mismas
+[13:14] cantidades por talla entonces ellas tienen que cortar un caucho que es la
+[13:19] pretina ajustable que te he mostrado y que va con medias diferentes entonces
+[13:24] que ellas no tengan que irse hasta la casilla de corte sino que en todas las
+[13:29] etapas haya una casilla donde la curva, como va la curva, o sea, que hay un mar, una visualización,
+[13:38] digamos, se ve ahí arriba, por ejemplo, puede subir un poquitico, digamos, más o menos, digamos,
+[13:43] por ejemplo, digamos, como por acá, si me entiendes, digamos, la curva para nosotros es como
+[13:49] aportacha, la curva es la cantidad de aportacha que se da. De pronto que sea solamente de visualización,
+[13:56] para uno ese así digamos tanto en bordado de una parte digamos acá al lado de todo y acá
+[14:04] o acabamos que diga 25 talla 4 25 talla 6 30 talla 8 y ese si por favor se hace que es posible que no se
+[14:14] aditable ah no solo si porque es que se puede sacar si lo podemos agregar en o sea en esa parte de
+[14:23] navegación que siempre esté como lo que estoy estando y acá está toda la
+[14:28] información como si un mensaje obligatorio digamos así que siempre
+[14:32] está ahí para que yo pueda ver pues verificar si es una manera de implementar eso
+[14:36] algo respecto a los faltantes de los satélites que es el patamen de queta
+[14:40] para que le resten y tal. Ok, si, digamos que la información está solo entonces es crear el pan y que
+[14:47] consumas información y pues que no sea vital
+[15:06] acá está
+[15:11] acá es como la parte final donde se define esa referencia final que ahorita
+[15:17] tienen un excel y como que finen todas esas cosas entonces acá definió unos y cargar
+[15:24] toda una sola referencia que va a ser la referencia y acá colocamos los datos ya específicos
+[15:30] no entones la referencia final con la que sale los colores acá os adornó obviamente son
+[15:34] opcionales así no queremos colocar un color no sé son genes no sé pues no no nos va
+[15:40] a decir color con color obligatoriamente no. Acá en acá os adornó tiene que haber
+[15:45] varias casillas que es la que nos lleva a la casilla del inventario de accesorios de insumos de
+[15:50] insumos así ok esa no la puedo colocar porque digamos ahí en esta falda ellos ya saben que
+[15:59] esa falta se puede con él ya ver un número 20 con el botón número 30 y con el tacho número
+[16:06] 5 y así mismo si se gastaron tantos pues tendría que estar descontado de inventario de insumos.
+[16:16] Si yo le iba a colocar pero son muchas imágenes, no se cuenta sabe pero eso buscando una manera
+[16:24] de optimizarlo porque eso en la nube no se puede colocar así o sea tiene mucho peso.
+[16:28] Y el otro día estábamos hablando con usted, o sea 8 días que fue la última pregunta
+[16:32] que quedamos ¿te acuerdas? que él iba a mirar cómo se descontaba ese inventario de esa parte de insumos
+[16:38] porque precisamente la parte de insumos como tú la ubicas es al digamos ya cuando está
+[16:45] terminado el corte o sea cuando ya pasa terminado y no se puede desde el inicio de la ficha técnica
+[16:51] digamos así desde donde vamos a descontar entonces se va a nos decir a marces o a tocar descontarlo
+[16:56] como al final, entonces hay que mirar como es lo importante, pero te voy a preguntar, necesitamos
+[17:02] imágenes? No es necesario que pues igual acá está, pero sí que sí descuente, pero como
+[17:08] podríamos para que descuente el inventario. Contraducción, digamos, a eso, estaba digamos
+[17:16] analizando, de pronto ese módulo se puede colocar en intermedio antes de, ahorita
+[17:22] estaba mostrando como las funciones digamos que votó que termofija perdón que aplique
+[17:28] cosas así que era como las funciones de acá de pronto se puede colocar antes de eso para
+[17:34] que la señora Marta de pronto lo asigne porque ya es digamos en ese momento el cumple
+[17:37] rojo de ese pedazo y después de asignarlo digamos antes un módulo como parte que ya
+[17:42] mía eso y se lo pueda asignar para que en el momento en que aparecía un cuadrito
+[17:46] que tenía un anteriormente que era como el del checking de las labores que ya
+[17:52] se le ha hecho la prenda para que en ese checking aparezca digamos
+[17:57] de pronto en deshabilitado pero solo informativo, tache tal, tache tal, ya lo
+[18:04] hicimos o no lo hicimos, aplique de tf tal, ya lo hicimos o no lo hicimos, una vez cuando
+[18:09] ellos se abren en su módulo de caucho y de todas esas cosas, le aparezcan y lo
+[18:16] asignan o las asignan. O sea, les llevan control por asignaciones y tú
+[18:21] consideras, o sea, eso es un trabajo extra, no el software sino tuya.
+[18:27] Es que yo estaba pensando en la parte de administración, generar algo, para que mi mamá también pueda,
+[18:33] o sea, en eso que asigna, digamos, en la parte de los insumos, ahí que se asignen,
+[18:41] que se vean cada, o sea, le va a asignar a este corte, esto es un sumo, y se dañan.
+[18:46] Yo estaba pensando en algo así, para que no se haga, pero...
+[18:51] solamente se puede hacer al final porque generalmente yo decoro digamos hoy llegue y acá y esas dos
+[18:57] prendas para decorar. Sí, sí, sino que tú en cualquier, o sea que se genere otra pestaña,
+[19:03] otra cosa, parte tuya para que tú en cualquier momento lo pongas y cuando le hacen terminación
+[19:07] pues. Yo sé, patrón, ¿ya se van a hacer? Así pues es que eso es lo que estamos diciendo
+[19:13] solamente que lo que le preguntamos y lo que dice él es que de qué manera vamos
+[19:20] descontar el inventario porque él no puede cargar el ya llevo lo que tenemos acá de insumos pero para
+[19:26] cargar esas imágenes es muy pesado yo creo que no quería como por referencia ya crearle como una
+[19:33] referencia a eso también no pues sería colocar los números el inventario y las fotos y el resto
+[19:41] tenerlo acá por eso ahí sería como ponerles el número que sería como la referencia por
+[19:46] Si, se descontan cantidades, pero no se pueden ver las fotos, se ven acá en el compo.
+[19:51] Tendría que crear como unos grupos, como está acá, digamos que están como botones, taches,
+[19:57] como porque todos llevan por ejemplo, que el número 20 lo puedes encontrar en botones o en taches,
+[20:02] o en correas o en répliques, así que habría algo como así, como unos grupos, y ahí sí, los items.
+[20:07] Podríamos hacerlo algo similar a esto, digamos que acá insumos,
+[20:13] y los insumos dentro de, nos van a mostrar las otras opciones, y esas opciones las puedo volver a ampliar
+[20:19] y así llegar a los insumos específicos, pero que esté obviamente en un esquema organizado, sería colocarlo así, ok.
+[20:27] Si un drop down ahí, está bien.
+[20:30] Y vamos a referencia color y tarifa, entonces esto es para, pues ya la parte final, lo que ya lo terminamos de discutir.
+[20:39] Esto es claro, esto es por lo que se pasa a lo que se le va a pagar al satélite, entonces acá se define el costo del aprendizaje.
+[20:50] Y las tallas y las cantidades por tallas, acá vemos un resumen, o sea siempre en cada, si ustedes han dado cuenta, en cada modificación de cantidades, sumas, etc.
+[21:01] Siempre hay un preview como para que verifiquen que se ingresan todo bien.
+[21:05] Entonces acá simplemente es una verificación de la información de arriba y yo lo puedo confirmar para terminar.
+[21:13] Y este sería el resumen del corte, ya cuando entre los diferentes tipos de gestiones que se hayan hecho,
+[21:19] entonces acá está la estación, el estado, el encargado, el inicio, el fin, los días que lleva y el detalle.
+[21:26] Esto es automático de todos los procesos que vimos ahorita.
+[21:30] o sea esto simplemente es el resumen, literal, o sea es un resumen de todo
+[21:35] y acá pues tenemos esa perspectiva de demás, y acá hay una opción que es de los insumos entregados a la corta
+[21:43] también que bueno tendríamos que relacionarlo con lo que acabamos de hablar
+[21:48] porque no está implementado pero pues lo podemos colocar ahí
+[21:51] y también entonces nos colocaría no sé 100 botones de esto, cremalleras o como se llama
+[21:57] y ahí para también tener un control sobre eso. Eso es básicamente como el resumen del corte.
+[22:04] Acá están las estaciones, entonces todo lo que hemos visto ha sido trato, corte o bordado,
+[22:10] estampado, etcétera y cada uno tiene su menú según como lo hayamos manejado antes entonces
+[22:15] vamos a ver entre las diferentes secciones qué corte, qué referencia, cuántas prendas y en qué
+[22:21] estado está en esas estaciones. Es más como un panel, un dashboard como para ver qué
+[22:27] pasa en cada estación. Acá recuerda que faltan programaciones.
+[22:35] Te apuntamos o te acuerdas? No igual estoy grabando. Todo lo que digan pero no me entiendes
+[22:50] es que yo me escucho después
+[22:52] con todos esos sonidos
+[22:54] yo no soy nada más
+[22:56] no, no
+[22:58] solo que es que me cuenta que últimamente
+[23:00] hablamos muchas cosas de información
+[23:02] y no
+[23:04] pues yo siempre refiero mi casa, iria porque
+[23:06] no
+[23:08] ya, lo de los atelites
+[23:10] realmente no cambió mucho
+[23:12] solo su organizó, lo de tema de tarifa
+[23:14] prenda
+[23:16] si, si
+[23:18] una copia. Es una pregunta interesante.
+[23:23] No, pues entonces ya he podido grabar.
+[23:28] Uno de los satélites, no sé si de pronto se puede colocar,
+[23:33] así como tienen ustedes una lista de ventas,
+[23:38] creo que don Eyal me maneja como también unas diferentes tarifas
+[23:42] con cada satélite.
+[23:44] Eso está editable.
+[23:46] porque no todos tienen el mismo precio entonces eso ya está digamos que ajustado para que ya
+[23:53] lo pueda hacer manual y lo pueda también tener ahí colocado como fija de marcel a cobra 8 mil
+[24:00] por el pantalón y igual para cobra 10 mil igual lo puede dita si si porque no todos tienen los
+[24:09] mismos valores y no se puede no lo podría como para uno tener una casita ahí en el programa
+[24:13] que lo recuerde, una embarrada con un satélite, con los pagos y también así mismo va a ser
+[24:20] una pasión para ella, liquidar esos valores. También es para la de como si hay arreglos
+[24:31] de pronto los parciados de que algunos eran en 70, 30 o 70, lo que algunas cosas que modificamos
+[24:41] Que siempre la noticia debería ser el 70 y hasta que recibe
+[24:45] O sea hasta que nos entreviene a nosotros
+[24:47] Porque a veces se demora, en el término de a veces rematando
+[24:49] Y nosotros ya pagamos el coche
+[24:51] Entonces yo en alguno riesgo lo que les pagaba es el 70-30
+[24:57] O sea no, sino la gente se va a demorar
+[24:59] ¿Qué pasa que no se los paga y después se demoran haciendo la tremenda?
+[25:03] El tiempo, el desesperado y cuando le entregan al regreso
+[25:06] Es que a veces tienden a fin de año
+[25:09] o a esto entregar preferencias que...
+[25:11] Pero por eso que se hizo lo del pago de mar, porque pasaba eso, que cuando no les devolvía
+[25:16] reglos, ellos como ya están pagos...
+[25:18] Nosotros no les colocamos, le mandamos con una carta a todos, obviamente pues algunas tienen
+[25:23] ciertas, esas de que sí son personas que entregan rápido, pero ellos como paguían
+[25:29] que no entregan así.
+[25:31] Entonces por eso tocó ponerle así para que se acose y entregué el arreglo para
+[25:35] por si lo pagaban. Ellos veían que como ya estaba pago duraban allá con la regla, tres
+[25:39] meses y no lo decían. 70-30 es que digamos más que todo lo que manejamos nosotros que
+[25:43] es lo de gin, o sea gin, tela de gin, el satelite termino, el corte lo entrega a tintorería
+[25:50] a tintorería, se puede morar ocho días, cinco días, tres días, quince días. Entonces
+[25:55] nosotros pagamos al satelite apenas el entrega a tintorería, pero ya no les pagamos
+[26:01] de 100% sin el 70% y después Tintorería regresa, ya ellos rematan a hacer sus arreglos
+[26:08] pero hay veces dejan como ya se les pagó el corte, lo van dejando ahí, no lo entregaban
+[26:13] a nosotros, pero ya así, debiendo les entregaré.
+[26:19] Así ya.
+[26:20] Claro, porque es que ellos ya se les apago, ellos igual adelantan de lo que van a pagar
+[26:24] el resto, ya no se preocupan.
+[26:26] Bueno, acá había una opción, pero es que no, es mejor como ustedes dijeron.
+[26:34] Acá hay una salida, pero es que es muy manual y pues es abierta a errores humanos,
+[26:39] pero acá la salida de insumos, por encargado del corte y las cantidades de sus insumos que salieron, por ejemplo, un botón.
+[26:47] Entonces, si lo hacemos así, el único es pues que se pueden equivocar con un 0, no sé,
+[26:53] No sé, puedan 3,000 en vez de 300.
+[26:56] Pero entonces si yo registro la salida como está funcionando ahorita,
+[26:59] entonces ese insumo queda lanzado a ese corte.
+[27:01] Y eso se ha almacenado como un dato de, no sé,
+[27:05] solo es un dato de información.
+[27:07] ¿O lo manejamos haciendo un drop down?
+[27:10] Pues digamos que eso es más o menos lo que hace, claro.
+[27:12] Porque mira, si quieres.
+[27:13] Si tú lo harías ahí, de una vez te descontaría el inventario.
+[27:16] Ajá.
+[27:17] O sea, esta sería la opción.
+[27:18] Claro, yo selecciono los insumos de ese corte para esas prendas.
+[27:22] y ahí colocó las cantidades o agregó este corte u otro corte le entregado a la persona encargada de
+[27:29] y una nota sea alguna observación y registro y todo queda descontado de inventario y enlazado al corte
+[27:39] sería desabsorbedo
+[27:43] entonces acá está referencia a otra niña está el precio están las cantidades en el excel que
+[27:51] vamos ahorita, o sea en ese tiempo había 377 y acá hay 300 salidas que fue la que
+[27:56] interesamos arriba y quedamos con un saldo de 77 y registro salida. O sea arriba lo
+[28:02] coloco y me lo pasa acá para sobre otra verificación y ahí sí registro la
+[28:06] salida y ahí lo descontaría del inventario de insumos.
+[28:12] Y ahí están todos, acá serían diferentes tipos de insumos que se
+[28:18] pueden colocar entonces ahí está el insumo se está al inventario insumo se manejaría
+[28:23] de esa forma porque porque acá colocamos la categoría
+[28:25] bueno
+[28:28] ¿Qué?
+[28:30] ¿Qué tiene?
+[28:31] ¿No me has perdido?
+[28:33] No, no se me perdió.
+[28:36] Bien, bien.
+[28:38] ¿Qué haces?
+[28:41] No, no, no, no.
+[28:44] ¿Qué les más tocan?
+[28:56] El tema de insumos se manejaría así.
+[29:00] Entonces ahorita hay 1423 referencias de insumos.
+[29:04] De insumos, sí.
+[29:06] Y acá lo podemos categorizar.
+[29:08] acá tenemos pues categorías o la podemos buscar manualmente si conocemos si
+[29:15] la agregamos tal vez un número o un nombre no sé
+[29:18] es como una referencia para que sea más fácil
+[29:22] claro pero las personas que lo van a agregar no se le sabe ni cuantas referencias
+[29:28] Pero, acá es donde ella lo tiene, entonces ella lo tiene como cartes de salida interna, este botón 1, el botón 1, el número 8 que salió a este precio, salieron cantidades 606 unidades, pendiente número del corte, pero pues esto es, acá faltaría, acá sí ya, que es la referencia.
+[29:49] Al corte que se le asignan, ese le falta al corte.
+[29:54] Pues sí, o sea, casi está para asignar por corte la salida del insumo, que ha enlazado a ese corte en específico.
+[30:00] Básicamente lo que se hizo fue, como traducir este STELL a una parte funcional dentro del programa,
+[30:07] pero funciona igual, simplemente que si te das cuenta pues está el inventario de insumos,
+[30:12] los diferentes categorías, luego colocamos las salidas por corte, sí, entonces como el precio,
+[30:18] el tipo de insumo, el corte en el que se va a utilizar, las cantidades, luego están las entregas,
+[30:24] si, pues apliques nuevos, ah bueno, eso es una música así, pero básicamente es el, el buen,
+[30:30] es el camino que funciona, eso para el tema de los insumos, también se puede ver, ah bueno,
+[30:38] y acá están las remisiones por, o sea que si está cargado todos los insumos,
+[30:52] solo que se imagina, pero sin imágenes, osea se podría pero también no se compra, si se puede pero tocaría
+[31:05] hacer un trabajo con todas las imágenes, osea nombrarlo y llamarlo falling, también o tocaría
+[31:16] bajar la calidad, porque igual son imágenes chiquiticas, no necesito el peso completo que
+[31:21] pueda dar para una imagen, no sé como así de grande, yo no necesito ver ese insumo tan grande.
+[31:25] Pues es que yo pienso que tampoco es necesario mucho que es de ahí la, o sea pues sería
+[31:31] muy chévere, pero si no lo logramos y si se demora mucho encargar, es mejor tener las imágenes
+[31:37] como las tenemos acá, el accesorio y simplemente se colocar los números. El dato. El dato y ya.
+[31:42] claro porque lo que le decía ella es como igual si colocamos una referencia para insumo
+[31:47] quién sabe aprender esa referencia tan rápido, o sea para que me da servir el botón buscar si es
+[31:53] imposible aprenderse todo eso. Y se van saliendo. Y si la sabe si podría dividir las pro categorías también.
+[32:00] Eso sería opción. ¿Cómo están el excel de hecho? ¿Cómo están?
+[32:05] Ahí es lo que tienes.
+[32:07] Aquí está.
+[32:09] Como accesorios niño, accesorios niño.
+[32:12] Apliques niño, apliques niño, apliques niño.
+[32:14] Los botones.
+[32:16] Mejor dicho, todo.
+[32:18] Está acá ya incluido en esas categorías.
+[32:20] Y ya.
+[32:22] Y pues hay uno...
+[32:24] Es la única.
+[32:25] Por ahora sí.
+[32:26] Pues para que no perdamos como mucho.
+[32:31] Acá están las remisiones por pagar.
+[32:33] que más me falta acá. Ah bueno, estos son los cortes, las partes cortes terminados. Acabo entonces
+[32:45] acá está para recibir las referencias que se terminaron en terminación y acá clasificar las
+[32:52] cantidades para incorporarlas dentro de la inventario. Es como la parte donde yo coloco
+[32:57] el inventario que manejamos. Pues para hacer ya control interno y también en las tiendas
+[33:01] esto se cargaría con disponibilidad para saber qué tengo en tienda que tengo en bodega que
+[33:09] se falta aquí que se falta ya etcétera y todas esas rotaciones que se vayan haciendo pues se van
+[33:12] sumando descontando del inventario general pero entonces estos son los cortes terminados entonces
+[33:17] está el corte 31 con esta referencia entonces tiene la talla las que estaban esperadas las
+[33:25] aptas, si el correcciones o si se va para promoción. Entonces siempre acá dice 10 para
+[33:31] clasificar porque pues la idea es que haya una como un control sobre y si son las 10
+[33:37] sobre 10 pues está bien y me dice prendas para verificar cero de ese corte
+[33:40] todo salió bien, pero si hay una para corrección entonces ya me trae a la
+[33:44] sección donde yo digo a bueno este corte tengo estas pendientes o
+[33:47] definitivamente se me ponen cinco a promoción. Algo así funciona esta parte.
+[33:52] algo así no, sí funciona. Y ya, entonces este es el control del corte, ya es el pan el final donde
+[33:59] verificamos toda la información de cada corte, parece el nombre, las recepciones que se registraron
+[34:07] con cualquiera, entonces acá es una falda, acá hay otra referencia, de dónde se recibe,
+[34:14] de producción, si es de bordado, etcétera, en qué fase va o en qué fase se entra el corte,
+[34:20] la última fase y acá esto es hasta ya es más como tuya acá tendríamos con costos números
+[34:30] de procesos números de ventas número tienes un dashboard donde tienes una visión general
+[34:35] de todo sin ir a las secciones si ya si quieres entrar a detalle todo esos módulos o todos
+[34:43] los usuarios me imagino que vamos a tener permiso es cierto a ciertos módulos digamos
+[34:48] tú tendrás acceso a todo porque en tu dashboard puedes ver todo en general de una manera resumida
+[34:54] pero si ya quieres entrar en un detalle entonces tienes que tener ese permiso también
+[34:58] no sé, mientras tú tendrías los tuyos de bodega, etcétera, ahí ya lo definiremos
+[35:06] y el programa lo ves según el login que hagas entonces si me lo quedo como no sé alguien
+[35:14] de terminación, veo solo lo que hay. Todo el programa siempre funciona, pero yo solo
+[35:23] veo según el usuario que yo tengo. Y ese usuario funciona con una clave? Sí, puede ser el nombre
+[35:29] o un número o la célula, no sé, el dato que quieren de usuario y una contraseña.
+[35:35] Y eso tiene una entriptación, entonces tampoco se puede extraer porque pues no sé,
+[35:43] Hay gente que quiere hacer cosas.
+[35:44] Sí, pero es que es por toda esa parte que no hay que hacer.
+[35:48] Y lo que hemos dicho siempre, si vamos a empezar a hacerlo de
+[35:52] serio, pues es mejor hacerlo bien.
+[35:55] Porque ahorita estamos nosotros, pero más adelante no
+[35:57] sabemos.
+[35:58] Entonces, el tema de.
+[36:00] Pues es que hablo con quien se atreven a empresa.
+[36:03] El tema de seguridad.
+[36:04] Sí.
+[36:05] La referencia es final, es que se puede arreglar el
+[36:08] mutado, se enlaza con las imágenes que tienen
+[36:10] ustedes de referencia en el otro lado.
+[36:12] como para ver un preview de que exactamente se va a consumir con un servicio de mismo
+[36:29] plataforma que ellos manejan un API que me permite mostrar esa actualización que ellos hacen
+[36:34] me la mostré acá también en tiempo real si agregué algo luego acá no sé a los cinco
+[36:40] segundos que ya se cargamos ahí si está la falda como nosotros la cargamos en el catálogo
+[36:50] acá también nos va a salir la foto en la medida que ya subimos solamente que obviamente esa foto
+[36:57] sale pues a lo que la subes yo cuando ya está terminado claro porque como acá ya hay una persona
+[37:03] que hace ese proceso porque es que si no tocaría a mi cada vez que salga algo subirlo y claro
+[37:10] usar tu tiempo porque son muchas cosas muchas referencias adicional lo que tú
+[37:14] decías es hay edición de colores de quíteme esto cambia mensual de maria
+[37:19] ese creo que también te falta porque pues es sería una casilla que tendría que
+[37:24] manejar el muchacho lo que yo te dije muchacho de diseño que estaba que es el
+[37:29] que carga esa referencia que la puede subir con modelo bueno así tal cual como lo sube a pulo
+[37:36] Pero lo que dicen es que sigo subida ya?
+[37:39] Sí, sí, sí.
+[37:40] Pero debe de haber la casilla para quien la suba.
+[37:43] No, no, no, no.
+[37:44] No, es necesario.
+[37:45] El color la suba ya y esto automáticamente sea autorizado.
+[37:48] O sea, yo ya leí igualmente a investigar un poco más,
+[37:52] pero básicamente cuando son servicios tan complejos como el de PULU
+[37:57] y este es en todo acorde, que es otro servicio,
+[38:00] entonces los servicios para la redundancia crean claves
+[38:04] en los que yo puedo consumir ese servicio para que se me emocione el mío.
+[38:07] Entonces lo que yo espero hacer con eso, sin que él esté acá,
+[38:11] es simplemente generar una llave que genera el programa,
+[38:15] poder consumir esa información y en vivo me actualice Crazy Kids.
+[38:20] Así nos ahorramos como, no sé, otro paso porque hacer eso manual si es canso.
+[38:25] Entonces si yo lo puedo consumir, ya con eso es más que suficiente.
+[38:28] ¿Ahí no se puede ponerlo de los insumos?
+[38:31] no porque en Zoom os es un Excel, ¿no?
+[38:33] Sí, pero si nosotros cargaramos un catálogo en Zoom.
+[38:39] Ah, sí, también se podría.
+[38:41] Pues hagamos un ensayo con el que está ahorita, porque no lo he implementado.
+[38:45] Pero entonces para el otro Meet, yo intento implementar con el catálogo actual
+[38:50] y lo revisamos como se comporta dentro del software.
+[38:55] Y ahí vemos si ajustamos o no ajustamos
+[38:58] y si es viable también colocar insumos y si si pues entonces lo pasamos a insumos
+[39:02] sería una discusión
+[39:04] una pregunta en cuanto a lo que tú decías, como en la capacidad y las referencias terminadas
+[39:10] también van a subir acá en Madrid, eso es lo que estamos hablando
+[39:13] cuando digamos una de esas referencias ya se agotó
+[39:18] el programa la canceló automáticamente o va a pasar lo mismo que tú decías
+[39:22] digamos con las referencias ya terminada se va a llenar de tantas imágenes
+[39:26] lo que acá también sacamos hasta referencias al año.
+[39:29] Eso sí, depende cómo lo quieran. Si se elimina, se elimina.
+[39:33] O sea, eso se programa, ya es cómo lo quieran.
+[39:36] Pero digamos la capacidad que tienes, porque digamos,
+[39:38] al dicandome, en segundo, nos decía, se llena mucho.
+[39:40] Entonces, como para que no pase eso,
+[39:42] es un mismo de que se sature con las referencias terminadas.
+[39:45] Es más por el peso de las imágenes.
+[39:47] Exactamente.
+[39:48] De todo, pero...
+[39:50] O sea, que si no hay problema de que el público,
+[39:53] cuando se enlace con tu programa, haya peso y eso no me genera peso, porque como nosotros
+[40:00] digamos lo segundo lo pagamos como suscripción y pagamos, es dependiendo las paginas, entonces
+[40:06] pagamos lo que mardico, es que me voy a tratar de meter allá lo de ahí.
+[40:10] Haz de cuenta que es como Instagram, tú ves Instagram pero ninguno de esos videos
+[40:13] está en tu celular, es lo mismo. Entonces yo veo el catálogo pero nada está en
+[40:18] crisis.
+[40:19] se podría la parte de insumos de pronto mirar la
+[40:22] por eso tiene que pagar ese servicio y es el peso de lo que se puede cargar ahí es ilimitado
+[40:28] no, por eso, depende de lo que tú compres de peso de manias, eso te da
+[40:34] pero ahorita cuantos tienes sabes? no, el que saben yo
+[40:38] No, no punto dos.
+[40:43] Ahí está el recibo, ¿no?
+[40:45] Ah, pero me lo mostraste, no sé, no lo tengo.
+[40:50] En cuanto a la lista de precios, sé que manejando, ¿cómo se hace?
+[40:57] Pues igual, las listas de precios, eso son como el del usuario de ventas.
+[41:03] Ellos tienen allá las listas y como ellos son los que crean, ellos, así mismo como
+[41:11] están haciendo su trabajo, lo siguen haciendo. Ellos son los que tienen los precios y eso
+[41:16] porque finalmente a ti las órdenes de pedido muchas veces te llegan con precios pero porque
+[41:21] las mandan así. Para la maleta. Digamos es más como para la maleta cuando se va a
+[41:26] hacer maleta. Por eso, pero como en el catálogo se supone que tendría que estar.
+[41:33] Entonces, ahí ya no se tendría que hacer lista de precios, sino ya...
+[41:38] Pero de pronto, si hay una lista de precios que es la base, la lista de precios de precios por mayor, esa la saco yo, que es como el precio mínimo, ¿sí?
+[41:50] Esa tendría que estar como acá, después de terminación o antes de godejo y esa solamente la doy yo.
+[41:58] esa lista de precios es cuando yo ya saco mis costos yo coloco que el jota 50-20 vale 50
+[42:07] mil pesos por mayor que nuestra listados allá en los locales ya de ahí para arriba ellas son las
+[42:13] que colocan depende si el jota 50-20 realmente se ve con mucho brillo o eso o se le puede subir se
+[42:20] le puede poner a 85 por unidad o 80 y en la otra lista que es la 3 que es como la de precio
+[42:28] de gente que vende pero que nos compre mayorista pero más poquito es 55.000,
+[42:34] pero el precio base siempre lo doy yo, entonces eso es lo que pregunta Pau,
+[42:38] porque cuando a mí se va a vender en correría en maleta, ella lleva la lista
+[42:45] base que es la lista principal que es la de mayorista y esa lista la hace,
+[42:49] la pasa Pau porque pues ellos no les han llegado esas referencias, todo es nuevo
+[42:53] y son generalmente muestras adelantadas que nosotros hacemos, entonces ella
+[42:58] es quien hace esas listas de precios, pero ella la hace en base a lo que yo le doy el dato,
+[43:06] entonces debería estar entre terminación y bodega, o debería haber una casilla que es la que paso yo.
+[43:15] ¿Te puedes enviar esta, porfa?
+[43:17] si me entiendo esta lista es como la lista origen
+[43:31] claro y esta se vacio porque claro no está entre ninguna la setapa y es clave también
+[43:38] para las otras
+[43:39] literal es la que da paso para todo para empezar a vender para ya ventas y habilitarlo
+[43:45] Y el producto todavía posiblemente no está ni siquiera ahí.
+[43:52] No, no está ni en el codo, no está nada.
+[43:55] Porque de pronto está la dirección corta y es que ni siquiera está programado para corte
+[44:01] porque lo que te explicábamos que era con una base podemos hacer
+[44:05] si en la maleta le puede bien a este gincol lo modificamos a ese.

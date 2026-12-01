@@ -1,0 +1,26 @@
+/* Cada sección es una capa. `aporte` dice qué deja esa capa en el
+   núcleo: lo que el núcleo lateral muestra cuando la capa ya se vio. */
+export const SECCIONES = [
+  { slug: 'portada',  ruta: '/',          n: '',   titulo: 'Portada',
+    aporte: '' },
+  { slug: 'partida',  ruta: '/partida',   n: '01', titulo: 'Punto de partida',
+    aporte: 'El sistema que ya corre' },
+  { slug: 'mercado',  ruta: '/mercado',   n: '02', titulo: 'El mercado',
+    aporte: 'Retener pesa más que captar' },
+  { slug: 'canal',    ruta: '/canal',     n: '03', titulo: 'El canal',
+    aporte: 'La venta ocurre en WhatsApp' },
+  { slug: 'pdf',      ruta: '/pdf',       n: '04', titulo: 'El problema del PDF',
+    aporte: 'El catálogo viejo cobra caro' },
+  { slug: 'sistema',  ruta: '/sistema',   n: '05', titulo: 'Lo construido',
+    aporte: 'Cuatro piezas conectadas' },
+  { slug: 'circuito', ruta: '/circuito',  n: '06', titulo: 'El circuito',
+    aporte: 'De un saludo a un pedido' },
+  { slug: 'roles',    ruta: '/roles',     n: '07', titulo: 'Qué cambia para cada rol',
+    aporte: 'Tres roles, tres ganancias' },
+  { slug: 'numero',   ruta: '/numero',    n: '08', titulo: 'El número',
+    aporte: 'Cuánto vale un punto de cierre' },
+  { slug: 'falta',    ruta: '/falta',     n: '09', titulo: 'Lo que falta',
+    aporte: 'Cinco tareas para arrancar' },
+  { slug: 'fuentes',  ruta: '/fuentes',   n: '',   titulo: 'Fuentes',
+    aporte: 'Origen de cada cifra' },
+]

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CrazyKids — Sistema de Captación y Gestión de Clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f5f1ea;
+    --bg-alt:    #ebe5da;
+    --ink:       #1d2433;
+    --ink-soft:  #4a5266;
+    --muted:     #8b8578;
+    --rule:      #d8d1c2;
+    --accent:    #b14a3a;
+    --accent-soft:#e8c8bf;
+    --gold:      #a6864a;
+    --paper:     #fbf8f2;
+    --shadow:    0 1px 0 rgba(29,36,51,.04), 0 24px 60px -28px rgba(29,36,51,.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vh 8vw;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity .55s ease, transform .55s ease, visibility 0s linear .55s;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity .55s ease, transform .55s ease, visibility 0s;
+  }
+
+  /* Top meta bar */
+  .meta {
+    position: fixed;
+    top: 28px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8vw;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    z-index: 50;
+    pointer-events: none;
+  }
+  .meta .brand { font-weight: 600; color: var(--ink); }
+  .meta .sep { display: inline-block; width: 18px; height: 1px; background: var(--rule); margin: 0 12px; vertical-align: middle; }
+
+  /* Bottom controls */
+  .controls {
+    position: fixed;
+    bottom: 28px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8vw;
+    font-size: 12px;
+    color: var(--muted);
+    z-index: 50;
+  }
+  .nav {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .nav button {
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s ease;
+    font-family: inherit;
+  }
+  .nav button:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .counter { font-family: 'Inter'; font-size: 11px; letter-spacing: .2em; color: var(--muted); }
+
+  /* Progress */
+  .progress {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: transparent;
+    z-index: 60;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width .4s ease;
+  }
+
+  /* Typography */
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1.display {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(48px, 7vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+  h1.display em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  h2.section {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    margin-bottom: 24px;
+    max-width: 22ch;
+  }
+  h2.section em { font-style: italic; color: var(--accent); font-weight: 300; }
+
+  h3.subsection {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  p.lead {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 38ch;
+    margin-bottom: 28px;
+  }
+  p.body {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    max-width: 58ch;
+  }
+
+  .hairline {
+    width: 60px;
+    height: 1px;
+    background: var(--ink);
+    margin: 28px 0;
+  }
+
+  .footer-line {
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+    margin-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Cover */
+  .cover {
+    background: var(--paper);
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    height: 100%;
+  }
+  .cover-left .label {
+    font-size: 11px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 40px;
+  }
+  .cover-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(54px, 7.5vw, 108px);
+    line-height: .98;
+    letter-spacing: -0.025em;
+  }
+  .cover-title .accent {
+    display: block;
+    font-style: italic;
+    color: var(--accent);
+  }
+  .cover-right {
+    border-left: 1px solid var(--rule);
+    padding-left: 60px;
+    height: 60%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-right p {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 30ch;
+  }
+  .cover-meta {
+    font-size: 11px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 2;
+  }
+  .cover-meta strong { color: var(--ink); font-weight: 600; }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .two-col-text > * { max-width: 42ch; }
+
+  /* Cards / pillars */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 20px;
+  }
+  .pillar {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 36px 32px;
+    border-radius: 2px;
+    position: relative;
+  }
+  .pillar .num {
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    color: var(--accent);
+    font-style: italic;
+    margin-bottom: 16px;
+    letter-spacing: .1em;
+  }
+  .pillar h4 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .pillar p { font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
+
+  /* Flow diagram */
+  .flow {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+  }
+  .flow-step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .flow-text strong {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 19px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .flow-text span { font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+  .flow-branch {
+    margin-left: 72px;
+    margin-top: 8px;
+    padding-left: 18px;
+    border-left: 1px solid var(--rule);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+  .flow-branch b { color: var(--ink); font-weight: 600; }
+
+  /* Pipeline grid */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .stage {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 20px 18px;
+    border-radius: 2px;
+    position: relative;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .stage:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .stage .stage-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    letter-spacing: .15em;
+  }
+  .stage h5 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .stage p { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+
+  /* Capability list */
+  .caps {
+    list-style: none;
+    margin-top: 20px;
+    columns: 2;
+    column-gap: 50px;
+  }
+  .caps li {
+    break-inside: avoid;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .caps li strong {
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* Architecture */
+  .arch {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    align-items: stretch;
+    position: relative;
+  }
+  .arch-node {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 24px 18px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .arch-node + .arch-node { border-left: none; }
+  .arch-node .role {
+    font-size: 10px;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .arch-node strong {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .arch-node span { font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+  .arch-flow-note {
+    margin-top: 26px;
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* Numbers / Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 50px;
+    margin-top: 30px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 40px 0;
+  }
+  .stat .big {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(54px, 6vw, 84px);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .stat .big em { color: var(--accent); font-style: italic; font-weight: 300; }
+  .stat .label {
+    font-size: 12px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .stat p { font-size: 14px; line-height: 1.5; color: var(--ink-soft); max-width: 26ch; }
+
+  /* Next steps */
+  .checklist {
+    list-style: none;
+    margin-top: 20px;
+    max-width: 700px;
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 20px;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .checklist .marker {
+    width: 18px; height: 18px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+  }
+  .checklist .task {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .checklist .who {
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Closing */
+  .closing {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .closing .eyebrow { color: var(--accent-soft); }
+  .closing .eyebrow::before { background: var(--accent-soft); }
+  .closing h1 { color: var(--paper); }
+  .closing h1 em { color: var(--accent-soft); }
+  .closing p.lead { color: rgba(251,248,242,.7); }
+  .closing .footer-line { border-color: rgba(251,248,242,.15); color: rgba(251,248,242,.5); }
+
+  /* WhatsApp message preview */
+  .chat-preview {
+    background: #efeae2;
+    border-radius: 10px;
+    padding: 22px;
+    max-width: 360px;
+    box-shadow: var(--shadow);
+    font-family: 'Inter', sans-serif;
+  }
+  .bubble {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #111;
+    max-width: 280px;
+    position: relative;
+    box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  }
+  .bubble.me {
+    background: #d9fdd3;
+    margin-left: auto;
+  }
+  .bubble small {
+    display: block;
+    font-size: 10px;
+    color: #667;
+    margin-top: 4px;
+    text-align: right;
+  }
+  .chat-label {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .quote {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(28px, 3.2vw, 44px);
+    line-height: 1.25;
+    color: var(--ink);
+    max-width: 22ch;
+    position: relative;
+  }
+  .quote::before {
+    content: '"';
+    font-size: 1.5em;
+    color: var(--accent);
+    line-height: 0;
+    vertical-align: -0.2em;
+    margin-right: 6px;
+  }
+
+  /* Responsiveness */
+  @media (max-width: 900px) {
+    .two-col, .cover-grid { grid-template-columns: 1fr; gap: 40px; }
+    .cover-right { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 30px; }
+    .pillars, .caps, .stats { grid-template-columns: 1fr; columns: 1; }
+    .pipeline { grid-template-columns: repeat(2, 1fr); }
+    .arch { grid-template-columns: 1fr; }
+    .arch-node + .arch-node { border-left: 1px solid var(--rule); border-top: none; }
+  }
+
+  @media print {
+    body, .deck { overflow: visible; height: auto; }
+    .slide { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; min-height: 100vh; }
+    .meta, .controls, .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="meta">
+  <div><span class="brand">CrazyKids</span><span class="sep"></span>Sistema de Captación y Gestión</div>
+  <div>Presentación para Stakeholders</div>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide cover active">
+    <div class="cover-grid">
+      <div class="cover-left">
+        <div class="label">CrazyKids · Mayo 2026</div>
+        <h1 class="cover-title">
+          De una conversación
+          <span class="accent">a una venta.</span>
+        </h1>
+      </div>
+      <div class="cover-right">
+        <p>Un sistema que atiende a cada cliente de WhatsApp con cuidado, captura lo importante, y entrega al equipo de ventas un panorama claro de su día.</p>
+        <div class="cover-meta">
+          <div>Preparado para <strong>Dirección CrazyKids</strong></div>
+          <div>Documento de Producto</div>
+          <div>Versión 1.0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: POR QUÉ -->
+  <section class="slide">
+    <div class="eyebrow">El punto de partida</div>
+    <h2 class="section">Veinte años vistiendo niños. <em>Una sola pregunta nueva.</em></h2>
+    <p class="lead">¿Cómo atendemos con la misma calidez de siempre, cuando los mensajes de WhatsApp llegan más rápido de lo que un asesor puede responder?</p>
+    <div class="hairline"></div>
+    <p class="body">Cada conversación perdida es un cliente que se va a otra parte. Cada lead sin seguimiento es una venta que no se concreta. Este sistema responde a esa realidad: organiza la primera conversación y le da al equipo de ventas las herramientas para no perder ningún hilo.</p>
+  </section>
+
+  <!-- SLIDE 3: LA SOLUCIÓN -->
+  <section class="slide">
+    <div class="eyebrow">La propuesta</div>
+    <h2 class="section">Dos piezas que trabajan <em>como una sola.</em></h2>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="num">— Pieza uno</div>
+        <h4>Bot de WhatsApp</h4>
+        <p>Atiende las veinticuatro horas. Saluda, pregunta lo necesario, distingue mayoristas de compradores por unidad, envía el catálogo y avisa al asesor cuando hay un lead listo. No reemplaza al equipo: lo libera del trabajo repetitivo.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">— Pieza dos</div>
+        <h4>CRM en web</h4>
+        <p>Panel privado donde el equipo ve cada conversación capturada, mueve a los clientes por las etapas de venta, deja notas y abre WhatsApp con un clic. Todo en tiempo real, accesible desde cualquier dispositivo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: FLUJO WHATSAPP -->
+  <section class="slide">
+    <div class="two-col">
+      <div class="two-col-text">
+        <div class="eyebrow">Parte uno · Conversación</div>
+        <h2 class="section">Lo que el cliente <em>realmente siente.</em></h2>
+        <p class="body">Una conversación corta, con botones claros, que respeta el tiempo del cliente. Cinco preguntas como máximo. No texto libre que confunda. No formularios fríos. La marca habla con su tono de siempre.</p>
+        <div class="hairline"></div>
+        <p class="body" style="font-style: italic; font-family: 'Fraunces', serif; font-size: 17px; color: var(--ink);">"Hola. Bienvenido a CrazyKids. Llevamos más de veinte años creando ropa infantil que los niños aman. ¿Con quién tengo el gusto de hablar?"</p>
+      </div>
+      <div>
+        <div class="chat-preview">
+          <div class="chat-label">Conversación real · WhatsApp</div>
+          <div class="bubble">Hola, bienvenido a CrazyKids. Llevamos más de 20 años creando ropa infantil que los niños aman. ¿Con quién tengo el gusto de hablar?<small>10:24</small></div>
+          <div class="bubble me">Soy María, de Pereira<small>10:24</small></div>
+          <div class="bubble">Mucho gusto, María. ¿Cómo te podemos ayudar hoy?<br><br><b>· Compra por unidad</b><br><b>· Mayorista, más de 6 prendas</b><small>10:25</small></div>
+          <div class="bubble me">Mayorista<small>10:25</small></div>
+          <div class="bubble">Perfecto. ¿Qué tan pronto necesitas el pedido?<small>10:25</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: PASOS DEL FLUJO -->
+  <section class="slide">
+    <div class="eyebrow">Parte uno · Paso a paso</div>
+    <h2 class="section">El recorrido completo, <em>en cinco pasos.</em></h2>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">i</div>
+        <div class="flow-text"><strong>Bienvenida y nombre</strong><span>Saludo cálido y captura del nombre en un solo mensaje.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">ii</div>
+        <div class="flow-text">
+          <strong>Tipo de cliente</strong>
+          <span>El bot pregunta si es compra por unidad o mayorista. Aquí se bifurca el camino.</span>
+          <div class="flow-branch">
+            <b>Compra por unidad</b> · Redirige al asesor inmediatamente y envía el catálogo.<br>
+            <b>Mayorista</b> · Continúa la conversación para calificar mejor.
+          </div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">iii</div>
+        <div class="flow-text"><strong>Ciudad</strong><span>Útil para coordinar envíos y entender la cobertura geográfica.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">iv</div>
+        <div class="flow-text"><strong>¿Ya compró antes?</strong><span>Distingue clientes nuevos de recurrentes desde el primer contacto.</span></div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">v</div>
+        <div class="flow-text">
+          <strong>Urgencia del pedido</strong>
+          <span>Esta semana, este mes, o sólo explorando. Le dice al asesor con qué prioridad llamar.</span>
+          <div class="flow-branch">
+            Al terminar, el bot envía el catálogo, se despide con calidez y <b>avisa al asesor por WhatsApp</b> con un link directo a la ficha del lead en el CRM.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: CRM INTRO -->
+  <section class="slide">
+    <div class="eyebrow">Parte dos · El panel</div>
+    <h2 class="section">Donde el equipo de ventas <em>respira tranquilo.</em></h2>
+    <p class="lead">Un tablero limpio, en cualquier navegador, protegido con contraseña. Cada lead que captura el bot aparece allí en segundos.</p>
+    <div class="hairline"></div>
+    <p class="body">El CRM no es una hoja de cálculo más. Es un tablero visual estilo Kanban donde cada cliente es una tarjeta que el asesor mueve de columna a medida que avanza el negocio. Es la diferencia entre "tengo muchos chats abiertos" y "sé exactamente en qué etapa está cada cliente".</p>
+  </section>
+
+  <!-- SLIDE 7: PIPELINE -->
+  <section class="slide">
+    <div class="eyebrow">Parte dos · Pipeline de venta</div>
+    <h2 class="section">Once etapas, <em>una sola historia.</em></h2>
+    <div class="pipeline">
+      <div class="stage"><div class="stage-num">01</div><h5>Nuevo lead</h5><p>El bot lo capturó. Nadie lo ha contactado aún.</p></div>
+      <div class="stage"><div class="stage-num">02</div><h5>Contactado</h5><p>Un asesor ya tuvo el primer contacto.</p></div>
+      <div class="stage"><div class="stage-num">03</div><h5>Interesado</h5><p>Mostró interés real, se prepara cotización.</p></div>
+      <div class="stage"><div class="stage-num">04</div><h5>Cotización enviada</h5><p>Recibió precio y propuesta formal.</p></div>
+      <div class="stage"><div class="stage-num">05</div><h5>Pendiente de pago</h5><p>Aceptó. Falta confirmar la transferencia.</p></div>
+      <div class="stage"><div class="stage-num">06</div><h5>En preparación</h5><p>Pago confirmado, pedido en producción.</p></div>
+      <div class="stage"><div class="stage-num">07</div><h5>Pedido enviado</h5><p>Despachado con su guía de envío.</p></div>
+      <div class="stage"><div class="stage-num">08</div><h5>Venta exitosa</h5><p>Recibió conforme. Venta cerrada.</p></div>
+      <div class="stage"><div class="stage-num">09</div><h5>Cliente recurrente</h5><p>Ha comprado más de una vez.</p></div>
+      <div class="stage"><div class="stage-num">10</div><h5>Frío · En pausa</h5><p>No responde o postergó la decisión.</p></div>
+      <div class="stage"><div class="stage-num">11</div><h5>Perdido</h5><p>Decidió no comprar. Cierre del proceso.</p></div>
+      <div class="stage" style="background: transparent; border: 1px dashed var(--rule);"><div class="stage-num" style="color: var(--muted);">—</div><h5 style="color: var(--muted);">Cada tarjeta se mueve arrastrando.</h5><p>Sin formularios. Sin clics extra.</p></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: CAPACIDADES -->
+  <section class="slide">
+    <div class="eyebrow">Parte dos · Qué puede hacer el asesor</div>
+    <h2 class="section">Las acciones que hacen la <em>diferencia.</em></h2>
+    <ul class="caps">
+      <li><strong>Ver todos los leads.</strong> Nombre, teléfono y ciudad en tarjetas visuales, organizados por etapa.</li>
+      <li><strong>Mover con arrastrar.</strong> Cambiar la etapa de un cliente toma un segundo. Sin abrir menús.</li>
+      <li><strong>Abrir la ficha completa.</strong> Tipo de cliente, urgencia, historial. Todo en un panel lateral.</li>
+      <li><strong>Notas y correo.</strong> Se guardan automáticamente al salir del campo. Sin botones de "guardar".</li>
+      <li><strong>WhatsApp directo.</strong> Un botón que abre la conversación en el WhatsApp del asesor.</li>
+      <li><strong>Buscar al instante.</strong> Por nombre, teléfono o ciudad. Resultados mientras se escribe.</li>
+      <li><strong>Tiempo real.</strong> Si otro asesor mueve un lead, todos lo ven sin recargar la página.</li>
+      <li><strong>Analítica visual.</strong> Gráficas por etapa para entender dónde está el embudo hoy.</li>
+    </ul>
+  </section>
+
+  <!-- SLIDE 9: ARQUITECTURA -->
+  <section class="slide">
+    <div class="eyebrow">Cómo se conectan las piezas</div>
+    <h2 class="section">El recorrido de <em>un mensaje.</em></h2>
+    <p class="body" style="max-width: 70ch;">Cuando un cliente escribe a CrazyKids, ocurre una secuencia simple. Cada paso toma fracciones de segundo y nada se pierde en el camino.</p>
+    <div class="arch">
+      <div class="arch-node">
+        <div class="role">01 · Cliente</div>
+        <strong>WhatsApp</strong>
+        <span>Escribe al número oficial de CrazyKids desde su teléfono.</span>
+      </div>
+      <div class="arch-node">
+        <div class="role">02 · Meta</div>
+        <strong>WhatsApp Cloud API</strong>
+        <span>Entrega el mensaje al servidor de forma segura.</span>
+      </div>
+      <div class="arch-node">
+        <div class="role">03 · Servidor</div>
+        <strong>Bot CrazyKids</strong>
+        <span>Decide la respuesta según el paso del flujo y guarda los datos.</span>
+      </div>
+      <div class="arch-node">
+        <div class="role">04 · Datos</div>
+        <strong>Base de datos</strong>
+        <span>Guarda nombre, ciudad, tipo, urgencia y etapa de cada lead.</span>
+      </div>
+      <div class="arch-node">
+        <div class="role">05 · Equipo</div>
+        <strong>CRM y Asesor</strong>
+        <span>Recibe alerta por WhatsApp y ve el lead en el tablero.</span>
+      </div>
+    </div>
+    <p class="arch-flow-note">Todo ocurre en un servidor propio, con la información de los clientes bajo control de CrazyKids.</p>
+  </section>
+
+  <!-- SLIDE 10: QUOTE / VALOR HUMANO -->
+  <section class="slide">
+    <div class="two-col" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <div class="eyebrow">Lo que cambia</div>
+        <p class="quote">El bot no reemplaza al equipo. Le quita lo aburrido para que pueda dedicarse a vender.</p>
+      </div>
+      <div style="padding-top: 60px;">
+        <p class="body">Antes, un asesor abría WhatsApp y veía cuarenta chats sin leer. No sabía cuál era urgente, cuál ya tenía cotización, cuál era cliente nuevo. Respondía en el orden que aparecían.</p>
+        <div class="hairline"></div>
+        <p class="body">Ahora, el bot ya saludó a todos. Ya preguntó lo importante. Ya envió el catálogo. El asesor entra al CRM y ve, primero, los mayoristas con urgencia "esta semana". Llama a ese. Después al siguiente. La energía va a donde hay venta real.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: PRÓXIMOS PASOS -->
+  <section class="slide">
+    <div class="eyebrow">Para activarlo</div>
+    <h2 class="section">Los pasos que faltan, <em>en orden.</em></h2>
+    <ul class="checklist">
+      <li><div class="marker"></div><div class="task">Conectar el número de WhatsApp real de CrazyKids</div><div class="who">CrazyKids · Meta</div></li>
+      <li><div class="marker"></div><div class="task">Definir las contraseñas de acceso al CRM</div><div class="who">Dirección</div></li>
+      <li><div class="marker"></div><div class="task">Cargar los primeros leads reales del equipo</div><div class="who">Equipo de ventas</div></li>
+      <li><div class="marker"></div><div class="task">Confirmar dirección de tienda y link de Google Maps</div><div class="who">CrazyKids</div></li>
+      <li><div class="marker"></div><div class="task">Validar el catálogo final en Publuu</div><div class="who">CrazyKids</div></li>
+      <li><div class="marker"></div><div class="task">Capacitación del equipo de ventas en el CRM</div><div class="who">Sesión conjunta</div></li>
+    </ul>
+  </section>
+
+  <!-- SLIDE 12: CLOSING -->
+  <section class="slide closing">
+    <div class="eyebrow">Listos para empezar</div>
+    <h1 class="display">Cada conversación, <em>una oportunidad.</em></h1>
+    <p class="lead">Cuando el sistema esté en vivo, ninguna pregunta de cliente quedará sin respuesta a las once de la noche, ni ningún lead se quedará en un chat sin leer un lunes por la mañana.</p>
+    <div class="footer-line">
+      <span>CrazyKids · Sistema en producción</span>
+      <span>Gracias</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <div class="counter"><span id="current">01</span> <span style="margin: 0 6px;">/</span> <span id="total">12</span></div>
+  <div class="nav">
+    <button id="prev" aria-label="Anterior">‹</button>
+    <button id="next" aria-label="Siguiente">›</button>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const currentEl = document.getElementById('current');
+  const totalEl = document.getElementById('total');
+  const progressBar = document.getElementById('progressBar');
+  let idx = 0;
+
+  totalEl.textContent = String(total).padStart(2, '0');
+
+  function go(n) {
+    idx = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    currentEl.textContent = String(idx + 1).padStart(2, '0');
+    progressBar.style.width = ((idx + 1) / total * 100) + '%';
+  }
+
+  document.getElementById('next').addEventListener('click', () => go(idx + 1));
+  document.getElementById('prev').addEventListener('click', () => go(idx - 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
+  });
+
+  go(0);
+</script>
+
+</body>
+</html>

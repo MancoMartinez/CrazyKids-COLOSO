@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/png" href="/static/ck-icon.png">
+  <title>CrazyKids CRM</title>
+  <script>
+    (function() {
+      const t = localStorage.getItem('ck-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <link rel="stylesheet" href="/static/ck.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; height: 100%; overflow: hidden; }
+    body { font-family: var(--font-ui); font-size: 14px; line-height: 1.5; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+
+    body { background: var(--bg); color: var(--text); transition: background .2s, color .2s; }
+
+    /* ── Scrollbars ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* ── Header ── */
+    #header {
+      flex-shrink: 0; z-index: 50;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border2);
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    }
+
+    /* ── Stage tabs ── */
+    #stage-tabs {
+      flex-shrink: 0; z-index: 40;
+      height: var(--tabs-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      overflow-x: auto; gap: 4px; padding: 0 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    #stage-tabs::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 11px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      transition: background .15s, color .15s, border-color .15s;
+      white-space: nowrap;
+    }
+    .tab-pill:hover { background: var(--surface3); }
+    .tab-pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .tab-pill .tab-count {
+      font-size: 10px; font-weight: 700;
+      min-width: 16px; height: 16px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface3);
+      color: var(--text3);
+    }
+    .tab-pill.active .tab-count { background: var(--accent); color: #fff; }
+
+    /* ── Board ── */
+    #board {
+      flex: 1;
+      overflow-x: auto; overflow-y: hidden;
+      display: flex; gap: 10px; padding: 12px;
+      align-items: flex-start;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    @media (max-width: 640px) {
+      #board { scroll-snap-type: x mandatory; }
+    }
+
+    /* ── Column ── */
+    .ck-col-wrap {
+      flex-shrink: 0;
+      width: 256px;
+      display: flex; flex-direction: column;
+      scroll-snap-align: start;
+    }
+    @media (max-width: 640px) {
+      .ck-col-wrap { width: calc(100vw - 24px); }
+    }
+
+    .col-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px 8px;
+    }
+    .col-title {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .col-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .col-name {
+      font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+      color: var(--text2);
+    }
+    .col-count {
+      font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 99px;
+    }
+
+    .ck-col {
+      border-radius: var(--radius);
+      padding: 8px;
+      display: flex; flex-direction: column; gap: 7px;
+      min-height: 80px;
+      transition: background .15s;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--header-h) - var(--tabs-h) - 52px);
+      flex: 1;
+    }
+    .ck-col.sortable-over { filter: brightness(.97); }
+
+    /* ── Card ── */
+    .ck-card {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: box-shadow .15s, transform .1s;
+      position: relative;
+      overflow: hidden;
+      --stage-color: var(--accent);
+    }
+    .ck-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--stage-color);
+    }
+    .ck-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .ck-card.sortable-chosen { box-shadow: var(--shadow-lg); transform: scale(1.02) rotate(.8deg); opacity: .95; }
+    .ck-card.sortable-ghost { opacity: .2; }
+    .ck-card.hidden-by-search { display: none !important; }
+
+    .card-row { display: flex; align-items: flex-start; gap: 9px; }
+    .card-avatar {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fff; letter-spacing: -.3px;
+      background: var(--stage-color);
+    }
+    .card-name { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .card-phone { font-size: 11px; color: var(--text3); font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .card-wa {
+      margin-left: auto; flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity .15s;
+      background: var(--ok-soft); color: var(--ok);
+      text-decoration: none;
+    }
+    .ck-card:hover .card-wa { opacity: 1; }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .card-tag {
+      font-size: 11px; font-weight: 500;
+      padding: 2px 7px; border-radius: 5px;
+      background: var(--surface2);
+      color: var(--text2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px;
+    }
+    .card-tag.tag-nuevo { background: var(--accent-soft); color: var(--accent-ink); }
+    .card-tag.tag-recurrente { background: var(--ok-soft); color: var(--ok); }
+    .card-tag.tag-pedidos { background: var(--warn-soft); color: var(--warn); }
+    .card-tag.tag-resp { background: var(--accent2-soft); color: var(--accent2-ink); font-weight: 700; }
+
+    /* Bitácora de movimientos */
+    .mov-item { border-left: 2px solid var(--border2); padding: 0 0 12px 10px; position: relative; }
+    .mov-item:last-child { padding-bottom: 0; }
+    .mov-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mov-tipo { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 5px; background: var(--surface3); color: var(--text2); }
+    .mov-tipo.t-etapa { background: var(--accent-soft); color: var(--accent-ink); }
+    .mov-tipo.t-asignacion { background: var(--accent2-soft); color: var(--accent2-ink); }
+    .mov-tipo.t-venta { background: rgba(34,197,94,.14); color: #16a34a; }
+    .mov-who { font-size: 12px; font-weight: 700; color: var(--text); }
+    .mov-when { font-size: 11px; color: var(--text3); margin-left: auto; }
+    .mov-body { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .card-time { font-size: 11px; color: var(--text3); }
+
+    .empty-state { padding: 24px 8px; text-align: center; }
+    .empty-state p { font-size: 12px; color: var(--text3); }
+
+    /* ── Detail Panel ── */
+    #overlay {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(0,0,0,.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #panel {
+      position: fixed; z-index: 70;
+      background: var(--surface);
+      overflow-y: auto;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform .28s cubic-bezier(.32,.72,0,1);
+    }
+    #panel.open { transform: translateX(0); }
+
+    @media (max-width: 640px) {
+      #panel {
+        top: 0; left: 0; right: 0; bottom: 0;
+        border-radius: 0;
+        transform: translateY(100%);
+        transition: transform .28s cubic-bezier(.32,.72,0,1);
+      }
+      #panel.open { transform: translateY(0); }
+    }
+    @media (min-width: 641px) {
+      #panel {
+        top: 0; right: 0; bottom: 0;
+        width: min(440px, 100vw);
+        border-left: 1px solid var(--border2);
+      }
+    }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 5;
+      background: var(--surface);
+    }
+    .panel-section { padding: 18px 20px; border-bottom: 1px solid var(--border); }
+    .panel-section:last-child { border-bottom: none; }
+
+    .field-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--text3); margin-bottom: 6px;
+    }
+    .ck-input {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      border-radius: 9px; padding: 9px 13px;
+      font-size: 13px; width: 100%; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      font-family: inherit;
+    }
+    .ck-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .ck-input::placeholder { color: var(--text3); }
+
+    .stage-select-wrap { position: relative; }
+    .stage-select-wrap::after {
+      content: ''; pointer-events: none;
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--text3);
+      margin-top: 2px;
+    }
+    .ck-input.select-input { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer; }
+
+    /* ── Icon button ── */
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--text2); cursor: pointer; transition: opacity .15s;
+    }
+    .icon-btn:hover { opacity: .7; }
+
+    /* ── Search ── */
+    .search-wrap { position: relative; flex: 1; max-width: 260px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text3); }
+    #search, #me-input { padding-left: 32px; height: 34px; border-radius: 9px; font-size: 13px; }
+
+    /* ── SSE dot ── */
+    #sse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); transition: background .4s; }
+
+    /* ── Info grid ── */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .info-cell { background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .info-cell-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin-bottom: 3px; }
+    .info-cell-value { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    /* ── WA button ── */
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 11px; border-radius: 10px;
+      background: #25D366; color: #fff;
+      font-size: 13px; font-weight: 700;
+      text-decoration: none; transition: opacity .15s;
+    }
+    .wa-btn:hover { opacity: .9; }
+
+    /* ── Cliente badge ── */
+    .cliente-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px;
+      font-size: 12px; font-weight: 700;
+    }
+    .cliente-badge.nuevo { background: var(--accent-soft); color: var(--accent-ink); }
+    .cliente-badge.recurrente { background: var(--ok-soft); color: var(--ok); }
+
+    /* ── Pedido item ── */
+    .pedido-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .pedido-num {
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px;
+    }
+    .pedido-row { display: flex; gap: 8px; margin-top: 4px; }
+    .pedido-chip {
+      font-size: 11px; font-weight: 500; color: var(--text2);
+      background: var(--surface); border: 1px solid var(--border2);
+      padding: 2px 8px; border-radius: 5px;
+    }
+    .pedido-desc { font-size: 12px; color: var(--text); line-height: 1.4; }
+    .pedido-del {
+      position: absolute; top: 8px; right: 8px;
+      width: 22px; height: 22px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(239,68,68,.08); color: #ef4444;
+      cursor: pointer; border: none; font-size: 13px; line-height: 1;
+    }
+    .pedido-del:hover { background: rgba(239,68,68,.18); }
+
+    /* ── Add pedido form ── */
+    #add-pedido-form {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .add-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: opacity .15s;
+    }
+    .add-btn:hover { opacity: .8; }
+    .save-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px;
+      background: var(--accent); color: #fff;
+      border: none;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: opacity .15s;
+    }
+    .save-btn:hover { opacity: .85; }
+    .cancel-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px;
+      background: var(--surface3); color: var(--text2);
+      border: 1px solid var(--border2);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* ══ Movimiento e interacción ═══════════════════════════════════════
+       El estallido del logo aquí se vuelve comportamiento: las tarjetas
+       entran en cascada como los rayos salen del centro, y cada una lleva
+       su propio medidor de avance construido con esos mismos rayos. */
+
+    /* Entrada en cascada. El retardo lo pone el JS por índice de tarjeta,
+       tope 10 para que una columna de 40 leads no tarde cuatro segundos. */
+    @keyframes ck-card-in {
+      from { opacity: 0; transform: translateY(14px) scale(.97); }
+      to   { opacity: 1; transform: none; }
+    }
+    .ck-card {
+      animation: ck-card-in .42s cubic-bezier(.16,1,.3,1) both;
+      animation-delay: calc(var(--i, 0) * 42ms);
+      transition:
+        box-shadow .22s cubic-bezier(.16,1,.3,1),
+        transform .22s cubic-bezier(.16,1,.3,1),
+        border-color .22s;
+      will-change: transform;
+    }
+
+    /* La barra de etapa a la izquierda deja de ser un filete plano: toma el
+       degradado y se ensancha al pasar el cursor, como un rayo que se enciende. */
+    .ck-card::before {
+      width: 3px;
+      background: linear-gradient(180deg,
+        var(--stage-color),
+        color-mix(in srgb, var(--stage-color) 45%, transparent));
+      transition: width .22s cubic-bezier(.16,1,.3,1), box-shadow .22s;
+    }
+    .ck-card:hover::before {
+      width: 5px;
+      box-shadow: 0 0 14px -1px var(--stage-color);
+    }
+    .ck-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--sh-md);
+      border-color: color-mix(in srgb, var(--stage-color) 40%, var(--border));
+    }
+    .ck-card:active { transform: translateY(-1px) scale(.995); }
+
+    /* Arrastre: se levanta de verdad, con la sombra y el tinte de su etapa. */
+    .ck-card.sortable-chosen {
+      transform: scale(1.03) rotate(-1deg);
+      box-shadow: 0 22px 44px -8px color-mix(in srgb, var(--stage-color) 45%, transparent), var(--sh-lg);
+      border-color: var(--stage-color);
+      cursor: grabbing;
+    }
+    .ck-card.sortable-ghost { opacity: .18; }
+    /* La columna destino se ilumina mientras se arrastra encima. */
+    .ck-col.drag-over {
+      box-shadow: inset 0 0 0 2px var(--stage-color);
+      transition: box-shadow .18s;
+    }
+
+    /* Medidor de avance por tarjeta: el isotipo convertido en dato. Se lee de
+       un vistazo cuánto ha recorrido el lead sin buscar en qué columna está,
+       que es lo que importa al filtrar o al mirar la vista de una sola etapa. */
+    .card-rays {
+      display: flex; align-items: flex-end; gap: 2px;
+      height: 11px; margin-top: 9px;
+    }
+    .card-rays i {
+      display: block; width: 2.5px; border-radius: 2px;
+      background: var(--border2);
+      transform-origin: bottom center;
+      transition: background .4s cubic-bezier(.16,1,.3,1), height .3s;
+    }
+    .card-rays i:nth-child(1) { height: 4px;  transform: rotate(-14deg); }
+    .card-rays i:nth-child(2) { height: 6px;  transform: rotate(-9deg); }
+    .card-rays i:nth-child(3) { height: 7px;  transform: rotate(-5deg); }
+    .card-rays i:nth-child(4) { height: 9px;  transform: rotate(-2deg); }
+    .card-rays i:nth-child(5) { height: 10px; transform: rotate(2deg); }
+    .card-rays i:nth-child(6) { height: 11px; transform: rotate(5deg); }
+    .card-rays i:nth-child(7) { height: 9px;  transform: rotate(9deg); }
+    .card-rays i:nth-child(8) { height: 7px;  transform: rotate(14deg); }
+    .card-rays i.on { background: var(--stage-color); }
+    /* Frío y perdido salen del embudo: los rayos se apagan y quedan de nivel. */
+    .card-rays.off i { height: 4px !important; transform: none !important; opacity: .5; }
+
+    /* El punto de la columna se vuelve un mini estallido. */
+    .col-dot {
+      background: var(--stage-color, var(--accent)) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-color, var(--accent)) 18%, transparent);
+    }
+
+    /* Estado vacío: en vez de texto suelto, la marca de agua del estallido. */
+    .empty-state {
+      display: grid; place-items: center; gap: 10px;
+      padding: 30px 16px;
+      opacity: .55;
+    }
+    .empty-state svg { width: 30px; height: 30px; color: var(--stage-color, var(--text3)); opacity: .55; }
+    .empty-state p {
+      font-family: var(--font-display);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--text3);
+    }
+
+    /* Cifras del header: destello breve cuando el SSE las cambia, para que el
+       asesor note que entró algo sin tener que mirar fijo. */
+    @keyframes ck-stat-flash {
+      0%   { transform: none; }
+      35%  { transform: translateY(-4px) scale(1.14); }
+      100% { transform: none; }
+    }
+    .stat-num { display: inline-block; transition: color .3s; }
+    .stat-num.flash { animation: ck-stat-flash .55s cubic-bezier(.16,1,.3,1); }
+
+    /* Pestañas de etapa: la activa se asienta en vez de aparecer de golpe. */
+    .tab-pill { transition: background .2s cubic-bezier(.16,1,.3,1), color .2s, border-color .2s, transform .14s; }
+    .tab-pill:active { transform: scale(.96); }
+
+    /* Panel: las secciones entran escalonadas al abrir la ficha. */
+    @keyframes ck-panel-sec {
+      from { opacity: 0; transform: translateY(9px); }
+      to   { opacity: 1; transform: none; }
+    }
+    #panel.abriendo .panel-section {
+      animation: ck-panel-sec .38s cubic-bezier(.16,1,.3,1) both;
+      animation-delay: calc(var(--s, 0) * 28ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ck-card, #panel.abriendo .panel-section { animation: none !important; }
+      .stat-num.flash { animation: none !important; }
+    }
+
+    /* ── Save indicator ── */
+    #save-indicator { font-size: 12px; color: var(--ok); opacity: 0; transition: opacity .3s; }
+
+    /* ── Danger button ── */
+    .danger-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(239,68,68,.35);
+      background: rgba(239,68,68,.08);
+      color: #ef4444;
+      font-size: 13px; font-weight: 800;
+      cursor: pointer;
+      transition: opacity .15s;
+      width: 100%;
+      justify-content: center;
+    }
+    .danger-btn:hover { opacity: .85; }
+
+    /* ── Animations ── */
+    @keyframes fadeSlideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .ck-card { animation: fadeSlideIn .2s ease both; }
+
+    html, body, .ck-card, #panel, #header, #stage-tabs { transition-property: background, border-color, color; transition-duration: .2s; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header id="header" class="ck-burst-wash">
+
+  <!-- Logo -->
+  <a href="/crm" style="display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;">
+    <img src="/static/ck-icon.png" alt="CrazyKids" style="height:26px;width:auto;display:block;flex:none;">
+    <span style="font-size:13px;font-weight:700;color:var(--text);">CrazyKids <span style="color:var(--text3);font-weight:400;">CRM</span></span>
+  </a>
+
+  <div style="width:1px;height:18px;background:var(--border2);flex-shrink:0;"></div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 111 11a6 6 0 0116 0z"/></svg>
+    <input id="search" type="text" placeholder="Buscar lead…" oninput="filterCards(this.value)" class="ck-input" />
+  </div>
+
+  <!-- Asesor actual: se envía como responsable en cada movimiento -->
+  <div class="search-wrap" style="max-width:190px;" title="Tu nombre se registra en cada movimiento">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7" r="4"/></svg>
+    <input id="me-input" type="text" list="responsables-list" placeholder="Tu nombre…"
+           maxlength="120" oninput="setMe(this.value)" class="ck-input" />
+  </div>
+
+  <div style="flex:1;"></div>
+
+  <!-- Stats (desktop) -->
+  <div style="display:flex;align-items:center;gap:18px;flex-shrink:0;" class="hidden sm:flex">
+    <div style="text-align:center;">
+      <div style="font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:19px;font-weight:800;color:var(--text);line-height:1.1;"><span class="stat-num" id="stat-total">{{ stats.total }}</span></div>
+      <div class="ck-eyebrow" style="margin-top:3px">Total</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:19px;font-weight:800;color:var(--ck-blue);line-height:1.1;"><span class="stat-num" id="stat-hoy">{{ stats.hoy }}</span></div>
+      <div class="ck-eyebrow" style="margin-top:3px">Hoy</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:19px;font-weight:800;color:var(--ck-violet);line-height:1.1;"><span class="stat-num" id="stat-activos">{{ stats.activos }}</span></div>
+      <div class="ck-eyebrow" style="margin-top:3px">Activos</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:19px;font-weight:800;color:var(--ok);line-height:1.1;"><span class="stat-num" id="stat-cerrados">{{ stats.cerrados }}</span></div>
+      <div class="ck-eyebrow" style="margin-top:3px">Cerrados</div>
+    </div>
+  </div>
+
+  <div style="width:1px;height:18px;background:var(--border2);flex-shrink:0;" class="hidden sm:block"></div>
+
+  <!-- Live dot -->
+  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;" title="Tiempo real">
+    <span id="sse-dot"></span>
+    <span style="font-size:11px;color:var(--text3);" class="hidden sm:inline">En vivo</span>
+  </div>
+
+  <!-- Theme toggle -->
+  <button class="icon-btn" onclick="toggleTheme()" title="Tema" style="border:none;">
+    <svg id="ico-moon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+    <svg id="ico-sun" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 100 14A7 7 0 0012 5z"/></svg>
+  </button>
+
+  <!-- Lista view -->
+  <a href="/crm/catalogo" class="icon-btn" title="Catálogo" style="text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></a>
+
+  <a href="/crm/lista" class="icon-btn" title="Vista Lista" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+  </a>
+
+  <!-- Analytics (admin) -->
+  {% if role == 'admin' %}
+  <a href="/crm/analytics" class="icon-btn" title="Analytics" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+  </a>
+  {% endif %}
+
+  <!-- Logout -->
+  <a href="/crm/logout" class="icon-btn" title="Salir" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+  </a>
+</header>
+
+<datalist id="responsables-list">
+  {% for nombre in responsables %}<option value="{{ nombre }}"></option>{% endfor %}
+</datalist>
+
+<!-- ══════════ STAGE TABS ══════════ -->
+<nav id="stage-tabs">
+  {% for etapa in etapas %}
+  <div class="tab-pill" id="tab-{{ etapa.key }}" onclick="scrollToCol('{{ etapa.key }}')">
+    <span>{{ etapa.icon }}</span>
+    <span>{{ etapa.label }}</span>
+    <span class="tab-count" id="tabcount-{{ etapa.key }}">{{ board[etapa.key]|length }}</span>
+  </div>
+  {% endfor %}
+</nav>
+
+<!-- ══════════ KANBAN BOARD ══════════ -->
+<div id="board">
+  {% for etapa in etapas %}
+  <div class="ck-col-wrap" id="colwrap-{{ etapa.key }}">
+
+    <div class="col-header">
+      <div class="col-title">
+        <div class="col-dot" style="background:{{ etapa.color }};"></div>
+        <span class="col-name">{{ etapa.label }}</span>
+      </div>
+      <span class="col-count" style="background:{{ etapa.color }}18;color:{{ etapa.color }};" id="count-{{ etapa.key }}">
+        {{ board[etapa.key]|length }}
+      </span>
+    </div>
+
+    <div class="ck-col"
+         style="background:{{ etapa.color }}0C;border:1.5px solid {{ etapa.color }}20;"
+         data-stage="{{ etapa.key }}"
+         id="col-{{ etapa.key }}">
+
+      {% for lead in board[etapa.key] %}
+      <div class="ck-card"
+           data-id="{{ lead.id }}"
+           data-stage="{{ etapa.key }}"
+           data-search="{{ (lead.nombre or '') }} {{ lead.telefono }} {{ (lead.ciudad or '') }}"
+           onclick="openPanel(LEAD_DATA[this.dataset.id])"
+           style="--stage-color: {{ etapa.color }}; --i: {{ loop.index0 if loop.index0 < 10 else 10 }};">
+        <div class="card-row">
+          <div class="card-avatar">
+            {{ lead.nombre[:2].upper() if lead.nombre else '?' }}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="card-name">{{ lead.nombre or '(sin nombre)' }}</div>
+            <div class="card-phone">{{ lead.telefono[2:] if lead.telefono.startswith('57') else lead.telefono }}</div>
+          </div>
+          <a href="https://wa.me/{{ lead.telefono }}" target="_blank" onclick="event.stopPropagation()" class="card-wa" title="WhatsApp">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </a>
+        </div>
+
+        <div class="card-tags">
+          <span class="card-tag tag-resp" id="resp-tag-{{ lead.id }}"
+                style="{{ '' if lead.responsable else 'display:none;' }}">
+            👤 {{ lead.responsable or '' }}
+          </span>
+          {% if lead.ciudad %}<span class="card-tag">📍 {{ lead.ciudad }}</span>{% endif %}
+          {% if lead.tipo_tienda %}
+            {% if lead.es_recurrente %}
+              <span class="card-tag tag-recurrente">🔄 Recurrente</span>
+            {% else %}
+              <span class="card-tag tag-nuevo">🆕 Nuevo mayor.</span>
+            {% endif %}
+          {% endif %}
+          {% if lead.num_pedidos > 0 %}
+            <span class="card-tag tag-pedidos">🛒 {{ lead.num_pedidos }} pedido{{ 's' if lead.num_pedidos != 1 else '' }}</span>
+          {% endif %}
+        </div>
+
+        <div class="card-footer">
+          {% if lead.presupuesto %}
+          <span class="card-time">{{ lead.presupuesto }}</span>
+          {% else %}<span></span>{% endif %}
+          <span class="card-time" data-ts="{{ lead.created_at }}">{{ lead.created_at[:10] if lead.created_at else '' }}</span>
+        </div>
+
+        {# Avance en el embudo. 8 rayos; se encienden proporcionalmente al paso
+           de la etapa. En frío/perdido (paso 0) quedan apagados y de nivel. #}
+        <div class="card-rays{{ ' off' if etapa.paso == 0 else '' }}"
+             title="{{ etapa.label }} · paso {{ etapa.paso }} de {{ etapa.pasos }}">
+          {% set encendidos = (etapa.paso * 8 // etapa.pasos) if etapa.paso else 0 %}
+          {% for n in range(8) %}<i class="{{ 'on' if n < encendidos else '' }}"></i>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not board[etapa.key] %}
+      <div class="empty-state" style="--stage-color: {{ etapa.color }};">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><line x1="50.0" y1="29.0" x2="50.0" y2="8.0"/><line x1="60.5" y1="31.8" x2="71.0" y2="13.6"/><line x1="68.2" y1="39.5" x2="86.4" y2="29.0"/><line x1="71.0" y1="50.0" x2="92.0" y2="50.0"/><line x1="68.2" y1="60.5" x2="86.4" y2="71.0"/><line x1="60.5" y1="68.2" x2="71.0" y2="86.4"/><line x1="50.0" y1="71.0" x2="50.0" y2="92.0"/><line x1="39.5" y1="68.2" x2="29.0" y2="86.4"/><line x1="31.8" y1="60.5" x2="13.6" y2="71.0"/><line x1="29.0" y1="50.0" x2="8.0" y2="50.0"/><line x1="31.8" y1="39.5" x2="13.6" y2="29.0"/><line x1="39.5" y1="31.8" x2="29.0" y2="13.6"/><circle cx="50" cy="50" r="13"/></svg>
+        <p>Sin leads aquí</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+const LEAD_DATA = {};
+{% for etapa in etapas %}{% for lead in board[etapa.key] %}
+LEAD_DATA[{{ lead.id }}] = {{ lead|tojson }};
+{% endfor %}{% endfor %}
+</script>
+
+<!-- ══════════ DETAIL PANEL ══════════ -->
+<div id="overlay" onclick="closePanel()"></div>
+
+<aside id="panel">
+
+  <!-- Handle (mobile) -->
+  <div style="display:flex;justify-content:center;padding:12px 0 4px;" class="sm:hidden">
+    <div style="width:36px;height:4px;border-radius:99px;background:var(--border2);"></div>
+  </div>
+
+  <!-- Panel header -->
+  <div class="panel-header">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="p-avatar" style="width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0;"></div>
+      <div>
+        <div id="p-nombre" style="font-size:15px;font-weight:700;color:var(--text);line-height:1.2;"></div>
+        <div id="p-telefono" style="font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums;margin-top:2px;"></div>
+      </div>
+    </div>
+    <button onclick="closePanel()" class="icon-btn" style="border:none;">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- WA button -->
+  <div class="panel-section">
+    <a id="p-wa" href="#" target="_blank" class="wa-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Abrir en WhatsApp
+    </a>
+  </div>
+
+  <!-- Cliente badge (nuevo / recurrente) -->
+  <div class="panel-section" style="padding-top:14px;padding-bottom:14px;">
+    <div id="p-cliente-badge"></div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="panel-section">
+    <div class="info-grid">
+      <div class="info-cell">
+        <div class="info-cell-label">Ciudad</div>
+        <div id="p-ciudad" class="info-cell-value">Sin registrar</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Urgencia</div>
+        <div id="p-presupuesto" class="info-cell-value">Sin definir</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Tipo cliente</div>
+        <div id="p-negocio" class="info-cell-value">Sin definir</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-cell-label">Total pedidos</div>
+        <div id="p-num-pedidos" class="info-cell-value" style="color:var(--accent);font-weight:800;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage selector -->
+  <div class="panel-section">
+    <div class="field-label">Etapa en el pipeline</div>
+    <div class="stage-select-wrap">
+      <select id="p-etapa" onchange="saveEtapa()" class="ck-input select-input">
+        <option value="nuevo">🆕 Nuevo lead</option>
+        <option value="contactado">📞 Contactado</option>
+        <option value="interesado">🔥 Interesado</option>
+        <option value="cotizacion">📄 Cotización enviada</option>
+        <option value="pendiente_pago">⏳ Pendiente de pago</option>
+        <option value="venta_exitosa">✅ Venta exitosa</option>
+        <option value="cliente_recurrente">🔄 Cliente recurrente</option>
+        <option value="frio">❄️ Frío / En pausa</option>
+        <option value="perdido">🚫 Perdido</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Responsable -->
+  <div class="panel-section">
+    <div class="field-label">Responsable de este cliente</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="text" id="p-responsable" list="responsables-list" maxlength="120"
+        placeholder="Escribe el nombre del asesor" class="ck-input" style="flex:1;" />
+      <button class="save-btn" style="width:auto;padding:0 14px;" onclick="asignarResponsable()">Asignar</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+      <button class="cancel-btn" style="width:auto;padding:0 12px;" onclick="usarMiNombre()">Asignármelo a mí</button>
+      <button class="cancel-btn" style="width:auto;padding:0 12px;" onclick="quitarResponsable()">Quitar</button>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px;">
+      Cada cambio queda firmado con el nombre del asesor actual (arriba, en el encabezado).
+    </div>
+  </div>
+
+  <!-- Bitácora de movimientos -->
+  <div class="panel-section">
+    <div class="field-label">Bitácora de movimientos</div>
+    <div id="p-movimientos" style="margin-bottom:12px;"></div>
+    <div class="form-row">
+      <div>
+        <div class="field-label">Tipo</div>
+        <select id="mov-tipo" class="ck-input select-input">
+          <option value="nota">📝 Nota de seguimiento</option>
+          <option value="venta">💰 Venta / pedido</option>
+          <option value="asignacion">👤 Asignación</option>
+          <option value="etapa">🔀 Cambio de etapa</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Responsable</div>
+        <input type="text" id="mov-responsable" list="responsables-list" maxlength="120"
+          placeholder="Tu nombre" class="ck-input" />
+      </div>
+    </div>
+    <div style="margin:8px 0 10px;">
+      <div class="field-label">Detalle</div>
+      <input type="text" id="mov-detalle" maxlength="500"
+        placeholder="Ej: Llamé al cliente, confirma pago el viernes" class="ck-input" />
+    </div>
+    <button class="save-btn" onclick="registrarMovimiento()">Registrar movimiento</button>
+    <div id="mov-error" style="font-size:11px;color:#ef4444;margin-top:6px;display:none;"></div>
+  </div>
+
+  <!-- Nombre + ID -->
+  <div class="panel-section">
+    <div class="field-label">Nombre del usuario</div>
+    <input type="text" id="p-nombre-input" placeholder="Nombre del cliente"
+      onblur="saveIdentity()" class="ck-input" />
+    <div style="height:12px;"></div>
+    <div class="field-label">ID / Teléfono</div>
+    <input type="text" id="p-telefono-input" placeholder="Ej: 573001112233"
+      onblur="saveIdentity()" class="ck-input" />
+    <div style="font-size:11px;color:var(--text3);margin-top:6px;">
+      Tip: solo números. Si no incluye prefijo país, se guarda tal cual.
+    </div>
+  </div>
+
+  <!-- Email -->
+  <div class="panel-section">
+    <div class="field-label">Correo electrónico</div>
+    <input type="email" id="p-email" placeholder="cliente@correo.com"
+      onblur="saveField('email', this.value)" class="ck-input" />
+  </div>
+
+  <!-- Notes -->
+  <div class="panel-section">
+    <div class="field-label">Notas del asesor</div>
+    <textarea id="p-notas" rows="4" placeholder="Observaciones, acuerdos, seguimientos…"
+      onblur="saveField('notas', this.value)"
+      class="ck-input" style="resize:none;line-height:1.6;"></textarea>
+  </div>
+
+  <!-- Catálogo: enlace personalizado y pedidos entrantes.
+       Es el puente entre el CRM y el portal del cliente: desde aquí sale el
+       enlace por WhatsApp y aquí vuelven los pedidos, ya desglosados, sin que
+       nadie transcriba referencias a mano. -->
+  <div class="panel-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;">
+      <div class="field-label" style="margin-bottom:0;">Catálogo del cliente</div>
+      <span id="cat-estado" class="ck-meta-dim" style="font-size:11px;"></span>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="ck-btn ck-btn-sm ck-btn-primary" onclick="enviarCatalogo()" id="btn-cat-wa">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 15l-1.2 4.3 4.4-1.2A10 10 0 1 0 12 2Zm5.6 14.2c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.2-.8-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2 0 .4-.1.5l-.3.4c-.1.2-.3.3-.1.6.1.3.7 1.2 1.5 1.9 1 .9 1.8 1.1 2.1 1.3.2.1.4 0 .5-.1l.7-.8c.2-.2.3-.2.5-.1l2 1c.2.1.4.2.4.3.1.1.1.6-.1 1.1Z"/></svg>
+        Enviar catálogo
+      </button>
+      <button class="ck-btn ck-btn-sm" onclick="copiarEnlaceCatalogo()" id="btn-cat-copiar">Copiar enlace</button>
+      <a class="ck-btn ck-btn-sm ck-btn-ghost" id="btn-cat-ver" href="#" target="_blank" rel="noopener" style="display:none;">Ver como cliente</a>
+    </div>
+
+    <div id="p-pedidos-catalogo"></div>
+  </div>
+
+  <!-- Historial de pedidos -->
+  <div class="panel-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="field-label" style="margin-bottom:0;">Historial de pedidos</div>
+    </div>
+    <div id="p-pedidos-list"></div>
+    <button class="add-btn" onclick="toggleAddPedidoForm()" id="btn-add-pedido">
+      + Agregar pedido
+    </button>
+    <div id="add-pedido-form" style="display:none;">
+      <div style="height:10px;"></div>
+      <div class="form-row">
+        <div>
+          <div class="field-label">Precio</div>
+          <input type="text" id="pedido-precio" placeholder="Ej: $850.000" class="ck-input" />
+        </div>
+        <div>
+          <div class="field-label">Unidades</div>
+          <input type="text" id="pedido-unidades" placeholder="Ej: 12" class="ck-input" />
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div class="field-label">Descripción del pedido</div>
+        <input type="text" id="pedido-descripcion" placeholder="Ej: Conjuntos escolares talla 6-10"
+          class="ck-input" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <div class="field-label">Fecha</div>
+        <input type="date" id="pedido-fecha" class="ck-input" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="save-btn" onclick="submitPedido()">Guardar pedido</button>
+        <button class="cancel-btn" onclick="toggleAddPedidoForm()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete lead -->
+  <div class="panel-section">
+    <button class="danger-btn" onclick="deleteCurrentLead()">
+      <span>Eliminar lead</span>
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m2 0H7m3-3h4a1 1 0 011 1v2H9V5a1 1 0 011-1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <div class="panel-section" style="display:flex;align-items:center;justify-content:space-between;">
+    <span id="save-indicator">✓ Guardado</span>
+    <span id="p-fecha" style="font-size:11px;color:var(--text3);"></span>
+  </div>
+
+</aside>
+
+<script>
+// ── Theme ──────────────────────────────────────────────────
+const root = document.documentElement;
+function isDark() { return root.getAttribute('data-theme') === 'dark'; }
+function applyThemeIcon() {
+  document.getElementById('ico-moon').style.display = isDark() ? 'none' : '';
+  document.getElementById('ico-sun').style.display  = isDark() ? '' : 'none';
+}
+applyThemeIcon();
+function toggleTheme() {
+  const next = isDark() ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('ck-theme', next);
+  applyThemeIcon();
+}
+
+// ── Asesor actual (firma de cada movimiento) ───────────────
+function getMe() { return (localStorage.getItem('ck-me') || '').trim(); }
+function setMe(v) { localStorage.setItem('ck-me', (v || '').trim()); }
+(function initMe() {
+  const el = document.getElementById('me-input');
+  if (el) el.value = getMe();
+})();
+
+// ── Relative time ──────────────────────────────────────────
+function relTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date(), diff = now - d;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 2) return 'ahora';
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(diff / 3600000);
+  if (h < 24) return `${h}h`;
+  const days = Math.floor(diff / 86400000);
+  if (days === 1) return 'ayer';
+  if (days < 7) return `${days}d`;
+  return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+}
+document.querySelectorAll('[data-ts]').forEach(el => {
+  const v = relTime(el.dataset.ts); if (v) el.textContent = v;
+});
+
+// ── Stage colors ───────────────────────────────────────────
+const STAGE_PASO = {{ etapa_pasos | tojson }};
+const STAGE_PASOS = {{ total_pasos }};
+const STAGE_COLORS = {
+  nuevo:'#3939FF', contactado:'#5A45F4', interesado:'#7B51E9',
+  cotizacion:'#A85FDD', pendiente_pago:'#E070C8', en_preparacion:'#F074C4',
+  enviado:'#FB7ABE', venta_exitosa:'#16A34A', cliente_recurrente:'#059669',
+  frio:'#94A3B8', perdido:'#EF4444'
+};
+function initials(name) {
+  if (!name) return '?';
+  return name.trim().split(/\s+/).map(w => w[0]||'').slice(0,2).join('').toUpperCase();
+}
+function avatarColor(name) {
+  const pal = Object.values(STAGE_COLORS);
+  return pal[(name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0) % pal.length];
+}
+
+function stageColor(stage) {
+  return STAGE_COLORS[stage] || 'var(--cold)';
+}
+
+function applyCardStageStyles(card, stage) {
+  if (!card) return;
+  card.dataset.stage = stage;
+  card.style.setProperty('--stage-color', stageColor(stage));
+  pintarRayos(card, stage);
+}
+
+// ── Sortable drag-and-drop ─────────────────────────────────
+document.querySelectorAll('.ck-col').forEach(col => {
+  Sortable.create(col, {
+    group: 'leads', animation: 180,
+    ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen',
+    delay: 80, delayOnTouchOnly: true,
+    filter: '.empty-state',
+    onMove(evt) {
+      document.querySelectorAll('.ck-col.drag-over').forEach(c => c.classList.remove('drag-over'));
+      if (evt.to) evt.to.classList.add('drag-over');
+      return true;
+    },
+    onEnd(evt) {
+      document.querySelectorAll('.ck-col.drag-over').forEach(c => c.classList.remove('drag-over'));
+      if (evt.from === evt.to) return;
+      applyCardStageStyles(evt.item, evt.to.dataset.stage);
+      updateStage(evt.item.dataset.id, evt.to.dataset.stage);
+      updateCounts(); updateEmptyStates();
+    }
+  });
+});
+
+function updateCounts() {
+  // Las cuatro cifras del header se derivan del tablero, no de una petición:
+  // así siguen siendo ciertas tras un arrastre o un movimiento remoto.
+  const porEtapa = {};
+  document.querySelectorAll('.ck-col').forEach(c => {
+    porEtapa[c.dataset.stage] = c.querySelectorAll('.ck-card').length;
+  });
+  const suma = ks => ks.reduce((a, k) => a + (porEtapa[k] || 0), 0);
+  setStat('total', suma(Object.keys(porEtapa)));
+  setStat('activos', suma(['contactado', 'interesado', 'cotizacion', 'pendiente_pago']));
+  setStat('cerrados', suma(['venta_exitosa', 'cliente_recurrente']));
+
+  document.querySelectorAll('.ck-col').forEach(col => {
+    const n = col.querySelectorAll('.ck-card:not(.hidden-by-search)').length;
+    const stage = col.dataset.stage;
+    const colCount = document.getElementById('count-' + stage);
+    if (colCount) colCount.textContent = col.querySelectorAll('.ck-card').length;
+    const tabCount = document.getElementById('tabcount-' + stage);
+    if (tabCount) tabCount.textContent = col.querySelectorAll('.ck-card').length;
+  });
+}
+
+function updateEmptyStates() {
+  document.querySelectorAll('.ck-col').forEach(col => {
+    const cards = col.querySelectorAll('.ck-card');
+    let empty = col.querySelector('.empty-state');
+    if (!cards.length) {
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.style.setProperty('--stage-color', stageColor(col.dataset.stage));
+        empty.innerHTML = '<p>Sin leads aquí</p>';
+        col.appendChild(empty);
+      }
+    } else if (empty) { empty.remove(); }
+  });
+}
+
+async function updateStage(id, stage) {
+  try {
+    const resp = await fetch(`/crm/api/leads/${id}/etapa`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ etapa_crm: stage, responsable: getMe() })
+    });
+    if (resp.ok) {
+      const updated = await resp.json();
+      LEAD_DATA[updated.id] = updated;
+      patchCardResponsable(updated.id, updated.responsable);
+      if (currentId === updated.id) _renderPanel(updated);
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ── Stage tabs + scroll navigation ────────────────────────
+function scrollToCol(key) {
+  const wrap = document.getElementById('colwrap-' + key);
+  if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+}
+
+const board = document.getElementById('board');
+const tabsEl = document.getElementById('stage-tabs');
+let scrollTimer;
+board.addEventListener('scroll', () => {
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(updateActiveTab, 80);
+}, { passive: true });
+
+function updateActiveTab() {
+  const boardRect = board.getBoundingClientRect();
+  let active = null;
+  document.querySelectorAll('.ck-col-wrap').forEach(wrap => {
+    const r = wrap.getBoundingClientRect();
+    if (r.left - boardRect.left < 60) active = wrap.id.replace('colwrap-', '');
+  });
+  if (!active) return;
+  document.querySelectorAll('.tab-pill').forEach(t => {
+    t.classList.toggle('active', t.id === 'tab-' + active);
+  });
+  const activeTab = document.getElementById('tab-' + active);
+  if (activeTab) activeTab.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+document.querySelectorAll('.tab-pill')[0]?.classList.add('active');
+
+// ── Search ─────────────────────────────────────────────────
+function filterCards(q) {
+  const term = q.toLowerCase().trim();
+  document.querySelectorAll('.ck-card').forEach(card => {
+    const match = !term || (card.dataset.search||'').toLowerCase().includes(term);
+    card.classList.toggle('hidden-by-search', !match);
+  });
+  updateCounts(); updateEmptyStates();
+}
+
+// ── Movimiento ─────────────────────────────────────────────────────────────
+// Tres piezas que hacen que la vista se sienta viva sin distraer: el destello
+// de las cifras cuando entra algo por SSE, la entrada escalonada del panel, y
+// el resaltado de la columna destino mientras se arrastra.
+
+/** Anima una cifra del header hacia su nuevo valor y le da un destello. */
+function setStat(nombre, valor) {
+  const el = document.getElementById('stat-' + nombre);
+  if (!el) return;
+  const antes = parseInt(el.textContent, 10);
+  el.textContent = valor;
+  if (antes !== valor) {
+    el.classList.remove('flash');
+    void el.offsetWidth;   // reinicia la animación
+    el.classList.add('flash');
+  }
+}
+
+/** Reaplica el retardo en cascada. Se llama tras filtrar o recibir un lead
+ *  nuevo, para que las tarjetas visibles vuelvan a entrar en orden. */
+function recascada(col) {
+  const visibles = [...col.querySelectorAll('.ck-card:not(.hidden-by-search)')];
+  visibles.forEach((c, i) => {
+    c.style.setProperty('--i', Math.min(i, 10));
+  });
+}
+
+/** Repinta el medidor de rayos de una tarjeta al cambiar de etapa. */
+function pintarRayos(card, etapa) {
+  const rays = card.querySelector('.card-rays');
+  if (!rays) return;
+  const paso = STAGE_PASO[etapa] || 0;
+  const encendidos = paso ? Math.floor(paso * 8 / STAGE_PASOS) : 0;
+  rays.classList.toggle('off', paso === 0);
+  [...rays.children].forEach((r, i) => r.classList.toggle('on', i < encendidos));
+}
+
+// ── Panel ──────────────────────────────────────────────────
+let currentId = null;
+
+function _renderPedidos(pedidos) {
+  const list = document.getElementById('p-pedidos-list');
+  if (!pedidos || pedidos.length === 0) {
+    list.innerHTML = '<p style="font-size:12px;color:var(--text3);margin-bottom:10px;">Sin pedidos registrados.</p>';
+    return;
+  }
+  list.innerHTML = pedidos.map((p, i) => `
+    <div class="pedido-item">
+      <button class="pedido-del" onclick="deletePedido(${i})" title="Eliminar pedido">✕</button>
+      <div class="pedido-num">Pedido #${p.numero}</div>
+      ${p.descripcion ? `<div class="pedido-desc">${escHtml(p.descripcion)}</div>` : ''}
+      <div class="pedido-row">
+        ${p.precio ? `<span class="pedido-chip">💰 ${escHtml(p.precio)}</span>` : ''}
+        ${p.unidades ? `<span class="pedido-chip">📦 ${escHtml(p.unidades)} uds</span>` : ''}
+        ${p.fecha ? `<span class="pedido-chip">📅 ${p.fecha}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Catálogo del cliente ───────────────────────────────────
+// El enlace se pide al servidor una sola vez por lead y se cachea en memoria:
+// es estable, así que reenviarlo no invalida el que el cliente ya tiene.
+const _enlacesCatalogo = {};
+
+async function _enlaceCatalogo(id) {
+  if (_enlacesCatalogo[id]) return _enlacesCatalogo[id];
+  const r = await fetch(`/crm/api/leads/${id}/portal-link`, { method: 'POST' });
+  if (!r.ok) throw new Error('No se pudo generar el enlace');
+  _enlacesCatalogo[id] = await r.json();
+  return _enlacesCatalogo[id];
+}
+
+async function enviarCatalogo() {
+  if (!currentId) return;
+  const btn = document.getElementById('btn-cat-wa');
+  btn.disabled = true;
+  try {
+    const { mensaje } = await _enlaceCatalogo(currentId);
+    const tel = document.getElementById('p-telefono-input').value.replace(/\D/g, '');
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+  } catch (e) {
+    alert('No se pudo generar el enlace del catálogo.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function copiarEnlaceCatalogo() {
+  if (!currentId) return;
+  const btn = document.getElementById('btn-cat-copiar');
+  const original = btn.textContent;
+  try {
+    const { url } = await _enlaceCatalogo(currentId);
+    await navigator.clipboard.writeText(url);
+    btn.textContent = 'Copiado';
+  } catch (e) {
+    btn.textContent = 'No se pudo';
+  }
+  setTimeout(() => { btn.textContent = original; }, 1600);
+}
+
+const _ESTADO_TONO = {
+  enviado: 'ck-chip-accent', cotizado: 'ck-chip-accent2',
+  confirmado: 'ck-chip-ok', cancelado: 'ck-chip-err', borrador: '',
+};
+
+async function _cargarPedidosCatalogo(id) {
+  const cont = document.getElementById('p-pedidos-catalogo');
+  const estado = document.getElementById('cat-estado');
+  cont.innerHTML = '';
+  estado.textContent = '';
+
+  // El enlace "ver como cliente" solo aparece cuando ya existe token: pedirlo
+  // aquí generaría uno para cada lead que alguien abra de paso.
+  const verBtn = document.getElementById('btn-cat-ver');
+  const cacheado = _enlacesCatalogo[id];
+  verBtn.style.display = cacheado ? '' : 'none';
+  if (cacheado) verBtn.href = cacheado.url;
+
+  let pedidos = [];
+  try {
+    const r = await fetch(`/crm/api/leads/${id}/pedidos-catalogo`);
+    if (!r.ok) return;
+    pedidos = await r.json();
+  } catch (e) { return; }
+
+  if (currentId !== id) return;  // el asesor ya abrió otra ficha
+
+  if (!pedidos.length) {
+    cont.innerHTML = '<p style="font-size:12px;color:var(--text3);">Aún no ha enviado pedidos desde el catálogo.</p>';
+    return;
+  }
+
+  const unidades = pedidos.reduce((a, p) => a + p.total_unidades, 0);
+  estado.textContent = `${pedidos.length} pedido${pedidos.length === 1 ? '' : 's'} · ${unidades} u`;
+
+  cont.innerHTML = pedidos.map(p => `
+    <div class="pedido-item">
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px;">
+        <span class="ck-eyebrow ck-eyebrow-accent">${p.codigo}</span>
+        <span class="ck-chip ${_ESTADO_TONO[p.estado] || ''}">${escHtml(p.estado_label)}</span>
+      </div>
+      <div class="pedido-row" style="margin-bottom:6px;">
+        <span class="pedido-chip">📦 ${p.total_unidades} uds</span>
+        <span class="pedido-chip">🏷️ ${p.referencias} ref</span>
+        <span class="pedido-chip">💰 $${p.total_valor.toLocaleString('es-CO')}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text2);line-height:1.55;">
+        ${p.items.map(i => `${escHtml(i.referencia)} · ${escHtml(i.talla || '')} ${escHtml(i.color || '')} ×${i.cantidad}`).join('<br>')}
+      </div>
+      ${p.nota ? `<div style="font-size:11.5px;color:var(--text3);font-style:italic;margin-top:6px;">📝 ${escHtml(p.nota)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function _renderPanel(lead) {
+  const av = document.getElementById('p-avatar');
+  av.textContent = initials(lead.nombre);
+  av.style.background = stageColor(lead.etapa_crm);
+  document.getElementById('p-nombre').textContent = lead.nombre || '(sin nombre)';
+  document.getElementById('p-telefono').textContent = formatPhoneForUI(lead.telefono || '');
+  document.getElementById('p-wa').href = lead.wa_link || `https://wa.me/${lead.telefono}`;
+  document.getElementById('p-ciudad').textContent = lead.ciudad || 'Sin registrar';
+  document.getElementById('p-presupuesto').textContent = lead.presupuesto || 'Sin definir';
+  document.getElementById('p-negocio').textContent = (lead.tipo_negocio || '').split(' ').slice(1).join(' ') || lead.tipo_negocio || 'Sin definir';
+  document.getElementById('p-num-pedidos').textContent = (lead.num_pedidos || 0) + ' pedido' + (lead.num_pedidos === 1 ? '' : 's');
+  document.getElementById('p-email').value = lead.email || '';
+  document.getElementById('p-notas').value = lead.notas || '';
+  document.getElementById('p-etapa').value = lead.etapa_crm || 'nuevo';
+  document.getElementById('p-responsable').value = lead.responsable || '';
+  document.getElementById('mov-responsable').value = getMe();
+  document.getElementById('p-nombre-input').value = lead.nombre || '';
+  document.getElementById('p-telefono-input').value = normalizePhone(lead.telefono || '');
+  document.getElementById('p-fecha').textContent = lead.created_at ? 'Registrado ' + relTime(lead.created_at) : '';
+
+  // Badge nuevo / recurrente
+  const badge = document.getElementById('p-cliente-badge');
+  if (lead.tipo_tienda) {
+    if (lead.es_recurrente) {
+      badge.innerHTML = '<span class="cliente-badge recurrente">🔄 Mayorista recurrente</span>';
+    } else {
+      badge.innerHTML = '<span class="cliente-badge nuevo">🆕 Mayorista nuevo</span>';
+    }
+  } else {
+    badge.innerHTML = '<span style="font-size:12px;color:var(--text3);">Tipo de mayorista pendiente</span>';
+  }
+
+  _renderPedidos(lead.pedidos || []);
+  _cargarPedidosCatalogo(lead.id);
+}
+
+async function openPanel(lead) {
+  const pnl = document.getElementById('panel');
+  if (pnl) {
+    pnl.querySelectorAll('.panel-section').forEach((sec, i) => sec.style.setProperty('--s', i));
+    pnl.classList.remove('abriendo');
+    void pnl.offsetWidth;
+    pnl.classList.add('abriendo');
+    setTimeout(() => pnl.classList.remove('abriendo'), 900);
+  }
+  currentId = lead.id;
+  _renderPanel(lead);
+  document.getElementById('save-indicator').style.opacity = '0';
+  document.getElementById('add-pedido-form').style.display = 'none';
+  document.getElementById('overlay').style.display = 'block';
+  requestAnimationFrame(() => document.getElementById('panel').classList.add('open'));
+  document.body.style.overflow = 'hidden';
+
+  // Set default date for new orders
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('pedido-fecha').value = today;
+
+  _renderMovimientos([]);
+  loadMovimientos(lead.id);
+
+  try {
+    const resp = await fetch(`/crm/api/leads/${lead.id}`);
+    if (resp.ok) {
+      const fresh = await resp.json();
+      LEAD_DATA[fresh.id] = fresh;
+      if (currentId === fresh.id) _renderPanel(fresh);
+    }
+  } catch(e) {}
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  setTimeout(() => {
+    document.getElementById('overlay').style.display = 'none';
+    document.body.style.overflow = '';
+    currentId = null;
+  }, 280);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+let touchStartY = 0;
+document.getElementById('panel').addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.getElementById('panel').addEventListener('touchmove', e => {
+  if (e.touches[0].clientY - touchStartY > 80) closePanel();
+}, { passive: true });
+
+// ── Save helpers ───────────────────────────────────────────
+function flashSaved() {
+  const el = document.getElementById('save-indicator');
+  el.style.opacity = '1';
+  setTimeout(() => el.style.opacity = '0', 2000);
+}
+
+async function saveField(field, value) {
+  if (!currentId) return;
+  const id = currentId;
+  try {
+    const resp = await fetch(`/crm/api/leads/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [field]: value })
+    });
+    if (resp.ok) {
+      const updated = await resp.json();
+      LEAD_DATA[id] = updated;
+      flashSaved();
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function saveEtapa() {
+  const stage = document.getElementById('p-etapa').value;
+  if (!currentId) return;
+  try {
+    await fetch(`/crm/api/leads/${currentId}/etapa`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ etapa_crm: stage, responsable: getMe() })
+    });
+    flashSaved();
+    loadMovimientos(currentId);
+    const card = document.querySelector(`.ck-card[data-id="${currentId}"]`);
+    const col = document.getElementById('col-' + stage);
+    if (card && col) {
+      applyCardStageStyles(card, stage);
+      col.prepend(card);
+      updateCounts(); updateEmptyStates();
+    }
+    if (LEAD_DATA[currentId]) {
+      LEAD_DATA[currentId].etapa_crm = stage;
+      _renderPanel(LEAD_DATA[currentId]);
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ── Pedidos ────────────────────────────────────────────────
+function toggleAddPedidoForm() {
+  const form = document.getElementById('add-pedido-form');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  if (form.style.display === 'block') {
+    document.getElementById('pedido-descripcion').focus();
+  } else {
+    document.getElementById('pedido-descripcion').value = '';
+    document.getElementById('pedido-precio').value = '';
+    document.getElementById('pedido-unidades').value = '';
+  }
+}
+
+async function submitPedido() {
+  if (!currentId) return;
+  const descripcion = document.getElementById('pedido-descripcion').value.trim();
+  const precio = document.getElementById('pedido-precio').value.trim();
+  const unidades = document.getElementById('pedido-unidades').value.trim();
+  const fecha = document.getElementById('pedido-fecha').value;
+  try {
+    const resp = await fetch(`/crm/api/leads/${currentId}/pedidos`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ descripcion, precio, unidades, fecha, responsable: getMe() })
+    });
+    if (resp.ok) {
+      const updated = await resp.json();
+      LEAD_DATA[currentId] = updated;
+      _renderPanel(updated);
+      toggleAddPedidoForm();
+      flashSaved();
+      // Update card badge
+      patchCardPedidos(currentId, updated.num_pedidos);
+      patchCardResponsable(currentId, updated.responsable);
+      loadMovimientos(currentId);
+    } else {
+      alert('No se pudo guardar el pedido');
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function deletePedido(index) {
+  if (!currentId) return;
+  if (!confirm('¿Eliminar este pedido del historial?')) return;
+  try {
+    const resp = await fetch(
+      `/crm/api/leads/${currentId}/pedidos/${index}?responsable=${encodeURIComponent(getMe())}`,
+      { method: 'DELETE' }
+    );
+    if (resp.ok) {
+      const updated = await resp.json();
+      LEAD_DATA[currentId] = updated;
+      _renderPanel(updated);
+      flashSaved();
+      patchCardPedidos(currentId, updated.num_pedidos);
+      loadMovimientos(currentId);
+    }
+  } catch(e) { console.error(e); }
+}
+
+function patchCardPedidos(id, numPedidos) {
+  const card = document.querySelector(`.ck-card[data-id="${id}"]`);
+  if (!card) return;
+  const tags = card.querySelector('.card-tags');
+  if (!tags) return;
+  let pedidoTag = tags.querySelector('.tag-pedidos');
+  if (numPedidos > 0) {
+    if (!pedidoTag) {
+      pedidoTag = document.createElement('span');
+      pedidoTag.className = 'card-tag tag-pedidos';
+      tags.appendChild(pedidoTag);
+    }
+    pedidoTag.textContent = `🛒 ${numPedidos} pedido${numPedidos !== 1 ? 's' : ''}`;
+  } else if (pedidoTag) {
+    pedidoTag.remove();
+  }
+}
+
+// ── Responsable + bitácora ─────────────────────────────────
+function patchCardResponsable(id, responsable) {
+  const card = document.querySelector(`.ck-card[data-id="${id}"]`);
+  if (!card) return;
+  const tags = card.querySelector('.card-tags');
+  if (!tags) return;
+  let tag = card.querySelector('.tag-resp');
+  if (responsable) {
+    if (!tag) {
+      tag = document.createElement('span');
+      tag.className = 'card-tag tag-resp';
+      tags.prepend(tag);
+    }
+    tag.style.display = '';
+    tag.textContent = `👤 ${responsable}`;
+  } else if (tag) {
+    tag.style.display = 'none';
+    tag.textContent = '';
+  }
+  if (LEAD_DATA[id]) LEAD_DATA[id].responsable = responsable || null;
+}
+
+function usarMiNombre() {
+  const me = getMe();
+  if (!me) { alert('Primero escribe tu nombre en el encabezado.'); return; }
+  document.getElementById('p-responsable').value = me;
+  asignarResponsable();
+}
+
+async function asignarResponsable() {
+  if (!currentId) return;
+  const responsable = document.getElementById('p-responsable').value.trim();
+  if (!responsable) { alert('Escribe el nombre del responsable.'); return; }
+  const id = currentId;
+  try {
+    const resp = await fetch(`/crm/api/leads/${id}/responsable`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ responsable, autor: getMe() || responsable })
+    });
+    if (!resp.ok) { alert('No se pudo asignar el responsable'); return; }
+    const updated = await resp.json();
+    LEAD_DATA[id] = updated;
+    patchCardResponsable(id, updated.responsable);
+    if (currentId === id) { _renderPanel(updated); loadMovimientos(id); }
+    flashSaved();
+  } catch(e) { console.error(e); }
+}
+
+async function quitarResponsable() {
+  if (!currentId) return;
+  const id = currentId;
+  try {
+    const resp = await fetch(
+      `/crm/api/leads/${id}/responsable?autor=${encodeURIComponent(getMe())}`,
+      { method: 'DELETE' }
+    );
+    if (!resp.ok) return;
+    const updated = await resp.json();
+    LEAD_DATA[id] = updated;
+    patchCardResponsable(id, null);
+    if (currentId === id) { _renderPanel(updated); loadMovimientos(id); }
+    flashSaved();
+  } catch(e) { console.error(e); }
+}
+
+function _renderMovimientos(movs) {
+  const box = document.getElementById('p-movimientos');
+  if (!movs || !movs.length) {
+    box.innerHTML = '<p style="font-size:12px;color:var(--text3);">Sin movimientos registrados.</p>';
+    return;
+  }
+  box.innerHTML = movs.map(m => {
+    const etapa = (m.etapa_desde_label && m.etapa_hasta_label)
+      ? `${escHtml(m.etapa_desde_label)} → ${escHtml(m.etapa_hasta_label)}`
+      : (m.etapa_hasta_label ? escHtml(m.etapa_hasta_label) : '');
+    const cuerpo = [etapa, m.detalle ? escHtml(m.detalle) : ''].filter(Boolean).join(' · ');
+    return `
+      <div class="mov-item">
+        <div class="mov-head">
+          <span class="mov-tipo t-${escHtml(m.tipo)}">${escHtml(m.tipo_label)}</span>
+          <span class="mov-who">${escHtml(m.responsable)}</span>
+          <span class="mov-when">${relTime(m.created_at)}</span>
+        </div>
+        ${cuerpo ? `<div class="mov-body">${cuerpo}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+async function loadMovimientos(id) {
+  try {
+    const resp = await fetch(`/crm/api/leads/${id}/movimientos`);
+    if (!resp.ok) return;
+    const movs = await resp.json();
+    if (currentId === id) _renderMovimientos(movs);
+  } catch(e) { console.error(e); }
+}
+
+async function registrarMovimiento() {
+  if (!currentId) return;
+  const err = document.getElementById('mov-error');
+  const responsable = document.getElementById('mov-responsable').value.trim() || getMe();
+  const detalle = document.getElementById('mov-detalle').value.trim();
+  err.style.display = 'none';
+  if (!responsable) { err.textContent = 'Escribe quién hace el movimiento.'; err.style.display = 'block'; return; }
+  if (!detalle) { err.textContent = 'Escribe el detalle del movimiento.'; err.style.display = 'block'; return; }
+  const id = currentId;
+  try {
+    const resp = await fetch(`/crm/api/leads/${id}/movimientos`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo: document.getElementById('mov-tipo').value, responsable, detalle })
+    });
+    if (!resp.ok) {
+      err.textContent = 'No se pudo registrar el movimiento.';
+      err.style.display = 'block';
+      return;
+    }
+    document.getElementById('mov-detalle').value = '';
+    flashSaved();
+    loadMovimientos(id);
+  } catch(e) { console.error(e); }
+}
+
+// ── SSE real-time ──────────────────────────────────────────
+const sseDot = document.getElementById('sse-dot');
+
+function connectSSE() {
+  const es = new EventSource('/crm/events');
+  es.onopen = () => { sseDot.style.background = 'var(--ok)'; };
+  es.onmessage = e => {
+    let data; try { data = JSON.parse(e.data); } catch { return; }
+    if (data.type === 'etapa') {
+      applyRemoteMove(data.id, data.etapa_crm);
+      patchCardResponsable(data.id, data.responsable || null);
+    }
+    if (data.type === 'responsable') {
+      patchCardResponsable(data.id, data.responsable || null);
+      if (currentId === data.id) {
+        document.getElementById('p-responsable').value = data.responsable || '';
+        loadMovimientos(data.id);
+      }
+    }
+    if (data.type === 'delete') applyRemoteDelete(data.id);
+    if (data.type === 'identity') applyRemoteIdentity(data.id, data.nombre, data.telefono);
+  };
+  es.onerror = () => { sseDot.style.background = 'var(--warn)'; };
+}
+
+function applyRemoteMove(id, newStage) {
+  const card = document.querySelector(`.ck-card[data-id="${id}"]`);
+  const targetCol = document.getElementById('col-' + newStage);
+  if (!card || !targetCol) return;
+  if (card.closest('.ck-col')?.dataset.stage === newStage) return;
+  card.style.outline = '2px solid var(--accent)';
+  setTimeout(() => { card.style.outline = ''; }, 2000);
+  applyCardStageStyles(card, newStage);
+  targetCol.prepend(card);
+  updateCounts(); updateEmptyStates();
+
+  const idNum = Number(id);
+  if (!Number.isNaN(idNum) && LEAD_DATA[idNum]) {
+    LEAD_DATA[idNum].etapa_crm = newStage;
+    if (currentId === idNum) _renderPanel(LEAD_DATA[idNum]);
+  }
+}
+
+connectSSE();
+
+// ── Identity (nombre / telefono) ────────────────────────────
+function normalizePhone(raw) {
+  if (!raw) return '';
+  const s = String(raw).trim();
+  const digits = s.replace(/[^\d]/g, '');
+  return digits;
+}
+
+function formatPhoneForUI(raw) {
+  const d = normalizePhone(raw);
+  if (!d) return 'Sin fecha';
+  return d.startsWith('57') ? d.slice(2) : d;
+}
+
+function patchCardIdentity(id, lead) {
+  const card = document.querySelector(`.ck-card[data-id="${id}"]`);
+  if (!card) return;
+  const nameEl = card.querySelector('.card-name');
+  const phoneEl = card.querySelector('.card-phone');
+  const avatarEl = card.querySelector('.card-avatar');
+  if (nameEl) nameEl.textContent = lead.nombre || '(sin nombre)';
+  if (phoneEl) phoneEl.textContent = formatPhoneForUI(lead.telefono || '');
+  if (avatarEl) avatarEl.textContent = initials(lead.nombre);
+  card.dataset.search = `${lead.nombre||''} ${lead.telefono||''} ${lead.ciudad||''}`;
+}
+
+async function saveIdentity() {
+  if (!currentId) return;
+  const name = (document.getElementById('p-nombre-input').value || '').trim();
+  const phoneRaw = document.getElementById('p-telefono-input').value || '';
+  const phone = normalizePhone(phoneRaw);
+  const payload = {};
+  payload.nombre = name || null;
+  if (phone) payload.telefono = phone;
+  try {
+    const resp = await fetch(`/crm/api/leads/${currentId}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+      const updated = await resp.json();
+      LEAD_DATA[currentId] = updated;
+      patchCardIdentity(currentId, updated);
+      flashSaved();
+      _renderPanel(updated);
+    } else {
+      const t = await resp.text();
+      alert(t || 'No se pudo actualizar el lead');
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ── Delete lead ─────────────────────────────────────────────
+async function deleteCurrentLead() {
+  if (!currentId) return;
+  const lead = LEAD_DATA[currentId];
+  const label = lead?.nombre ? `${lead.nombre} (${formatPhoneForUI(lead.telefono||'')})` : `ID ${currentId}`;
+  if (!confirm(`¿Eliminar este lead?\n\n${label}\n\nEsta acción no se puede deshacer.`)) return;
+  try {
+    const resp = await fetch(`/crm/api/leads/${currentId}`, { method: 'DELETE' });
+    if (resp.ok) {
+      applyRemoteDelete(currentId);
+    } else {
+      const t = await resp.text();
+      alert(t || 'No se pudo eliminar el lead');
+    }
+  } catch(e) { console.error(e); }
+}
+
+function applyRemoteDelete(id) {
+  const card = document.querySelector(`.ck-card[data-id="${id}"]`);
+  if (card) card.remove();
+  const idNum = Number(id);
+  if (!Number.isNaN(idNum)) delete LEAD_DATA[idNum];
+  updateCounts(); updateEmptyStates();
+  if (currentId === idNum) closePanel();
+}
+
+function applyRemoteIdentity(id, nombre, telefono) {
+  const idNum = Number(id);
+  if (Number.isNaN(idNum)) return;
+  const lead = LEAD_DATA[idNum];
+  if (!lead) return;
+  if (typeof nombre !== 'undefined') lead.nombre = nombre;
+  if (typeof telefono !== 'undefined') lead.telefono = telefono;
+  patchCardIdentity(idNum, lead);
+  if (currentId === idNum) _renderPanel(lead);
+}
+</script>
+</body>
+</html>

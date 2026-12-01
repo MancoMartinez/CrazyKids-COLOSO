@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/png" href="/static/ck-icon.png">
+  <title>Analytics · CrazyKids</title>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    (function(){ const t = localStorage.getItem('ck-theme')||'light'; document.documentElement.classList.toggle('dark', t==='dark'); })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/ck.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: var(--font-ui); }
+    .dark {
+      --bg:#0F172A; --surface:#1E293B; --surface2:#0F172A;
+      --border:#1E293B; --border2:#334155;
+      --text:#F1F5F9; --text2:#94A3B8; --text3:#475569;
+      --accent: #7C7CFF; --shadow:0 1px 3px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2);
+      --shadow-md:0 4px 12px rgba(0,0,0,.4),0 2px 4px rgba(0,0,0,.2);
+      --accent-soft: rgba(124,124,255,.16);
+      --accent2: #FB7ABE;
+      --accent2-soft: rgba(251,122,190,.16);
+      --brand-grad: linear-gradient(135deg,#5B5BFF 0%,#9B62F0 55%,#FB7ABE 100%);
+    }
+    body { background:var(--bg); color:var(--text); min-height:100vh; }
+    .card { background:var(--surface); border:1px solid var(--border2); border-radius:16px; box-shadow:var(--shadow); }
+    .card-md { background:var(--surface); border:1px solid var(--border2); border-radius:16px; box-shadow:var(--shadow-md); }
+    html, body, .card, .card-md { transition: background .2s, border-color .2s; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-thumb { background:#CBD5E1; border-radius:99px; }
+    .dark ::-webkit-scrollbar-thumb { background:#334155; }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="card sticky top-0 z-20 rounded-none border-x-0 border-t-0 px-5 h-14 flex items-center justify-between">
+  <div class="flex items-center gap-4">
+    <a href="/crm" class="flex items-center gap-2 hover:opacity-70 transition-opacity">
+      <svg class="w-4 h-4" style="color:var(--text2);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      <span class="text-sm" style="color:var(--text2);">Kanban</span>
+    </a>
+    <div class="w-px h-5" style="background:var(--border2);"></div>
+    <div class="flex items-center gap-2.5">
+      <img src="/static/ck-icon.png" alt="CrazyKids" style="height:26px;width:auto;display:block;flex:none;">
+      <span class="font-bold text-sm" style="color:var(--text);">Analytics <span style="color:var(--text3); font-weight:400;">· Admin</span></span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg flex items-center justify-center hover:opacity-70 transition-opacity" style="background:var(--surface2); border:1px solid var(--border2);">
+      <svg id="icon-dark" class="w-4 h-4 hidden" style="color:var(--text2);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      <svg id="icon-light" class="w-4 h-4 hidden" style="color:var(--text2);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 100 14A7 7 0 0012 5z"/></svg>
+    </button>
+    <a href="/crm/catalogo" class="w-8 h-8 rounded-lg flex items-center justify-center hover:opacity-70 transition-opacity" title="Catálogo" style="background:var(--surface2); border:1px solid var(--border2); text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></a>
+    <a href="/crm/logout" class="w-8 h-8 rounded-lg flex items-center justify-center hover:opacity-70 transition-opacity" style="background:var(--surface2); border:1px solid var(--border2);">
+      <svg class="w-4 h-4" style="color:var(--text2);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+  <!-- KPI cards -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+    {% set kpi_items = [
+      ("Total leads",     kpis.total, "#6366f1", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>'),
+      ("Contactados",     kpis.calificados, "#0ea5e9", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>'),
+      ("En pipeline",     kpis.en_pipeline, "#f59e0b", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>'),
+      ("Ventas cerradas", kpis.ganados, "#22c55e", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'),
+      ("Perdidos",        kpis.perdidos, "#ef4444", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>'),
+      ("Tasa cierre",     kpis.tasa_conversion|string ~ "%", "#db2777", '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>'),
+    ] %}
+    {% for label, value, color, icon in kpi_items %}
+    <div class="card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--text3);">{{ label }}</span>
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:{{ color }}18;">
+          <svg class="w-4 h-4" fill="none" stroke="{{ color }}" viewBox="0 0 24 24">{{ icon|safe }}</svg>
+        </div>
+      </div>
+      <div class="text-2xl font-bold leading-none" style="color:{{ color }};">{{ value }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Row 2: Funnel + Cities -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <!-- Pipeline funnel -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="font-bold text-base" style="color:var(--text);">Embudo de ventas</h3>
+          <p class="text-xs mt-0.5" style="color:var(--text3);">Distribución de leads por etapa</p>
+        </div>
+      </div>
+      <div style="height:260px; position:relative;">
+        <canvas id="chartFunnel"></canvas>
+      </div>
+    </div>
+
+    <!-- City distribution -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="font-bold text-base" style="color:var(--text);">Distribución por ciudad</h3>
+          <p class="text-xs mt-0.5" style="color:var(--text3);">Top ciudades de origen</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div style="height:220px; width:220px; flex-shrink:0; position:relative;">
+          <canvas id="chartCities"></canvas>
+        </div>
+        <div id="city-legend" class="flex-1 space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Budget + Trend -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <!-- Urgencia distribution -->
+    <div class="card p-5">
+      <div class="mb-5">
+        <h3 class="font-bold text-base" style="color:var(--text);">Urgencia del pedido</h3>
+        <p class="text-xs mt-0.5" style="color:var(--text3);">¿Qué tan pronto necesitan el pedido?</p>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas id="chartBudget"></canvas>
+      </div>
+    </div>
+
+    <!-- Monthly trend -->
+    <div class="card p-5">
+      <div class="mb-5">
+        <h3 class="font-bold text-base" style="color:var(--text);">Tendencia mensual</h3>
+        <p class="text-xs mt-0.5" style="color:var(--text3);">Nuevos leads en los últimos 6 meses</p>
+      </div>
+      <div style="height:220px; position:relative;">
+        <canvas id="chartTrend"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4: Business type + Conversion rates -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <!-- Tipo de cliente -->
+    <div class="card p-5">
+      <div class="mb-5">
+        <h3 class="font-bold text-base" style="color:var(--text);">Tipo de cliente</h3>
+        <p class="text-xs mt-0.5" style="color:var(--text3);">Unidad vs mayorista</p>
+      </div>
+      <div style="height:200px; position:relative;">
+        <canvas id="chartTipo"></canvas>
+      </div>
+    </div>
+
+    <!-- Conversion summary -->
+    <div class="card p-5">
+      <div class="mb-5">
+        <h3 class="font-bold text-base" style="color:var(--text);">Resumen de conversión</h3>
+        <p class="text-xs mt-0.5" style="color:var(--text3);">Del total calificado, ¿cuánto cierra?</p>
+      </div>
+      <div class="space-y-4 mt-6">
+        {% set bars = [
+          ("Tasa de cierre", kpis.tasa_conversion, "#22c55e"),
+          ("Tasa de pérdida", kpis.tasa_perdida, "#ef4444"),
+          ("En negociación", (100 - kpis.tasa_conversion - kpis.tasa_perdida)|round(1), "#f59e0b"),
+        ] %}
+        {% for label, pct, color in bars %}
+        <div>
+          <div class="flex justify-between text-xs mb-1.5" style="color:var(--text2);">
+            <span class="font-medium">{{ label }}</span>
+            <span class="font-bold" style="color:{{ color }};">{{ pct }}%</span>
+          </div>
+          <div class="h-2.5 rounded-full overflow-hidden" style="background:var(--surface2); border:1px solid var(--border2);">
+            <div class="h-full rounded-full transition-all duration-1000" style="width:{{ pct }}%; background:{{ color }};"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="pt-3 border-t" style="border-color:var(--border2);">
+          <p class="text-xs" style="color:var(--text3);">Base: {{ kpis.calificados }} leads contactados de {{ kpis.total }} totales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 5: Desempeño por responsable -->
+  <div class="card p-5 mt-4">
+    <div class="mb-5">
+      <h3 class="font-bold text-base" style="color:var(--text);">Desempeño por responsable</h3>
+      <p class="text-xs mt-0.5" style="color:var(--text3);">Quién lleva cada cliente y cómo va su cierre</p>
+    </div>
+    {% if responsables_stats %}
+    <div style="overflow-x:auto;">
+      <table class="w-full text-sm" style="border-collapse:collapse;">
+        <thead>
+          <tr style="color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;">
+            <th class="text-left py-2 pr-3">Responsable</th>
+            <th class="text-right py-2 px-3">Leads</th>
+            <th class="text-right py-2 px-3">Ganados</th>
+            <th class="text-right py-2 px-3">Perdidos</th>
+            <th class="text-right py-2 px-3">Movimientos</th>
+            <th class="text-right py-2 pl-3">Cierre</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in responsables_stats %}
+          <tr style="border-top:1px solid var(--border2);">
+            <td class="py-2.5 pr-3 font-medium" style="color:var(--text);">{{ r.nombre }}</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--text2);">{{ r.leads }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold" style="color:#22c55e;">{{ r.ganados }}</td>
+            <td class="py-2.5 px-3 text-right font-semibold" style="color:#ef4444;">{{ r.perdidos }}</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--text2);">{{ r.movimientos }}</td>
+            <td class="py-2.5 pl-3 text-right font-bold" style="color:var(--text);">{{ r.tasa }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-xs" style="color:var(--text3);">Aún no hay leads con responsable asignado.</p>
+    {% endif %}
+  </div>
+
+</main>
+
+<script>
+// ── Theme ──
+const root = document.documentElement;
+function applyIcon() {
+  const d = root.classList.contains('dark');
+  document.getElementById('icon-dark').classList.toggle('hidden', !d);
+  document.getElementById('icon-light').classList.toggle('hidden', d);
+}
+applyIcon();
+function toggleTheme() {
+  const d = root.classList.contains('dark');
+  root.classList.toggle('dark', !d);
+  localStorage.setItem('ck-theme', d ? 'light' : 'dark');
+  applyIcon();
+  updateChartThemes();
+}
+
+// ── Data from server ──
+const etapaData   = {{ etapa_data|safe }};
+const etapaColors = {{ etapa_colors|safe }};
+const cityData    = {{ city_data|safe }};
+const budgetData  = {{ budget_data|safe }};
+const tipoData    = {{ tipo_data|safe }};
+const monthLabels = {{ monthly_labels|safe }};
+const monthCounts = {{ monthly_counts|safe }};
+
+// ── Chart defaults ──
+function isDark() { return root.classList.contains('dark'); }
+function textColor() { return isDark() ? '#94A3B8' : '#64748B'; }
+function gridColor() { return isDark() ? '#1E293B' : '#F1F5F9'; }
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: { duration: 800, easing: 'easeInOutQuart' },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: isDark() ? '#1E293B' : '#FFFFFF',
+      borderColor: isDark() ? '#334155' : '#E2E8F0',
+      borderWidth: 1,
+      titleColor: isDark() ? '#F1F5F9' : '#0F172A',
+      bodyColor: isDark() ? '#94A3B8' : '#475569',
+      padding: 10,
+      cornerRadius: 10,
+    },
+  },
+};
+
+const CITY_PALETTE = ['#6366f1','#0ea5e9','#f59e0b','#22c55e','#f97316','#db2777','#8b5cf6','#06b6d4'];
+
+// ── Funnel (horizontal bar) ──
+const chartFunnel = new Chart(document.getElementById('chartFunnel'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(etapaData),
+    datasets: [{
+      data: Object.values(etapaData),
+      backgroundColor: etapaColors,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    indexAxis: 'y',
+    scales: {
+      x: { grid: { color: gridColor() }, ticks: { color: textColor() } },
+      y: { grid: { display: false }, ticks: { color: textColor(), font: { weight: '600' } } },
+    },
+    plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip,
+      callbacks: { label: (c) => ` ${c.raw} leads` }
+    }},
+  }
+});
+
+// ── Cities (donut) ──
+const cityLabels = Object.keys(cityData);
+const cityValues = Object.values(cityData);
+const chartCities = new Chart(document.getElementById('chartCities'), {
+  type: 'doughnut',
+  data: {
+    labels: cityLabels,
+    datasets: [{ data: cityValues, backgroundColor: CITY_PALETTE, borderWidth: 2,
+      borderColor: isDark() ? '#1E293B' : '#FFFFFF', hoverOffset: 6 }]
+  },
+  options: {
+    ...baseOpts,
+    cutout: '65%',
+    plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip,
+      callbacks: { label: (c) => ` ${c.label}: ${c.raw} leads` }
+    }},
+  }
+});
+
+// City legend
+const legendEl = document.getElementById('city-legend');
+const totalCity = cityValues.reduce((a,b) => a+b, 0);
+cityLabels.forEach((city, i) => {
+  const pct = totalCity ? Math.round(cityValues[i]/totalCity*100) : 0;
+  legendEl.innerHTML += `
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-2.5 h-2.5 rounded-sm flex-shrink-0" style="background:${CITY_PALETTE[i%CITY_PALETTE.length]};"></div>
+        <span class="truncate" style="color:var(--text2);">${city}</span>
+      </div>
+      <span class="font-bold flex-shrink-0" style="color:var(--text);">${pct}%</span>
+    </div>`;
+});
+
+// ── Budget (bar) ──
+const budgetLabels = Object.keys(budgetData);
+const chartBudget = new Chart(document.getElementById('chartBudget'), {
+  type: 'bar',
+  data: {
+    labels: budgetLabels,
+    datasets: [{
+      data: Object.values(budgetData),
+      backgroundColor: ['#6366f1','#0ea5e9','#f59e0b','#22c55e'],
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor(), font: { size: 11 } } },
+      y: { grid: { color: gridColor() }, ticks: { color: textColor() } },
+    },
+    plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip,
+      callbacks: { label: (c) => ` ${c.raw} leads` }
+    }},
+  }
+});
+
+// ── Monthly trend (line) ──
+const chartTrend = new Chart(document.getElementById('chartTrend'), {
+  type: 'line',
+  data: {
+    labels: monthLabels,
+    datasets: [{
+      data: monthCounts,
+      borderColor: '#db2777',
+      backgroundColor: 'rgba(219,39,119,.12)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#db2777',
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      borderWidth: 2.5,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor() } },
+      y: { grid: { color: gridColor() }, ticks: { color: textColor(), stepSize: 1 } },
+    },
+    plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip,
+      callbacks: { label: (c) => ` ${c.raw} leads nuevos` }
+    }},
+  }
+});
+
+// ── Business type (bar) ──
+const tipoLabels = Object.keys(tipoData);
+const tipoColors = ['#6366f1','#0ea5e9','#f59e0b'].slice(0, tipoLabels.length);
+const chartTipo = new Chart(document.getElementById('chartTipo'), {
+  type: 'bar',
+  data: {
+    labels: tipoLabels,
+    datasets: [{
+      data: Object.values(tipoData),
+      backgroundColor: tipoColors,
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { grid: { display: false }, ticks: { color: textColor() } },
+      y: { grid: { color: gridColor() }, ticks: { color: textColor() } },
+    },
+    plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip,
+      callbacks: { label: (c) => ` ${c.raw} leads` }
+    }},
+  }
+});
+
+// ── Update chart colors on theme change ──
+const allCharts = [chartFunnel, chartCities, chartBudget, chartTrend, chartTipo];
+function updateChartThemes() {
+  allCharts.forEach(chart => {
+    if (chart.options.scales) {
+      Object.values(chart.options.scales).forEach(scale => {
+        if (scale.grid) scale.grid.color = gridColor();
+        if (scale.ticks) scale.ticks.color = textColor();
+      });
+    }
+    if (chart.options.plugins?.tooltip) {
+      chart.options.plugins.tooltip.backgroundColor = isDark() ? '#1E293B' : '#FFFFFF';
+      chart.options.plugins.tooltip.borderColor = isDark() ? '#334155' : '#E2E8F0';
+      chart.options.plugins.tooltip.titleColor = isDark() ? '#F1F5F9' : '#0F172A';
+      chart.options.plugins.tooltip.bodyColor = isDark() ? '#94A3B8' : '#475569';
+    }
+    if (chart.data.datasets[0]?.borderColor === undefined && chart.config.type === 'doughnut') {
+      chart.data.datasets[0].borderColor = isDark() ? '#1E293B' : '#FFFFFF';
+    }
+    chart.update('none');
+  });
+}
+</script>
+</body>
+</html>

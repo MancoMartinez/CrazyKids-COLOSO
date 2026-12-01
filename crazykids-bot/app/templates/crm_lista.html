@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/static/ck-icon.png">
+  <title>Lista de leads · CrazyKids</title>
+  <script>
+    (function() {
+      const t = localStorage.getItem('ck-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/ck.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-ui); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* Header */
+    #header {
+      position: sticky; top: 0; z-index: 50;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border2);
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 10px; padding: 0 16px;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface2); border: 1px solid var(--border2);
+      color: var(--text2); cursor: pointer; transition: opacity .15s;
+      text-decoration: none;
+    }
+    .icon-btn:hover { opacity: .7; }
+    .search-wrap { position: relative; flex: 1; max-width: 280px; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text3); }
+    .ck-input {
+      background: var(--surface2); border: 1px solid var(--border2); color: var(--text);
+      border-radius: 9px; padding: 9px 13px; font-size: 13px; width: 100%; outline: none;
+      font-family: inherit; transition: border-color .15s;
+    }
+    .ck-input:focus { border-color: var(--accent); }
+    #search { padding-left: 34px; height: 34px; border-radius: 9px; font-size: 13px; }
+
+    /* Main content */
+    .main { padding: 20px; max-width: 1280px; margin: 0 auto; }
+
+    /* Filters */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .filter-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border2);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--surface2); color: var(--text2);
+      transition: all .15s; white-space: nowrap;
+    }
+    .filter-pill:hover { background: var(--surface3); }
+    .filter-pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .filter-sep { width: 1px; height: 20px; background: var(--border2); }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: var(--surface2); padding: 10px 14px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: var(--text3); text-align: left; border-bottom: 1px solid var(--border2);
+      white-space: nowrap; cursor: pointer; user-select: none;
+    }
+    th:hover { color: var(--text2); }
+    th .sort-icon { margin-left: 4px; opacity: .4; }
+    th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+    td {
+      padding: 11px 14px; border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--text); vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.hidden-row { display: none; }
+    tr:hover td { background: var(--surface2); }
+
+    .avatar-sm {
+      width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #fff;
+    }
+    .etapa-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 600;
+    }
+    .tipo-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    }
+    .tipo-badge.nuevo { background: rgba(99,102,241,.12); color: #6366f1; }
+    .tipo-badge.recurrente { background: rgba(16,185,129,.12); color: #10b981; }
+    .tipo-badge.desconocido { background: var(--surface3); color: var(--text3); }
+    .pedidos-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 600;
+      background: rgba(245,158,11,.12); color: #d97706;
+    }
+    .pedidos-badge.zero { background: var(--surface3); color: var(--text3); }
+    .name-cell { display: flex; align-items: center; gap: 9px; }
+    .phone-text { font-variant-numeric: tabular-nums; color: var(--text3); font-size: 12px; }
+
+    /* Empty */
+    .empty-table { text-align: center; padding: 48px 20px; color: var(--text3); font-size: 13px; }
+
+    /* Count badge */
+    .count-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<header id="header">
+  <a href="/crm" style="display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;">
+    <img src="/static/ck-icon.png" alt="CrazyKids" style="height:26px;width:auto;display:block;flex:none;">
+    <span style="font-size:13px;font-weight:700;color:var(--text);">CrazyKids <span style="color:var(--text3);font-weight:400;">CRM</span></span>
+  </a>
+
+  <div style="width:1px;height:18px;background:var(--border2);flex-shrink:0;"></div>
+
+  <div class="search-wrap">
+    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 111 11a6 6 0 0116 0z"/></svg>
+    <input id="search" type="text" placeholder="Buscar lead…" oninput="applyFilters()" class="ck-input" />
+  </div>
+
+  <div style="flex:1;"></div>
+
+  <span class="count-badge" id="visible-count">{{ leads|length }} leads</span>
+
+  <button class="icon-btn" onclick="toggleTheme()" title="Tema" style="border:none;">
+    <svg id="ico-moon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+    <svg id="ico-sun" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 5a7 7 0 100 14A7 7 0 0012 5z"/></svg>
+  </button>
+
+  <!-- Kanban view -->
+  <a href="/crm/catalogo" class="icon-btn" title="Catálogo" style="text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></a>
+
+  <a href="/crm" class="icon-btn" title="Vista Kanban" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+  </a>
+
+  {% if role == 'admin' %}
+  <a href="/crm/analytics" class="icon-btn" title="Analytics" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+  </a>
+  {% endif %}
+
+  <a href="/crm/logout" class="icon-btn" title="Salir" style="text-decoration:none;">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6a2 2 0 012 2v1"/></svg>
+  </a>
+</header>
+
+<div class="main">
+
+  <!-- Filters -->
+  <div class="filters">
+    <span style="font-size:12px;font-weight:600;color:var(--text3);">Etapa:</span>
+    <div class="filter-pill active" data-filter="etapa" data-value="" onclick="setFilter('etapa','',this)">Todas</div>
+    {% for etapa in etapas %}
+    <div class="filter-pill" data-filter="etapa" data-value="{{ etapa.key }}" onclick="setFilter('etapa','{{ etapa.key }}',this)">
+      {{ etapa.icon }} {{ etapa.label }}
+    </div>
+    {% endfor %}
+
+    <div class="filter-sep"></div>
+
+    <span style="font-size:12px;font-weight:600;color:var(--text3);">Tipo:</span>
+    <div class="filter-pill active" data-filter="tipo" data-value="" onclick="setFilter('tipo','',this)">Todos</div>
+    <div class="filter-pill" data-filter="tipo" data-value="recurrente" onclick="setFilter('tipo','recurrente',this)">🔄 Recurrentes</div>
+    <div class="filter-pill" data-filter="tipo" data-value="nuevo" onclick="setFilter('tipo','nuevo',this)">🆕 Nuevos mayoristas</div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table id="leads-table">
+      <thead>
+        <tr>
+          <th onclick="sortTable('nombre')">Nombre <span class="sort-icon" id="sort-nombre">↕</span></th>
+          <th onclick="sortTable('telefono')">Teléfono <span class="sort-icon" id="sort-telefono">↕</span></th>
+          <th onclick="sortTable('ciudad')">Ciudad <span class="sort-icon" id="sort-ciudad">↕</span></th>
+          <th onclick="sortTable('etapa_crm')">Etapa <span class="sort-icon" id="sort-etapa_crm">↕</span></th>
+          <th onclick="sortTable('tipo')">Tipo <span class="sort-icon" id="sort-tipo">↕</span></th>
+          <th onclick="sortTable('num_pedidos')">Pedidos <span class="sort-icon" id="sort-num_pedidos">↕</span></th>
+          <th onclick="sortTable('presupuesto')">Urgencia <span class="sort-icon" id="sort-presupuesto">↕</span></th>
+          <th onclick="sortTable('created_at')">Registro <span class="sort-icon" id="sort-created_at">↓</span></th>
+          <th onclick="sortTable('responsable')">Responsable <span class="sort-icon" id="sort-responsable">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        {% for lead in leads %}
+        <tr
+          data-id="{{ lead.id }}"
+          data-nombre="{{ (lead.nombre or '').lower() }}"
+          data-telefono="{{ lead.telefono }}"
+          data-ciudad="{{ (lead.ciudad or '').lower() }}"
+          data-etapa="{{ lead.etapa_crm }}"
+          data-tipo="{{ 'recurrente' if lead.es_recurrente else ('nuevo' if lead.tipo_tienda else '') }}"
+          data-responsable="{{ (lead.responsable or '').lower() }}"
+          data-search="{{ (lead.nombre or '') }} {{ lead.telefono }} {{ (lead.ciudad or '') }} {{ (lead.presupuesto or '') }} {{ (lead.responsable or '') }}"
+        >
+          <td>
+            <div class="name-cell">
+              <div class="avatar-sm" style="background:{{ etapa_colors.get(lead.etapa_crm|string, '#6366f1') if etapa_colors else '#6366f1' }};">
+                {{ lead.nombre[:2].upper() if lead.nombre else '?' }}
+              </div>
+              <div>
+                <div style="font-weight:600;">{{ lead.nombre or '(sin nombre)' }}</div>
+                {% if lead.email %}<div style="font-size:11px;color:var(--text3);">{{ lead.email }}</div>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td class="phone-text">{{ lead.telefono[2:] if lead.telefono.startswith('57') else lead.telefono }}</td>
+          <td>{{ lead.ciudad or 'Sin registrar' }}</td>
+          <td>
+            {% set etapa_obj = etapas | selectattr('key', 'equalto', lead.etapa_crm) | first %}
+            {% if etapa_obj %}
+            <span class="etapa-badge" style="background:{{ etapa_obj.color }}18;color:{{ etapa_obj.color }};">
+              {{ etapa_obj.icon }} {{ etapa_obj.label }}
+            </span>
+            {% else %}
+            <span>{{ lead.etapa_crm }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if lead.tipo_tienda %}
+              {% if lead.es_recurrente %}
+                <span class="tipo-badge recurrente">🔄 Recurrente</span>
+              {% else %}
+                <span class="tipo-badge nuevo">🆕 Nuevo mayor.</span>
+              {% endif %}
+            {% else %}
+              <span class="tipo-badge desconocido">Sin definir</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if lead.num_pedidos > 0 %}
+              <span class="pedidos-badge">🛒 {{ lead.num_pedidos }}</span>
+            {% else %}
+              <span class="pedidos-badge zero">0</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px;color:var(--text2);">{{ lead.presupuesto or 'Sin definir' }}</td>
+          <td style="font-size:12px;color:var(--text3);" data-ts="{{ lead.created_at }}">
+            {{ lead.created_at[:10] if lead.created_at else 'Sin fecha' }}
+          </td>
+          <td style="font-size:12px;">
+            {% if lead.responsable %}
+              <span class="tipo-badge" style="background:rgba(139,92,246,.14);color:#7c3aed;">👤 {{ lead.responsable }}</span>
+            {% else %}
+              <span class="tipo-badge desconocido">Sin asignar</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not leads %}
+    <div class="empty-table">Sin leads mayoristas registrados.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+// ── Theme ──────────────────────────────────────────────────
+const root = document.documentElement;
+function isDark() { return root.getAttribute('data-theme') === 'dark'; }
+function applyThemeIcon() {
+  document.getElementById('ico-moon').style.display = isDark() ? 'none' : '';
+  document.getElementById('ico-sun').style.display  = isDark() ? '' : 'none';
+}
+applyThemeIcon();
+function toggleTheme() {
+  const next = isDark() ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  localStorage.setItem('ck-theme', next);
+  applyThemeIcon();
+}
+
+// ── Relative time ──────────────────────────────────────────
+function relTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date(), diff = now - d;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 2) return 'ahora';
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(diff / 3600000);
+  if (h < 24) return `${h}h`;
+  const days = Math.floor(diff / 86400000);
+  if (days === 1) return 'ayer';
+  if (days < 7) return `${days}d`;
+  return d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+}
+document.querySelectorAll('[data-ts]').forEach(el => {
+  const v = relTime(el.dataset.ts); if (v) el.textContent = v;
+});
+
+// ── Filters ────────────────────────────────────────────────
+let activeFilters = { etapa: '', tipo: '' };
+
+function setFilter(key, value, el) {
+  activeFilters[key] = value;
+  document.querySelectorAll(`.filter-pill[data-filter="${key}"]`).forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = (document.getElementById('search').value || '').toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll('#table-body tr').forEach(row => {
+    const matchSearch = !q || (row.dataset.search || '').toLowerCase().includes(q);
+    const matchEtapa = !activeFilters.etapa || row.dataset.etapa === activeFilters.etapa;
+    const matchTipo = !activeFilters.tipo || row.dataset.tipo === activeFilters.tipo;
+    const show = matchSearch && matchEtapa && matchTipo;
+    row.classList.toggle('hidden-row', !show);
+    if (show) visible++;
+  });
+  document.getElementById('visible-count').textContent = `${visible} leads`;
+}
+
+// ── Sort ───────────────────────────────────────────────────
+let sortCol = 'created_at', sortDir = -1;
+
+function sortTable(col) {
+  if (sortCol === col) { sortDir *= -1; }
+  else { sortCol = col; sortDir = 1; }
+
+  document.querySelectorAll('th').forEach(th => th.classList.remove('sorted'));
+  const icon = document.getElementById('sort-' + col);
+  if (icon) {
+    icon.closest('th').classList.add('sorted');
+    icon.textContent = sortDir === 1 ? '↑' : '↓';
+  }
+
+  const tbody = document.getElementById('table-body');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a, b) => {
+    let va = '', vb = '';
+    if (col === 'nombre') { va = a.dataset.nombre; vb = b.dataset.nombre; }
+    else if (col === 'telefono') { va = a.dataset.telefono; vb = b.dataset.telefono; }
+    else if (col === 'ciudad') { va = a.dataset.ciudad; vb = b.dataset.ciudad; }
+    else if (col === 'etapa_crm') { va = a.dataset.etapa; vb = b.dataset.etapa; }
+    else if (col === 'tipo') { va = a.dataset.tipo; vb = b.dataset.tipo; }
+    else if (col === 'responsable') { va = a.dataset.responsable || ''; vb = b.dataset.responsable || ''; }
+    else if (col === 'num_pedidos') {
+      const na = parseInt(a.querySelector('.pedidos-badge')?.textContent || '0');
+      const nb = parseInt(b.querySelector('.pedidos-badge')?.textContent || '0');
+      return (na - nb) * sortDir;
+    }
+    else if (col === 'presupuesto') {
+      va = a.cells[6]?.textContent?.trim() || '';
+      vb = b.cells[6]?.textContent?.trim() || '';
+    }
+    else if (col === 'created_at') {
+      va = a.querySelector('[data-ts]')?.dataset.ts || '';
+      vb = b.querySelector('[data-ts]')?.dataset.ts || '';
+    }
+    return va.localeCompare(vb) * sortDir;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+// Sort by date desc by default
+document.getElementById('sort-created_at')?.closest('th')?.classList.add('sorted');
+</script>
+</body>
+</html>

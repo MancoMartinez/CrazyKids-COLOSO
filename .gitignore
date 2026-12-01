@@ -1,0 +1,25 @@
+node_modules/
+dist/
+dist-single/
+test-results/
+tmp/
+.vite/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.local
+*.db
+*.log
+.claude/settings.local.json
+
+# Entregables pesados: se regeneran con los scripts de coloso-demo/scripts/delivery
+*.mp4
+*.webm
+*.wav
+*.zip
+
+# Los recursos que usa la app sí se versionan
+!coloso-demo/src/assets/**

@@ -1,0 +1,21 @@
+CRAZY KIDS · RECORRIDO DE NOVIEMBRE 2026
+
+Abre index.html en Chrome. El video principal dura 5 min 23 s,
+con 47 avisos explicativos y sin sonido.
+Debajo del reproductor puedes elegir un paso del proceso.
+
+Incluye:
+- Video del recorrido completo: mapa como diagrama, canal comercial, Ventas,
+  Locales (artículos, remisión con tirilla, inventario), cortes reales de 2026,
+  estaciones, satélite, terminación, insumos, Bodega y Administración.
+- Demo local autónoma (demo.html). Abre en el mapa del proceso.
+- Guía del presentador por sección (13 páginas).
+- Manual de usuario de octubre. Aún no describe locales, estaciones,
+  terminación, insumos ni Administración.
+
+Material anterior que se conserva: Crazy-Kids-Recorrido-Explicado.mp4 y
+Verificacion-22-octubre.pdf. Describen el flujo previo a las estaciones.
+
+El demo guarda los datos en el navegador. No es un servicio web desplegado
+ni tiene acceso multiusuario real. La remisión es un documento interno:
+la factura legal sigue en World Office.

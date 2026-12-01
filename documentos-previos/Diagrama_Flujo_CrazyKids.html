@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CrazyKids — Diagrama del Flujo Completo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f5f1ea;
+    --paper:     #fbf8f2;
+    --ink:       #1d2433;
+    --ink-soft:  #4a5266;
+    --muted:     #8b8578;
+    --rule:      #d8d1c2;
+    --rule-strong: #b8ad97;
+    --accent:    #b14a3a;
+    --accent-soft:#e8c8bf;
+    --gold:      #a6864a;
+    --green:     #4a7a5a;
+    --green-soft:#cde0d2;
+    --blue:      #3e5878;
+    --blue-soft: #d0dbe8;
+    --purple:    #6b4a78;
+    --purple-soft:#dccfe2;
+    --shadow:    0 1px 0 rgba(29,36,51,.04), 0 14px 32px -18px rgba(29,36,51,.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 100px;
+  }
+
+  /* HEADER */
+  header.doc-head {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 32px;
+    margin-bottom: 56px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 60px;
+    align-items: end;
+  }
+  .doc-eyebrow {
+    font-size: 11px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .doc-eyebrow::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--accent);
+  }
+  h1.doc-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  h1.doc-title em { font-style: italic; color: var(--accent); }
+  .doc-meta {
+    font-size: 12px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 2;
+    text-align: right;
+  }
+  .doc-meta strong { color: var(--ink); font-weight: 600; }
+  .doc-intro {
+    margin-top: 24px;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    grid-column: 1 / -1;
+  }
+
+  /* LEGEND OF ACTORS */
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 60px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .legend-item {
+    padding: 22px 24px;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .legend-item:last-child { border-right: none; }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+  .legend-item .role-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .legend-item .role-desc {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .dot-cliente  { background: var(--green); }
+  .dot-bot      { background: var(--accent); }
+  .dot-crm      { background: var(--blue); }
+  .dot-asesor   { background: var(--purple); }
+
+  /* SECTION TITLES */
+  .chapter {
+    margin: 80px 0 32px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: end;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 18px;
+  }
+  .chapter-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 56px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .chapter h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .chapter h2 em { font-style: italic; color: var(--ink-soft); font-weight: 300; }
+  .chapter .chapter-sub {
+    grid-column: 2;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: .05em;
+  }
+
+  /* FLOW NODE */
+  .flow {
+    position: relative;
+    padding-left: 0;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 32px;
+    position: relative;
+    padding: 26px 0;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 180px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+  .step:first-child::before { top: 30px; }
+  .step:last-child::before { bottom: calc(100% - 30px); }
+
+  .step-actor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    padding-right: 24px;
+    padding-top: 4px;
+  }
+  .step-actor .badge {
+    font-size: 10px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 100px;
+    margin-bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-actor .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .badge.cliente { background: var(--green-soft); color: var(--green); }
+  .badge.cliente::before { background: var(--green); }
+  .badge.bot { background: var(--accent-soft); color: var(--accent); }
+  .badge.bot::before { background: var(--accent); }
+  .badge.crm { background: var(--blue-soft); color: var(--blue); }
+  .badge.crm::before { background: var(--blue); }
+  .badge.asesor { background: var(--purple-soft); color: var(--purple); }
+  .badge.asesor::before { background: var(--purple); }
+  .step-time {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .step-node {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 22px 26px;
+    box-shadow: var(--shadow);
+    position: relative;
+    margin-left: 22px;
+  }
+  .step-node::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 28px;
+    width: 22px;
+    height: 1px;
+    background: var(--rule);
+  }
+  .step-node::after {
+    content: '';
+    position: absolute;
+    left: -27px;
+    top: 23px;
+    width: 11px; height: 11px;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+  }
+  .step-node h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .step-node h3 .num {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+    margin-right: 10px;
+  }
+  .step-node p {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 70ch;
+  }
+  .step-node .quote {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-left: 2px solid var(--accent);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .step-node .quote .label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .step-node .captures {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .capture-chip {
+    font-size: 11.5px;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    padding: 4px 10px;
+    border-radius: 100px;
+    color: var(--ink-soft);
+  }
+  .capture-chip strong { color: var(--ink); font-weight: 600; }
+
+  /* BRANCH */
+  .branch-wrap {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 32px;
+    padding: 12px 0;
+    position: relative;
+  }
+  .branch-wrap::before {
+    content: '';
+    position: absolute;
+    left: 180px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+  .branch-spacer { padding-top: 6px; text-align: right; padding-right: 24px; }
+  .branch-spacer .branch-label {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .branches {
+    margin-left: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .branch {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px 22px;
+    position: relative;
+  }
+  .branch.left::before, .branch.right::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    width: 22px;
+    height: 1px;
+    background: var(--rule);
+  }
+  .branch.left::before { left: -22px; }
+  .branch.right::before { left: -22px; }
+  .branch-tag {
+    font-size: 10px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .branch h4 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .branch p {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .branch .outcome {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--rule);
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    font-family: 'Fraunces', serif;
+  }
+
+  /* DATA CAPTURE BAR */
+  .data-bar {
+    margin: 40px 0 30px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .data-bar .label-block .lbl {
+    font-size: 10px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .data-bar .label-block h4 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .data-bar .label-block h4 em { color: var(--accent-soft); font-style: italic; }
+  .data-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 24px;
+  }
+  .data-row .item {
+    font-size: 13px;
+    color: rgba(251,248,242,.65);
+  }
+  .data-row .item strong {
+    display: block;
+    color: var(--paper);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+
+  /* CRM PIPELINE VISUAL */
+  .pipeline-strip {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 6px;
+    margin: 30px 0 16px;
+    position: relative;
+  }
+  .pipe-stage {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 14px 10px;
+    text-align: center;
+    position: relative;
+    transition: all .2s ease;
+  }
+  .pipe-stage:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .pipe-stage .pipe-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: .15em;
+    margin-bottom: 6px;
+  }
+  .pipe-stage .pipe-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .pipeline-axis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 4px;
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pipeline-axis span:last-child { text-align: right; }
+
+  /* ASESOR ACTIONS GRID */
+  .actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .action-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 22px 24px;
+  }
+  .action-card .ac-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    letter-spacing: .1em;
+  }
+  .action-card h4 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  .action-card p {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* CLOSING */
+  .closing-note {
+    margin-top: 80px;
+    padding: 50px 40px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    text-align: center;
+  }
+  .closing-note .ribbon {
+    font-size: 11px;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .closing-note h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.2;
+    max-width: 32ch;
+    margin: 0 auto 18px;
+  }
+  .closing-note h2 em { font-style: italic; color: var(--accent); }
+  .closing-note p {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 56ch;
+    margin: 0 auto;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .container { padding: 32px 20px 60px; }
+    header.doc-head { grid-template-columns: 1fr; gap: 24px; }
+    .doc-meta { text-align: left; }
+    .legend { grid-template-columns: 1fr 1fr; }
+    .legend-item:nth-child(2) { border-right: none; }
+    .legend-item:nth-child(1), .legend-item:nth-child(2) { border-bottom: 1px solid var(--rule); }
+    .step, .branch-wrap { grid-template-columns: 1fr; }
+    .step::before, .branch-wrap::before { display: none; }
+    .step-actor, .branch-spacer { text-align: left; align-items: flex-start; padding-right: 0; padding-bottom: 8px; }
+    .step-node, .branches { margin-left: 0; }
+    .step-node::before, .step-node::after, .branch::before { display: none; }
+    .branches { grid-template-columns: 1fr; }
+    .data-bar { grid-template-columns: 1fr; gap: 20px; }
+    .data-row { grid-template-columns: 1fr 1fr; }
+    .pipeline-strip { grid-template-columns: repeat(2, 1fr); }
+    .actions-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: white; }
+    .step-node, .branch, .action-card, .pipe-stage, .legend { box-shadow: none; break-inside: avoid; }
+    .step, .chapter { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="doc-head">
+    <div>
+      <div class="doc-eyebrow">CrazyKids · Diagrama de flujo</div>
+      <h1 class="doc-title">El recorrido completo, <em>de un mensaje a una venta.</em></h1>
+    </div>
+    <div class="doc-meta">
+      <div><strong>Documento</strong> · Flujo operativo</div>
+      <div>Audiencia · Dirección</div>
+      <div>Mayo 2026</div>
+    </div>
+    <p class="doc-intro">Este documento muestra, paso por paso, qué ocurre cuando un cliente escribe al WhatsApp de CrazyKids. Cómo se le atiende, qué datos se capturan, cómo llegan al equipo de ventas, y qué hace el asesor con ellos. Sin tecnicismos. Sólo la operación tal como sucede.</p>
+  </header>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="role-name"><span class="legend-dot dot-cliente"></span>Cliente</div>
+      <div class="role-desc">La persona que escribe al WhatsApp de CrazyKids buscando ropa infantil.</div>
+    </div>
+    <div class="legend-item">
+      <div class="role-name"><span class="legend-dot dot-bot"></span>Bot</div>
+      <div class="role-desc">Sistema automático que atiende, califica y avisa. Trabaja las 24 horas.</div>
+    </div>
+    <div class="legend-item">
+      <div class="role-name"><span class="legend-dot dot-crm"></span>CRM</div>
+      <div class="role-desc">Panel privado donde el equipo ve y gestiona cada lead capturado.</div>
+    </div>
+    <div class="legend-item">
+      <div class="role-name"><span class="legend-dot dot-asesor"></span>Asesor</div>
+      <div class="role-desc">Persona del equipo de ventas que toma cada lead y lo lleva a cerrar.</div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 1: PRIMER CONTACTO -->
+  <div class="chapter">
+    <div class="chapter-num">I</div>
+    <h2>El primer contacto. <em>De extraño a conocido.</em></h2>
+    <div class="chapter-sub">Cinco preguntas. Botones, no texto libre. El bot habla con el tono de la marca.</div>
+  </div>
+
+  <div class="flow">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge cliente">Cliente</div>
+        <div class="step-time">Momento cero</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">01</span>El cliente escribe al WhatsApp</h3>
+        <p>Llega por una historia de Instagram, una recomendación o el sitio web. Escribe lo que sea: "hola", "tienen ropa de niña", o simplemente "información". A partir de aquí, el bot toma el control de la conversación.</p>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Segundos después</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">02</span>Bienvenida y pregunta por el nombre</h3>
+        <p>Un solo mensaje, cálido, que abre la conversación. El bot quiere saber con quién está hablando antes de cualquier otra cosa.</p>
+        <div class="quote">
+          <span class="label">Texto exacto que recibe el cliente</span>
+          Hola. Bienvenido a CrazyKids. Llevamos más de veinte años creando ropa infantil que los niños aman. ¿Con quién tengo el gusto de hablar?
+        </div>
+        <div class="captures">
+          <span class="capture-chip">Se guarda · <strong>nombre</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Pregunta 2 de 5</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">03</span>¿Cómo te podemos ayudar?</h3>
+        <p>El bot presenta dos botones. No hay opción de texto libre. La respuesta de aquí decide el resto de la conversación.</p>
+        <div class="captures">
+          <span class="capture-chip">Botón · <strong>Compra por unidad</strong></span>
+          <span class="capture-chip">Botón · <strong>Mayorista, más de 6 prendas</strong></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BRANCH POINT -->
+  <div class="branch-wrap">
+    <div class="branch-spacer">
+      <div class="branch-label">El camino se bifurca</div>
+    </div>
+    <div class="branches">
+      <div class="branch left">
+        <div class="branch-tag">Camino A · Por unidad</div>
+        <h4>Se redirige al asesor</h4>
+        <p>Si la persona quiere comprar una sola prenda, el bot no insiste con más preguntas. Le envía el catálogo, le dice que un asesor la contactará, y notifica al equipo. La venta minorista la cierra una persona, no el bot.</p>
+        <div class="outcome">Resultado: lead minorista marcado · asesor notificado · conversación cerrada.</div>
+      </div>
+      <div class="branch right">
+        <div class="branch-tag">Camino B · Mayorista</div>
+        <h4>Continúa con tres preguntas más</h4>
+        <p>Si es mayorista, el lead vale la pena calificar bien. El bot pregunta por la ciudad, si ya compró antes, y qué tan pronto necesita el pedido. Tres datos que cambian cómo el asesor lo aborda.</p>
+        <div class="outcome">Resultado: continúa el flujo hacia los pasos 04, 05 y 06.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow">
+
+    <!-- STEP 4 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Pregunta 3 de 5</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">04</span>¿Desde qué ciudad nos escribes?</h3>
+        <p>Sirve para coordinar envíos y para entender en qué zonas del país está creciendo la demanda. El cliente responde con texto libre porque no hay forma de tener un botón para cada ciudad.</p>
+        <div class="captures">
+          <span class="capture-chip">Se guarda · <strong>ciudad</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Pregunta 4 de 5</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">05</span>¿Ya has comprado con nosotros antes?</h3>
+        <p>Botones: Sí o No. Le dice al asesor si está hablando con un cliente que ya conoce la marca o con alguien al que hay que presentarle todo desde cero.</p>
+        <div class="captures">
+          <span class="capture-chip">Botón · <strong>Sí, ya compré antes</strong></span>
+          <span class="capture-chip">Botón · <strong>No, primera vez</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Pregunta 5 de 5</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">06</span>¿Qué tan pronto necesitas el pedido?</h3>
+        <p>La pregunta más valiosa del flujo. Tres botones que clasifican la urgencia y le dicen al asesor a quién llamar primero un lunes por la mañana.</p>
+        <div class="captures">
+          <span class="capture-chip">Botón · <strong>Esta semana</strong></span>
+          <span class="capture-chip">Botón · <strong>Este mes</strong></span>
+          <span class="capture-chip">Botón · <strong>Estoy explorando</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Cierre de la conversación</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">07</span>Envío de catálogo y despedida</h3>
+        <p>El bot manda el enlace del catálogo digital de Publuu, se despide con calidez, y le dice al cliente que un asesor lo contactará pronto. La conversación con el bot termina aquí.</p>
+        <div class="quote">
+          <span class="label">Mensaje de despedida</span>
+          Uno de nuestros asesores se pondrá en contacto contigo muy pronto. Gracias por contactar a CrazyKids.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DATA CAPTURED BAR -->
+  <div class="data-bar">
+    <div class="label-block">
+      <div class="lbl">Lo que el sistema ya sabe</div>
+      <h4>Cuando el cliente termina la conversación, <em>el equipo de ventas tiene esto:</em></h4>
+    </div>
+    <div class="data-row">
+      <div class="item"><strong>Nombre</strong>Con quién se habla</div>
+      <div class="item"><strong>Teléfono</strong>Capturado por WhatsApp</div>
+      <div class="item"><strong>Ciudad</strong>Para envíos y zonas</div>
+      <div class="item"><strong>Tipo de cliente</strong>Mayorista o por unidad</div>
+      <div class="item"><strong>Historial</strong>Cliente nuevo o recurrente</div>
+      <div class="item"><strong>Urgencia</strong>A quién llamar primero</div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 2: ENTREGA AL EQUIPO -->
+  <div class="chapter">
+    <div class="chapter-num">II</div>
+    <h2>La entrega al equipo. <em>Sin que nadie tenga que copiar nada.</em></h2>
+    <div class="chapter-sub">El paso invisible. El que evita que un lead se pierda entre los chats.</div>
+  </div>
+
+  <div class="flow">
+
+    <!-- STEP 8 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge bot">Bot</div>
+        <div class="step-time">Inmediato</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">08</span>El bot avisa al asesor por WhatsApp</h3>
+        <p>Apenas termina la conversación con el cliente, el bot le manda un mensaje al asesor con el resumen del lead y un link directo que abre la ficha de esa persona en el CRM. El asesor no tiene que buscar nada.</p>
+      </div>
+    </div>
+
+    <!-- STEP 9 -->
+    <div class="step">
+      <div class="step-actor">
+        <div class="badge crm">CRM</div>
+        <div class="step-time">Mismo segundo</div>
+      </div>
+      <div class="step-node">
+        <h3><span class="num">09</span>El lead aparece en el tablero</h3>
+        <p>En el panel del CRM, una tarjeta nueva aparece automáticamente en la columna "Nuevo lead". Si hay varios asesores con el tablero abierto, todos la ven al instante, sin recargar la página.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHAPTER 3: PIPELINE -->
+  <div class="chapter">
+    <div class="chapter-num">III</div>
+    <h2>El pipeline. <em>Once etapas, de izquierda a derecha.</em></h2>
+    <div class="chapter-sub">Cada tarjeta avanza por las columnas. Cada columna es un momento del proceso de venta.</div>
+  </div>
+
+  <div class="pipeline-strip">
+    <div class="pipe-stage"><div class="pipe-num">01</div><div class="pipe-name">Nuevo lead</div></div>
+    <div class="pipe-stage"><div class="pipe-num">02</div><div class="pipe-name">Contactado</div></div>
+    <div class="pipe-stage"><div class="pipe-num">03</div><div class="pipe-name">Interesado</div></div>
+    <div class="pipe-stage"><div class="pipe-num">04</div><div class="pipe-name">Cotización enviada</div></div>
+    <div class="pipe-stage"><div class="pipe-num">05</div><div class="pipe-name">Pendiente de pago</div></div>
+    <div class="pipe-stage"><div class="pipe-num">06</div><div class="pipe-name">En preparación</div></div>
+    <div class="pipe-stage"><div class="pipe-num">07</div><div class="pipe-name">Pedido enviado</div></div>
+    <div class="pipe-stage"><div class="pipe-num">08</div><div class="pipe-name">Venta exitosa</div></div>
+    <div class="pipe-stage"><div class="pipe-num">09</div><div class="pipe-name">Cliente recurrente</div></div>
+    <div class="pipe-stage"><div class="pipe-num">10</div><div class="pipe-name">Frío · En pausa</div></div>
+    <div class="pipe-stage"><div class="pipe-num">11</div><div class="pipe-name">Perdido</div></div>
+  </div>
+  <div class="pipeline-axis">
+    <span>Entra el lead</span>
+    <span>Se cierra el ciclo</span>
+  </div>
+
+  <!-- CHAPTER 4: ACCIONES DEL ASESOR -->
+  <div class="chapter">
+    <div class="chapter-num">IV</div>
+    <h2>Lo que el asesor hace cada día. <em>Acciones reales sobre la tarjeta.</em></h2>
+    <div class="chapter-sub">El CRM existe para que estas seis cosas sean tan rápidas como sea posible.</div>
+  </div>
+
+  <div class="actions-grid">
+    <div class="action-card">
+      <div class="ac-num">— Acción 01</div>
+      <h4>Abrir la ficha del lead</h4>
+      <p>Un clic en la tarjeta abre un panel lateral con todo lo que el bot capturó. Nombre, ciudad, urgencia, tipo. Sin tener que salir del tablero.</p>
+    </div>
+    <div class="action-card">
+      <div class="ac-num">— Acción 02</div>
+      <h4>Escribir por WhatsApp</h4>
+      <p>Un botón abre WhatsApp directamente en el chat con esa persona. Sin copiar el número, sin buscarlo entre los contactos.</p>
+    </div>
+    <div class="action-card">
+      <div class="ac-num">— Acción 03</div>
+      <h4>Dejar notas y correo</h4>
+      <p>Mientras habla con el cliente, escribe lo importante en la ficha. El sistema guarda solo, sin pedir clic en "guardar".</p>
+    </div>
+    <div class="action-card">
+      <div class="ac-num">— Acción 04</div>
+      <h4>Mover la tarjeta</h4>
+      <p>Cuando avanza el negocio, arrastra la tarjeta a la siguiente columna. "Contactado", "Cotización", "Pendiente de pago". Sin formularios.</p>
+    </div>
+    <div class="action-card">
+      <div class="ac-num">— Acción 05</div>
+      <h4>Buscar a un cliente</h4>
+      <p>Si un cliente llama y dice "soy María de Pereira", el asesor escribe "María" y la encuentra en segundos. Por nombre, teléfono o ciudad.</p>
+    </div>
+    <div class="action-card">
+      <div class="ac-num">— Acción 06</div>
+      <h4>Cerrar la venta</h4>
+      <p>Cuando llega el pago y el pedido sale, la tarjeta se mueve a "Venta exitosa". Si vuelve a comprar más adelante, pasa a "Cliente recurrente".</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 5: CICLO -->
+  <div class="chapter">
+    <div class="chapter-num">V</div>
+    <h2>El ciclo se repite. <em>Cada conversación, un lead que no se pierde.</em></h2>
+    <div class="chapter-sub">Por cada cliente que escribe al WhatsApp, este recorrido completo ocurre sin que nadie tenga que hacer trabajo manual.</div>
+  </div>
+
+  <!-- CLOSING NOTE -->
+  <div class="closing-note">
+    <div class="ribbon">El resumen, en una frase</div>
+    <h2>El cliente escribe. El bot atiende y califica. El CRM organiza. <em>El asesor cierra.</em></h2>
+    <p>Cuatro actores, un solo recorrido. Cada uno haciendo lo que mejor sabe hacer. El bot, atender sin cansarse. El CRM, mantener el orden. El asesor, cerrar ventas con información en la mano. CrazyKids, vistiendo niños.</p>
+  </div>
+
+</div>
+
+</body>
+</html>

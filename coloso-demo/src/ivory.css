@@ -1,0 +1,70 @@
+/* Paper, pigment and translucent surfaces. The shader handles light-mode
+   compositing directly, preserving particle color without CSS darkening. */
+:root[data-tema='claro'] {
+  --paper: #faf8f3;
+  --ink: #302b38;
+  --muted: #716978;
+  --line: #44335422;
+  --surface: #fffdf9de;
+  --surface-solid: #fffdf9;
+  --lilac: #eee7f7;
+  --violet: #7046ab;
+  --violet-dark: #59328d;
+  --green: #31684c;
+  --tinta-3: #817786;
+  --linea-3: #5c427f40;
+  --linea-2: #44335418;
+  --linea: var(--line);
+  --sup-2: #f3edf6;
+  --color-ck-violeta: #7950be;
+}
+:root[data-tema='claro'] body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 86% 12%, #749de70b 0%, transparent 48%),
+    radial-gradient(ellipse at 72% 52%, #aa89dd0c 0%, transparent 48%),
+    radial-gradient(ellipse at 96% 92%, #ed9fc50e 0%, transparent 48%),
+    linear-gradient(115deg, #fffdfa 0%, #faf8f3 65%, #f9f5f2 100%);
+  background-attachment: fixed;
+}
+:root[data-tema='claro'] .stellar-scene { mix-blend-mode: normal; opacity: .32; }
+:root[data-tema='claro'] .stellar-scene canvas { filter: none; }
+:root[data-tema='claro'] .stellar-scene.scene-cover { opacity: .92; }
+:root[data-tema='claro'] .stellar-scene.scene-demo { opacity: .19; }
+:root[data-tema='claro'] .stellar-glow { background: none; }
+:root[data-tema='claro'] .cinema-noise { opacity: .012; }
+:root[data-tema='claro'] .live-dot { background: var(--violet); box-shadow: 0 0 15px #7950be28; }
+:root[data-tema='claro'] .experience-header { background: #fffdfa30; }
+:root[data-tema='claro'] .experience-modes { box-shadow: 0 3px 16px #63477705; }
+:root[data-tema='claro'] .experience-modes i { background: #eae1f3; border-color: #7350991a; }
+:root[data-tema='claro'] .cinema-primary { background: #42334f; color: #fffdf9; }
+:root[data-tema='claro'] .button.primary { background: #7550ae; color: #fffdf9; }
+:root[data-tema='claro'] .button.primary:hover:not(:disabled) { background: #603d97; }
+:root[data-tema='claro'] .tag.amber { color: #806026; background: #eee5d3; }
+:root[data-tema='claro'] .tag.green { color: #31684c; background: #e6efe7; }
+:root[data-tema='claro'] .tag.violet { color: #7046ab; background: #eee7f7; border-color: #7950be20; }
+:root[data-tema='claro'] .cinema-network button.active>span { box-shadow: 0 5px 24px #925aff13; }
+:root[data-tema='claro'] .cinema-network>svg { opacity: .85; }
+:root[data-tema='claro'] .cinema-market svg>path { stroke: #7950be; }
+:root[data-tema='claro'] .cinema-market svg circle { fill: #7950be; }
+:root[data-tema='claro'] .cinema-roadmap article,
+:root[data-tema='claro'] .cinema-main .impact-result,
+:root[data-tema='claro'] .cinema-main .decision-list { box-shadow: 0 15px 45px #63477706; }
+:root[data-tema='claro'] .spectral-demo .demo-sidebar { background: #f9f6f0e8; box-shadow: none; }
+:root[data-tema='claro'] .spectral-demo .demo-sidebar nav button.active { background: linear-gradient(90deg,#e9dff3,#eee7f740); color: #563686; }
+:root[data-tema='claro'] .spectral-demo .journey-dock { background: #fffdf9f2; box-shadow: 0 -8px 30px #63477708; border-top-color: #7950be35; }
+:root[data-tema='claro'] .spectral-demo .bubble.sent { background: #ede5f5; }
+:root[data-tema='claro'] .spectral-demo .bubble.received { background: #fffefa; }
+:root[data-tema='claro'] .spectral-demo .pipeline-step.active>span { color: #fff; }
+:root[data-tema='claro'] .spectral-demo .delivery-track .complete>span { background: var(--lilac); color: var(--violet); }
+:root[data-tema='claro'] .spectral-demo .switch.on>span { background: #fffdf9; }
+:root[data-tema='claro'] .spectral-demo .toast { box-shadow: 0 10px 35px #63477713; }
+:root[data-tema='claro'] .command-overlay { background: #e7e0d7a6; }
+:root[data-tema='claro'] .command-panel { box-shadow: 0 25px 100px #63477720; }
+:root[data-tema='claro'] .modal-shade { background: #dcd4c98c; }
+:root[data-tema='claro'] .modal { border: 1px solid var(--line); }
+@media(max-width:700px) {
+  :root[data-tema='claro'] .stellar-scene.scene-cover { opacity: .16; }
+  :root[data-tema='claro'] .stellar-scene:not(.scene-cover) { opacity: .1; }
+  :root[data-tema='claro'] .experience-modes { background: #fffdf9f0; box-shadow: 0 5px 24px #63477718; }
+}

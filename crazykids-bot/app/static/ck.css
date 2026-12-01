@@ -1,0 +1,534 @@
+/* ============================================================================
+   CRAZY KIDS — Sistema de diseño "Editorial Burst"
+   ----------------------------------------------------------------------------
+   El isotipo de la marca es un estallido radial de rayos con un degradado
+   azul eléctrico → rosa. Ese estallido no se usa aquí como logo decorativo:
+   es el motivo estructural del sistema.
+
+     · Los rayos se vuelven el medidor de progreso del pipeline (.ck-rays).
+     · El degradado se vuelve el eje semántico: azul = etapa temprana,
+       rosa = etapa avanzada. El avance del negocio se lee como color.
+     · Un wash radial muy tenue ancla cada header al punto de la marca.
+
+   Los neutros NO son grises de sistema: están tintados hacia el eje de marca
+   (violeta frío) para que blanco y fondo pertenezcan a la misma familia que
+   el logo. Es la diferencia entre "una app" y "la app de Crazy Kids".
+
+   Para recolorear todo el producto basta tocar el bloque :root.
+   ========================================================================= */
+
+/* ── Tipografía ──────────────────────────────────────────────────────────
+   Outfit es un grotesco geométrico ancho: es lo más cercano al wordmark
+   "crazy KIDS" y aguanta pesos 800 sin volverse ruido. Hace el trabajo
+   estructural (títulos, cifras, etiquetas). Instrument Sans lleva el texto
+   de interfaz: tiene algo de calidez y no es la fuente por defecto que
+   usa todo el mundo. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Marca — extraídos del logo oficial (ck-logo-original.pdf) */
+  --ck-blue:    #3939FF;
+  --ck-violet:  #8B4FE8;
+  --ck-pink:    #FB7ABE;
+  --brand-grad: linear-gradient(118deg, #3939FF 0%, #8B4FE8 52%, #FB7ABE 100%);
+  --brand-grad-soft: linear-gradient(118deg, rgba(57,57,255,.12) 0%, rgba(139,79,232,.10) 52%, rgba(251,122,190,.12) 100%);
+
+  --accent:       #3939FF;
+  --accent-ink:   #2A2AD6;   /* para texto sobre fondo claro: pasa AA */
+  --accent-soft:  rgba(57,57,255,.09);
+  --accent2:      #FB7ABE;
+  --accent2-ink:  #C43C86;
+  --accent2-soft: rgba(251,122,190,.12);
+
+  /* Neutros tintados hacia el eje azul→violeta de la marca.
+     Nada de #F0F2F5 (gris Facebook) ni #F9FAFB (gris Tailwind). */
+  --bg:       #F3F2F9;
+  --bg-deep:  #E9E7F3;
+  --surface:  #FFFFFF;
+  --surface2: #F7F6FC;
+  --surface3: #EDEBF6;
+  --line:     rgba(30, 22, 70, .08);
+  --line2:    rgba(30, 22, 70, .14);
+  --line3:    rgba(30, 22, 70, .22);
+
+  --text:  #14122B;   /* azul-negro, no gris neutro */
+  --text2: #4A4763;
+  --text3: #8C89A6;
+  --text-invert: #FFFFFF;
+
+  /* Semánticos */
+  --ok:    #12A150;  --ok-soft:   rgba(18,161,80,.11);
+  --warn:  #C86A02;  --warn-soft: rgba(200,106,2,.12);
+  --err:   #DC2B2B;  --err-soft:  rgba(220,43,43,.11);
+  --cold:  #7C8398;  --cold-soft: rgba(124,131,152,.12);
+
+  /* Elevación: sombras teñidas de marca, no negro puro.
+     El negro puro sobre fondo tintado se ve sucio. */
+  --sh-xs: 0 1px 2px rgba(30,22,70,.07);
+  --sh-sm: 0 2px 6px rgba(30,22,70,.07), 0 1px 2px rgba(30,22,70,.05);
+  --sh-md: 0 8px 24px rgba(30,22,70,.09), 0 2px 6px rgba(30,22,70,.05);
+  --sh-lg: 0 28px 56px rgba(30,22,70,.15), 0 8px 20px rgba(30,22,70,.08);
+  --sh-brand: 0 8px 24px rgba(57,57,255,.22);
+
+  /* Geometría */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r:    14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+
+  --header-h: 60px;
+  --tabs-h:   46px;
+
+  --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Azul-negro profundo, no #0D1117 (el gris de GitHub que usa todo el mundo).
+     Mantiene el matiz de la marca incluso en el extremo oscuro. */
+  --bg:       #0A0916;
+  --bg-deep:  #060512;
+  --surface:  #14122A;
+  --surface2: #100E22;
+  --surface3: #1E1B3A;
+  --line:     rgba(255,255,255,.07);
+  --line2:    rgba(255,255,255,.13);
+  --line3:    rgba(255,255,255,.22);
+
+  --text:  #F2F0FF;
+  --text2: #A6A2C4;
+  --text3: #6B6790;
+
+  --accent:      #7B7BFF;
+  --accent-ink:  #9B9BFF;
+  --accent-soft: rgba(123,123,255,.16);
+  --accent2:     #FB7ABE;
+  --accent2-ink: #FF9BD0;
+  --accent2-soft: rgba(251,122,190,.16);
+
+  --ok:   #34D07C;  --ok-soft:   rgba(52,208,124,.14);
+  --warn: #F0A83C;  --warn-soft: rgba(240,168,60,.14);
+  --err:  #FF6B6B;  --err-soft:  rgba(255,107,107,.14);
+  --cold: #9AA0B8;  --cold-soft: rgba(154,160,184,.14);
+
+  --brand-grad: linear-gradient(118deg, #5B5BFF 0%, #9B62F0 52%, #FB7ABE 100%);
+  --brand-grad-soft: linear-gradient(118deg, rgba(91,91,255,.18) 0%, rgba(155,98,240,.14) 52%, rgba(251,122,190,.16) 100%);
+
+  --sh-xs: 0 1px 2px rgba(0,0,0,.5);
+  --sh-sm: 0 2px 6px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.4);
+  --sh-md: 0 8px 24px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+  --sh-lg: 0 28px 56px rgba(0,0,0,.7), 0 8px 20px rgba(0,0,0,.5);
+  --sh-brand: 0 8px 24px rgba(91,91,255,.3);
+
+  color-scheme: dark;
+}
+
+/* ── Reset ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--line3); }
+.ck-noscroll::-webkit-scrollbar { display: none; }
+.ck-noscroll { scrollbar-width: none; }
+
+::selection { background: var(--accent2-soft); color: var(--text); }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ── Escala tipográfica ──────────────────────────────────────────────────
+   Type-dominant: los títulos son grandes y apretados, las etiquetas son
+   diminutas y muy espaciadas. Ese contraste extremo es lo que hace que una
+   interfaz se lea editorial en vez de "plantilla de dashboard". */
+
+.ck-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: .96;
+}
+.ck-h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(26px, 4.5vw, 40px); letter-spacing: -.035em; line-height: 1.02; }
+.ck-h2 { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -.025em; line-height: 1.15; }
+.ck-h3 { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: -.015em; }
+
+/* Cifras gigantes de KPI. tabular-nums evita el salto al actualizar en vivo. */
+.ck-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  line-height: .9;
+  font-size: clamp(34px, 6vw, 52px);
+}
+.ck-num-sm { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+
+/* Etiqueta editorial: minúscula en tamaño, máxima en tracking. */
+.ck-eyebrow {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text3);
+  line-height: 1;
+}
+.ck-eyebrow-accent { color: var(--accent-ink); }
+
+.ck-meta { font-size: 12px; color: var(--text2); }
+.ck-meta-dim { font-size: 12px; color: var(--text3); }
+
+/* Texto pintado con el degradado de marca. Reservado para el wordmark y
+   para una sola cifra heroica por pantalla — si se usa en todo, deja de
+   significar algo. */
+.ck-grad-text {
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── El motivo: el estallido ─────────────────────────────────────────────
+   Wash radial anclado al punto donde está el logo. Casi invisible en
+   consciente, pero hace que el header pertenezca a la marca. */
+.ck-burst-wash { position: relative; isolation: isolate; }
+.ck-burst-wash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(420px 180px at 26px 50%, rgba(57,57,255,.10), transparent 70%),
+    radial-gradient(360px 160px at 150px 120%, rgba(251,122,190,.09), transparent 70%);
+  pointer-events: none;
+}
+[data-theme="dark"] .ck-burst-wash::before {
+  background:
+    radial-gradient(420px 180px at 26px 50%, rgba(91,91,255,.20), transparent 70%),
+    radial-gradient(360px 160px at 150px 120%, rgba(251,122,190,.14), transparent 70%);
+}
+
+/* Filete de marca: 2px del degradado como borde superior. Es la firma
+   que se repite en cards, paneles y modales. */
+.ck-brandline { position: relative; }
+.ck-brandline::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--brand-grad);
+  border-radius: var(--r) var(--r) 0 0;
+}
+
+/* ── Medidor de rayos ────────────────────────────────────────────────────
+   Reemplaza la barra de progreso genérica. N rayos en abanico; los
+   encendidos toman el color de la etapa. Se lee de un vistazo y es
+   literalmente el isotipo convertido en dato. */
+.ck-rays {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 16px;
+}
+.ck-rays i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--line2);
+  transform-origin: bottom center;
+  transition: background .3s var(--ease), height .3s var(--ease);
+}
+.ck-rays i:nth-child(1) { height: 5px;  transform: rotate(-16deg); }
+.ck-rays i:nth-child(2) { height: 7px;  transform: rotate(-11deg); }
+.ck-rays i:nth-child(3) { height: 9px;  transform: rotate(-6deg); }
+.ck-rays i:nth-child(4) { height: 11px; transform: rotate(-2deg); }
+.ck-rays i:nth-child(5) { height: 13px; transform: rotate(2deg); }
+.ck-rays i:nth-child(6) { height: 15px; transform: rotate(6deg); }
+.ck-rays i:nth-child(7) { height: 13px; transform: rotate(11deg); }
+.ck-rays i:nth-child(8) { height: 11px; transform: rotate(16deg); }
+.ck-rays i.on { background: var(--ray, var(--accent)); }
+.ck-rays.sm { height: 12px; }
+.ck-rays.sm i { width: 2.5px; }
+.ck-rays.sm i:nth-child(1) { height: 4px; }
+.ck-rays.sm i:nth-child(2) { height: 5px; }
+.ck-rays.sm i:nth-child(3) { height: 7px; }
+.ck-rays.sm i:nth-child(4) { height: 8px; }
+.ck-rays.sm i:nth-child(5) { height: 10px; }
+.ck-rays.sm i:nth-child(6) { height: 11px; }
+.ck-rays.sm i:nth-child(7) { height: 10px; }
+.ck-rays.sm i:nth-child(8) { height: 8px; }
+
+/* ── Superficies ─────────────────────────────────────────────────────── */
+.ck-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh-sm);
+}
+.ck-card-flat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.ck-card-hover { transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), border-color .2s; }
+.ck-card-hover:hover { transform: translateY(-2px); box-shadow: var(--sh-md); border-color: var(--line2); }
+
+/* KPI: bloque con la cifra gigante y la etiqueta debajo. */
+.ck-tile {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px 18px 18px;
+  overflow: hidden;
+  box-shadow: var(--sh-sm);
+}
+.ck-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--brand-grad-soft);
+  opacity: 0;
+  transition: opacity .3s var(--ease);
+  pointer-events: none;
+}
+.ck-tile.lit::after { opacity: 1; }
+.ck-tile > * { position: relative; }
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.ck-header {
+  height: var(--header-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line2);
+  box-shadow: var(--sh-xs);
+  z-index: 50;
+}
+.ck-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.ck-brand img { height: 30px; width: auto; flex: none; }
+.ck-brand-txt { display: flex; flex-direction: column; gap: 1px; line-height: 1; }
+.ck-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.ck-brand-sub { font-family: var(--font-display); font-size: 9px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--text3); }
+@media (max-width: 560px) { .ck-brand-sub { display: none; } .ck-brand-name { font-size: 14px; } }
+
+/* ── Botones ──────────────────────────────────────────────────────────── */
+.ck-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 38px; padding: 0 16px;
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600; font-size: 13px; letter-spacing: -.01em;
+  cursor: pointer;
+  transition: background .16s var(--ease), border-color .16s, transform .12s var(--ease-out), box-shadow .16s;
+  white-space: nowrap;
+}
+.ck-btn:hover { background: var(--surface3); }
+.ck-btn:active { transform: scale(.97); }
+.ck-btn[disabled] { opacity: .45; pointer-events: none; }
+
+.ck-btn-primary {
+  background: var(--brand-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--sh-brand);
+}
+.ck-btn-primary:hover { background: var(--brand-grad); filter: brightness(1.07); }
+
+.ck-btn-ghost { background: transparent; border-color: transparent; color: var(--text2); }
+.ck-btn-ghost:hover { background: var(--surface3); color: var(--text); }
+
+.ck-btn-sm { height: 30px; padding: 0 12px; font-size: 12px; }
+.ck-btn-lg { height: 46px; padding: 0 22px; font-size: 15px; }
+
+.ck-icon-btn {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer; text-decoration: none;
+  transition: background .16s, color .16s, border-color .16s;
+}
+.ck-icon-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--line3); }
+.ck-icon-btn.active { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ── Chips y pills ────────────────────────────────────────────────────── */
+.ck-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-family: var(--font-display);
+  font-size: 11px; font-weight: 700; letter-spacing: -.005em;
+  background: var(--surface3);
+  color: var(--text2);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.ck-chip-accent  { background: var(--accent-soft);  color: var(--accent-ink);  }
+.ck-chip-accent2 { background: var(--accent2-soft); color: var(--accent2-ink); }
+.ck-chip-ok   { background: var(--ok-soft);   color: var(--ok);   }
+.ck-chip-warn { background: var(--warn-soft); color: var(--warn); }
+.ck-chip-err  { background: var(--err-soft);  color: var(--err);  }
+.ck-chip-cold { background: var(--cold-soft); color: var(--cold); }
+
+.ck-pill {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px;
+  border-radius: 99px;
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 600;
+  background: var(--surface2);
+  border: 1px solid var(--line2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+  white-space: nowrap;
+}
+.ck-pill:hover { background: var(--surface3); color: var(--text); }
+.ck-pill.active { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.ck-pill .ck-pill-n {
+  font-size: 10px; font-weight: 800;
+  min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 99px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface3); color: var(--text3);
+  font-variant-numeric: tabular-nums;
+}
+.ck-pill.active .ck-pill-n { background: var(--accent); color: #fff; }
+
+/* ── Campos ───────────────────────────────────────────────────────────── */
+.ck-field {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line2);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14px;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+.ck-field::placeholder { color: var(--text3); }
+.ck-field:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea.ck-field { height: auto; padding: 10px 13px; resize: vertical; line-height: 1.5; }
+.ck-label { display: block; margin-bottom: 6px; }
+
+/* ── Divisores ────────────────────────────────────────────────────────── */
+.ck-rule { height: 1px; background: var(--line); border: 0; }
+.ck-rule-brand { height: 2px; border: 0; background: var(--brand-grad); opacity: .5; border-radius: 2px; }
+
+/* ── Placeholder de producto ─────────────────────────────────────────────
+   Mientras no haya fotografía, cada referencia se dibuja como silueta de
+   prenda sobre un lienzo con la trama de rayos de la marca. No es un
+   "imagen no disponible": comunica categoría, y el layout final con foto
+   real ocupa exactamente el mismo espacio. */
+.ck-ph {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r) var(--r) 0 0;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 42%,
+      var(--accent-soft) 0deg 4deg, transparent 4deg 15deg),
+    linear-gradient(160deg, var(--surface2), var(--surface3));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ck-ph svg { width: 46%; height: auto; opacity: .5; color: var(--accent); }
+.ck-ph-ref {
+  position: absolute;
+  left: 10px; bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  padding: 3px 8px; border-radius: 99px;
+  background: var(--surface);
+  color: var(--text2);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-xs);
+}
+.ck-ph-tag {
+  position: absolute;
+  right: 10px; top: 10px;
+}
+
+/* ── Estados vacíos ───────────────────────────────────────────────────── */
+.ck-empty {
+  display: grid; place-items: center; gap: 12px;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--text3);
+}
+.ck-empty svg { width: 54px; height: 54px; opacity: .35; color: var(--accent); }
+
+/* ── Animación ────────────────────────────────────────────────────────── */
+@keyframes ck-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ck-flare { 0% { opacity: 0; transform: scale(.7) rotate(-25deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.ck-rise { animation: ck-rise .4s var(--ease-out) both; }
+.ck-flare { animation: ck-flare .5s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ── Alias heredados ─────────────────────────────────────────────────────
+   Las cuatro plantillas del CRM nacieron cada una con su propio bloque
+   `:root` duplicado. Mapear aquí sus nombres permitió borrar los cuatro de
+   una sola vez, dejando un único origen de color para todo el producto:
+   cambiar la marca vuelve a ser tocar un solo archivo.
+
+   Al terminar de renombrar los tokens dentro de las plantillas, este bloque
+   se puede borrar sin tocar nada más. */
+:root, [data-theme="dark"] {
+  --border:    var(--line);
+  --border2:   var(--line2);
+  --radius:    var(--r);
+  --radius-sm: var(--r-sm);
+  --shadow:    var(--sh-sm);
+  --shadow-xs: var(--sh-xs);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+}

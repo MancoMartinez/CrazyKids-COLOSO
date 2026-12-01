@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/png" href="/static/ck-icon.png">
+<title>Catálogo · CrazyKids CRM</title>
+<script>
+  (function(){ document.documentElement.setAttribute('data-theme', localStorage.getItem('ck-theme') || 'light'); })();
+</script>
+<link rel="stylesheet" href="/static/ck.css">
+<script src="/static/ck-prendas.js"></script>
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  #kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 26px; }
+
+  #tabs { display: flex; gap: 7px; margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+
+  /* Tabla de referencias. Se vuelve tarjetas apiladas en móvil porque el
+     administrador del catálogo también trabaja desde el celular en bodega. */
+  .tabla { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .tabla thead th {
+    text-align: left; padding: 0 12px 6px;
+    font-family: var(--font-display); font-size: 10px; font-weight: 800;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--text3);
+    white-space: nowrap;
+  }
+  .tabla tbody tr { background: var(--surface); box-shadow: var(--sh-xs); }
+  .tabla tbody tr:hover { box-shadow: var(--sh-sm); }
+  .tabla tbody td { padding: 10px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .tabla tbody td:first-child { border-left: 1px solid var(--line); border-radius: var(--r-sm) 0 0 var(--r-sm); }
+  .tabla tbody td:last-child { border-right: 1px solid var(--line); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .tabla tr.inactivo { opacity: .48; }
+  .mini {
+    width: 38px; height: 46px; border-radius: var(--r-xs); flex-shrink: 0;
+    background: var(--surface3); display: grid; place-items: center; overflow: hidden;
+  }
+  .mini svg { width: 62%; opacity: .5; color: var(--accent); }
+  .num { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .celda-txt { text-align: left; }
+  .fila-ref { display: flex; align-items: center; gap: 7px; }
+
+  @media (max-width: 900px) {
+    .celda-txt { text-align: right; }
+    .fila-ref { justify-content: flex-end; }
+    .tabla thead { display: none; }
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
+    .tabla tbody tr { border: 1px solid var(--line); border-radius: var(--r); padding: 6px 4px; margin-bottom: 10px; }
+    .tabla tbody td { border: 0 !important; border-radius: 0 !important; padding: 6px 12px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .tabla tbody td::before { content: attr(data-l); font-family: var(--font-display); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); }
+    .tabla tbody td[data-l=""]::before { content: none; }
+  }
+
+  .pedido { margin-bottom: 12px; overflow: hidden; }
+  .pedido-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+  .pedido-items { padding: 0 16px 14px; display: none; }
+  .pedido.abierto .pedido-items { display: block; }
+  .pedido-linea { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .chevron { transition: transform .22s var(--ease); flex-shrink: 0; color: var(--text3); }
+  .pedido.abierto .chevron { transform: rotate(90deg); }
+
+  dialog#editor {
+    border: 0; padding: 0; max-width: 620px; width: calc(100% - 32px);
+    border-radius: var(--r-lg); background: var(--surface); color: var(--text);
+    box-shadow: var(--sh-lg);
+  }
+  dialog#editor::backdrop { background: rgba(10,9,22,.55); backdrop-filter: blur(3px); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .form-full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<header class="ck-header ck-burst-wash">
+  <a href="/crm" class="ck-brand">
+    <img src="/static/ck-icon.png" alt="CrazyKids">
+    <span class="ck-brand-txt">
+      <span class="ck-brand-name">Crazy Kids</span>
+      <span class="ck-brand-sub">Catálogo</span>
+    </span>
+  </a>
+  <div style="flex:1"></div>
+  <a href="/crm" class="ck-icon-btn" title="Kanban">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="6" height="18" rx="1.5"/><rect x="15" y="3" width="6" height="11" rx="1.5"/></svg>
+  </a>
+  <a href="/crm/lista" class="ck-icon-btn" title="Lista">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+  </a>
+  <a href="/crm/catalogo" class="ck-icon-btn active" title="Catálogo">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>
+  </a>
+  <a href="/crm/analytics" class="ck-icon-btn" title="Analytics">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>
+  </a>
+  <button class="ck-icon-btn" id="btn-tema" title="Tema">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <a href="/crm/logout" class="ck-icon-btn" title="Salir">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+  </a>
+</header>
+
+<div class="wrap">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px">
+    <div>
+      <span class="ck-eyebrow ck-eyebrow-accent">Maestro de producto</span>
+      <h1 class="ck-h1" style="margin-top:8px">El catálogo<br>que ve tu cliente</h1>
+    </div>
+    {% if role == 'admin' %}
+    <div style="display:flex;gap:8px">
+      <button class="ck-btn" id="btn-seed">Cargar muestra</button>
+      <button class="ck-btn ck-btn-primary" id="btn-nuevo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Nueva referencia
+      </button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div id="kpis">
+    <div class="ck-tile lit">
+      <span class="ck-eyebrow">Referencias activas</span>
+      <div class="ck-num" style="margin:8px 0 10px">{{ kpis.referencias }}</div>
+      <div class="ck-rays" data-rays="{{ kpis.referencias }}" data-max="40" style="--ray:var(--ck-blue)"></div>
+    </div>
+    <div class="ck-tile">
+      <span class="ck-eyebrow">Colecciones</span>
+      <div class="ck-num" style="margin:8px 0 10px">{{ kpis.colecciones }}</div>
+      <div class="ck-rays" data-rays="{{ kpis.colecciones }}" data-max="8" style="--ray:var(--ck-violet)"></div>
+    </div>
+    <div class="ck-tile">
+      <span class="ck-eyebrow">Stock en alerta</span>
+      <div class="ck-num" style="margin:8px 0 10px;{% if kpis.agotados %}color:var(--warn){% endif %}">{{ kpis.agotados }}</div>
+      <div class="ck-rays" data-rays="{{ kpis.agotados }}" data-max="10" style="--ray:var(--warn)"></div>
+    </div>
+    <div class="ck-tile">
+      <span class="ck-eyebrow">Pedidos abiertos</span>
+      <div class="ck-num" style="margin:8px 0 10px">{{ kpis.pedidos_abiertos }}</div>
+      <div class="ck-rays" data-rays="{{ kpis.pedidos_abiertos }}" data-max="12" style="--ray:var(--ck-pink)"></div>
+    </div>
+    <div class="ck-tile">
+      <span class="ck-eyebrow">Unidades pedidas</span>
+      <div class="ck-num" style="margin:8px 0 10px">{{ kpis.unidades_pedidas }}</div>
+      <div class="ck-rays" data-rays="{{ kpis.unidades_pedidas }}" data-max="500" style="--ray:var(--ok)"></div>
+    </div>
+  </div>
+
+  <div id="tabs">
+    <button class="ck-pill active" data-tab="refs">Referencias<span class="ck-pill-n">{{ productos|length }}</span></button>
+    <button class="ck-pill" data-tab="peds">Pedidos<span class="ck-pill-n">{{ pedidos|length }}</span></button>
+    <div style="flex:1"></div>
+    <a class="ck-btn ck-btn-sm" href="/catalogo" target="_blank" rel="noopener">
+      Ver como cliente
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+    </a>
+  </div>
+
+  <!-- Referencias -->
+  <section id="panel-refs">
+    <div style="margin-bottom:14px;max-width:420px">
+      <input class="ck-field" id="q" type="search" placeholder="Filtrar por nombre o referencia…" autocomplete="off">
+    </div>
+    <table class="tabla">
+      <thead><tr>
+        <th style="width:52px"></th>
+        <th>Referencia</th>
+        <th>Segmento</th>
+        <th>Tallas · Colores</th>
+        <th style="text-align:right">Mayorista</th>
+        <th style="text-align:right">Sugerido</th>
+        <th style="text-align:center">Curva</th>
+        <th>Stock</th>
+        <th style="width:64px"></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div id="sin-refs" class="ck-empty" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/></svg>
+      <div class="ck-h3" style="color:var(--text2)">Sin referencias</div>
+    </div>
+  </section>
+
+  <!-- Pedidos -->
+  <section id="panel-peds" hidden>
+    {% if not pedidos %}
+    <div class="ck-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+      <div>
+        <div class="ck-h3" style="color:var(--text2)">Todavía no hay pedidos</div>
+        <p class="ck-meta-dim" style="margin-top:6px;max-width:38ch">
+          Cuando un mayorista arme su pedido en el portal, aparece aquí y en la ficha de su lead.
+        </p>
+      </div>
+    </div>
+    {% endif %}
+    {% for p in pedidos %}
+    <article class="ck-card pedido" data-id="{{ p.id }}">
+      <div class="pedido-head">
+        <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="ck-eyebrow ck-eyebrow-accent">{{ p.codigo }}</span>
+            <span class="ck-chip {% if p.estado == 'enviado' %}ck-chip-accent{% elif p.estado == 'cotizado' %}ck-chip-accent2{% elif p.estado == 'confirmado' %}ck-chip-ok{% elif p.estado == 'cancelado' %}ck-chip-err{% endif %}">{{ p.estado_label }}</span>
+            {% if p.canal == 'portal' %}<span class="ck-chip">Portal</span>{% endif %}
+          </div>
+          <div class="ck-h3" style="margin-top:4px">{{ p.lead_nombre or 'Cliente sin registrar' }}</div>
+          <div class="ck-meta-dim" style="margin-top:2px">
+            {{ p.total_unidades }} unidades · {{ p.referencias }} referencias
+            {% if p.lead_telefono %} · {{ p.lead_telefono }}{% endif %}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="ck-num-sm" style="font-size:18px">${{ '{:,.0f}'.format(p.total_valor).replace(',', '.') }}</div>
+        </div>
+      </div>
+      <div class="pedido-items">
+        {% for it in p['items'] %}
+        <div class="pedido-linea">
+          <span class="ck-eyebrow" style="min-width:72px">{{ it.referencia }}</span>
+          <span style="flex:1;min-width:0">{{ it.nombre }}</span>
+          <span class="ck-meta-dim">{{ it.talla }}{% if it.color %} · {{ it.color }}{% endif %}</span>
+          <span class="num" style="min-width:44px;text-align:right">{{ it.cantidad }} u</span>
+          <span class="num" style="min-width:82px;text-align:right">${{ '{:,.0f}'.format(it.subtotal).replace(',', '.') }}</span>
+        </div>
+        {% endfor %}
+        {% if p.nota %}
+        <div class="pedido-linea" style="color:var(--text2);font-style:italic">📝 {{ p.nota }}</div>
+        {% endif %}
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+          <button class="ck-btn ck-btn-sm" data-estado="cotizado" data-pid="{{ p.id }}">Marcar cotizado</button>
+          <button class="ck-btn ck-btn-sm" data-estado="confirmado" data-pid="{{ p.id }}">Confirmar</button>
+          <button class="ck-btn ck-btn-sm ck-btn-ghost" data-estado="cancelado" data-pid="{{ p.id }}">Cancelar</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</div>
+
+<!-- Editor de referencia -->
+<dialog id="editor">
+  <form method="dialog" id="form-prod">
+    <div style="position:relative;padding:20px 22px 16px;border-bottom:1px solid var(--line)">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--brand-grad)"></div>
+      <span class="ck-eyebrow ck-eyebrow-accent" id="ed-eyebrow">Nueva referencia</span>
+      <h2 class="ck-h2" style="margin-top:6px">Ficha de producto</h2>
+    </div>
+    <div style="padding:20px 22px;max-height:64vh;overflow-y:auto">
+      <div class="form-grid">
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-referencia">Referencia</label>
+          <input class="ck-field" id="f-referencia" required placeholder="CK-1042">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-coleccion">Colección</label>
+          <input class="ck-field" id="f-coleccion" placeholder="Primavera 26">
+        </div>
+        <div class="form-full">
+          <label class="ck-eyebrow ck-label" for="f-nombre">Nombre</label>
+          <input class="ck-field" id="f-nombre" required placeholder="Camiseta básica algodón peinado">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-categoria">Categoría</label>
+          <select class="ck-field" id="f-categoria">
+            {% for k, v in categoria_labels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-genero">Segmento</label>
+          <select class="ck-field" id="f-genero">
+            {% for k, v in genero_labels.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-full">
+          <label class="ck-eyebrow ck-label" for="f-tallas">Tallas <span style="text-transform:none;letter-spacing:0;color:var(--text3)">(separadas por coma)</span></label>
+          <input class="ck-field" id="f-tallas" placeholder="2, 4, 6, 8, 10">
+        </div>
+        <div class="form-full">
+          <label class="ck-eyebrow ck-label" for="f-colores">Colores <span style="text-transform:none;letter-spacing:0;color:var(--text3)">(separados por coma)</span></label>
+          <input class="ck-field" id="f-colores" placeholder="Blanco, Negro, Azul rey">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-precio-may">Precio mayorista</label>
+          <input class="ck-field" id="f-precio-may" type="number" min="0" placeholder="11500">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-precio-sug">Precio sugerido</label>
+          <input class="ck-field" id="f-precio-sug" type="number" min="0" placeholder="26000">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-curva">Curva mínima</label>
+          <input class="ck-field" id="f-curva" type="number" min="1" value="6">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-stock">Stock</label>
+          <select class="ck-field" id="f-stock">
+            <option value="disponible">Disponible</option>
+            <option value="bajo">Últimas unidades</option>
+            <option value="preventa">Preventa</option>
+            <option value="agotado">Agotado</option>
+          </select>
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-empaque">Empaque</label>
+          <input class="ck-field" id="f-empaque" placeholder="Paquete x6">
+        </div>
+        <div>
+          <label class="ck-eyebrow ck-label" for="f-material">Material</label>
+          <input class="ck-field" id="f-material" placeholder="Algodón peinado 30/1">
+        </div>
+        <div class="form-full" style="display:flex;gap:20px;align-items:center">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="f-activo" checked> <span class="ck-meta">Activo en el portal</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="f-destacado"> <span class="ck-meta">Destacado</span>
+          </label>
+        </div>
+      </div>
+      <p id="ed-error" class="ck-meta" style="color:var(--err);margin-top:14px" hidden></p>
+    </div>
+    <div style="padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="ck-btn ck-btn-ghost" id="ed-cancelar">Cancelar</button>
+      <button type="button" class="ck-btn ck-btn-primary" id="ed-guardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const PRODUCTOS = {{ productos|tojson }};
+const ES_ADMIN = {{ (role == 'admin')|tojson }};
+const money = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
+const $ = s => document.querySelector(s);
+
+/* ── Medidores de rayos ─────────────────────────────────────────────────
+   Ocho rayos; se encienden proporcionalmente al valor sobre su máximo. */
+document.querySelectorAll('.ck-rays[data-rays]').forEach(el => {
+  const v = +el.dataset.rays, max = +el.dataset.max || 1;
+  const on = Math.min(8, Math.round((v / max) * 8));
+  el.innerHTML = Array.from({ length: 8 }, (_, i) =>
+    `<i class="${i < on ? 'on' : ''}"></i>`).join('');
+});
+
+$('#btn-tema').onclick = () => {
+  const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('ck-theme', t);
+};
+
+/* ── Pestañas ─────────────────────────────────────────────────────────── */
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b));
+  $('#panel-refs').hidden = b.dataset.tab !== 'refs';
+  $('#panel-peds').hidden = b.dataset.tab !== 'peds';
+});
+
+/* ── Tabla de referencias ─────────────────────────────────────────────── */
+function pintarTabla(filtro = '') {
+  const q = filtro.trim().toLowerCase();
+  const lista = PRODUCTOS.filter(p =>
+    !q || p.nombre.toLowerCase().includes(q) || p.referencia.toLowerCase().includes(q));
+  $('#sin-refs').hidden = lista.length > 0;
+
+  $('#tbody').innerHTML = lista.map(p => `
+    <tr class="${p.activo ? '' : 'inactivo'}" data-id="${p.id}">
+      <td data-l=""><div class="mini">${ckPrendaSVG(p.categoria)}</div></td>
+      <td data-l="Referencia">
+        <div class="celda-txt">
+          <div class="fila-ref">
+            <span class="ck-eyebrow ck-eyebrow-accent">${p.referencia}</span>
+            ${p.destacado ? '<span class="ck-chip ck-chip-accent2">★</span>' : ''}
+          </div>
+          <div class="ck-h3" style="margin-top:3px">${p.nombre}</div>
+          ${p.coleccion ? `<div class="ck-meta-dim" style="margin-top:2px">${p.coleccion}</div>` : ''}
+        </div>
+      </td>
+      <td data-l="Segmento"><span class="ck-chip">${p.categoria_label}</span> <span class="ck-chip">${p.genero_label}</span></td>
+      <td data-l="Tallas">
+        <div class="celda-txt">
+          <div class="ck-meta">${p.tallas.join(' · ') || 'Sin tallas cargadas'}</div>
+          <div class="ck-meta-dim" style="margin-top:2px">${p.colores.join(' · ') || 'Sin colores cargados'}</div>
+        </div>
+      </td>
+      <td data-l="Mayorista" style="text-align:right"><span class="num" style="font-size:15px">${money(p.precio_mayorista)}</span></td>
+      <td data-l="Sugerido" style="text-align:right">
+        <div style="text-align:right">
+          <div class="ck-meta">${money(p.precio_sugerido)}</div>
+          ${p.margen_pct ? `<span class="ck-chip ck-chip-ok" style="margin-top:3px">+${p.margen_pct}%</span>` : ''}
+        </div>
+      </td>
+      <td data-l="Curva" style="text-align:center"><span class="num">${p.curva_minima}</span></td>
+      <td data-l="Stock"><span class="ck-chip ck-chip-${p.stock_tono}">${p.stock_label}</span></td>
+      <td data-l="">
+        ${ES_ADMIN ? `<div style="display:flex;gap:6px;justify-content:flex-end">
+          <button class="ck-icon-btn" data-editar="${p.id}" title="Editar" style="width:30px;height:30px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button class="ck-icon-btn" data-baja="${p.id}" title="${p.activo ? 'Desactivar' : 'Reactivar'}" style="width:30px;height:30px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${p.activo ? '<path d="M18 6 6 18M6 6l12 12"/>' : '<path d="M20 6 9 17l-5-5"/>'}</svg>
+          </button>
+        </div>` : ''}
+      </td>
+    </tr>`).join('');
+
+  $('#tbody').querySelectorAll('[data-editar]').forEach(b =>
+    b.onclick = () => abrirEditor(PRODUCTOS.find(p => p.id == b.dataset.editar)));
+  $('#tbody').querySelectorAll('[data-baja]').forEach(b =>
+    b.onclick = () => alternarActivo(+b.dataset.baja));
+}
+
+$('#q').oninput = e => pintarTabla(e.target.value);
+pintarTabla();
+
+/* ── Editor ───────────────────────────────────────────────────────────── */
+let editando = null;
+
+function abrirEditor(p) {
+  editando = p || null;
+  $('#ed-eyebrow').textContent = p ? p.referencia : 'Nueva referencia';
+  $('#ed-error').hidden = true;
+  const v = (id, val) => $(id).value = val ?? '';
+  v('#f-referencia', p?.referencia);
+  v('#f-nombre', p?.nombre);
+  v('#f-coleccion', p?.coleccion);
+  v('#f-tallas', (p?.tallas || []).join(', '));
+  v('#f-colores', (p?.colores || []).join(', '));
+  v('#f-precio-may', p?.precio_mayorista ?? '');
+  v('#f-precio-sug', p?.precio_sugerido ?? '');
+  v('#f-curva', p?.curva_minima ?? 6);
+  v('#f-empaque', p?.empaque);
+  v('#f-material', p?.material);
+  $('#f-categoria').value = p?.categoria || 'camiseta';
+  $('#f-genero').value = p?.genero || 'unisex';
+  $('#f-stock').value = p?.stock_estado || 'disponible';
+  $('#f-activo').checked = p ? p.activo : true;
+  $('#f-destacado').checked = p ? p.destacado : false;
+  $('#editor').showModal();
+}
+
+$('#btn-nuevo')?.addEventListener('click', () => abrirEditor(null));
+$('#ed-cancelar').onclick = () => $('#editor').close();
+
+$('#ed-guardar').onclick = async () => {
+  const body = {
+    referencia: $('#f-referencia').value,
+    nombre: $('#f-nombre').value,
+    coleccion: $('#f-coleccion').value,
+    categoria: $('#f-categoria').value,
+    genero: $('#f-genero').value,
+    tallas: $('#f-tallas').value,
+    colores: $('#f-colores').value,
+    precio_mayorista: $('#f-precio-may').value || 0,
+    precio_sugerido: $('#f-precio-sug').value || 0,
+    curva_minima: $('#f-curva').value || 1,
+    empaque: $('#f-empaque').value,
+    material: $('#f-material').value,
+    stock_estado: $('#f-stock').value,
+    activo: $('#f-activo').checked,
+    destacado: $('#f-destacado').checked,
+  };
+  if (!body.referencia.trim() || !body.nombre.trim()) {
+    return mostrarError('Referencia y nombre son obligatorios.');
+  }
+
+  const url = editando ? `/crm/api/productos/${editando.id}` : '/crm/api/productos';
+  const r = await fetch(url, {
+    method: editando ? 'PATCH' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    return mostrarError(d.detail || 'No se pudo guardar.');
+  }
+  location.reload();
+};
+
+function mostrarError(msg) {
+  const el = $('#ed-error');
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+async function alternarActivo(id) {
+  const p = PRODUCTOS.find(x => x.id === id);
+  // Reactivar es un PATCH; desactivar usa el DELETE, que es baja lógica.
+  const r = p.activo
+    ? await fetch(`/crm/api/productos/${id}`, { method: 'DELETE' })
+    : await fetch(`/crm/api/productos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ activo: true }),
+      });
+  if (r.ok) location.reload();
+}
+
+$('#btn-seed')?.addEventListener('click', async () => {
+  const r = await fetch('/crm/api/productos/seed', { method: 'POST' });
+  const d = await r.json();
+  alert(r.ok ? `Listo: ${d.creados} referencias nuevas.` : 'No se pudo cargar la muestra.');
+  if (r.ok && d.creados) location.reload();
+});
+
+/* ── Pedidos ──────────────────────────────────────────────────────────── */
+document.querySelectorAll('.pedido-head').forEach(h =>
+  h.onclick = () => h.closest('.pedido').classList.toggle('abierto'));
+
+document.querySelectorAll('[data-estado]').forEach(b => b.onclick = async (e) => {
+  e.stopPropagation();
+  b.disabled = true;
+  const r = await fetch(`/crm/api/pedidos/${b.dataset.pid}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ estado: b.dataset.estado }),
+  });
+  if (r.ok) location.reload(); else { b.disabled = false; alert('No se pudo actualizar.'); }
+});
+</script>
+</body>
+</html>

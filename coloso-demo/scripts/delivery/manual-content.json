@@ -1,0 +1,190 @@
+[
+  {
+    "n": 1,
+    "title": "Tus tareas, paso a paso",
+    "sub": "Pedidos, producción, recepción, inventario y despacho en un mismo recorrido.",
+    "steps": [
+      [
+        "Ventas · páginas 4 y 5",
+        "Registra órdenes de pedido, consulta su avance, genera la copia del pedido y revisa qué puede enviarse a Bodega."
+      ],
+      [
+        "Corte y producción · páginas 6 y 7",
+        "Registra cortes, asigna responsables y controla las referencias finales, los proveedores y las cuentas de cobro."
+      ],
+      [
+        "Bodega · páginas 8 y 9",
+        "Recibe y clasifica prendas. Empaca respetando cliente, referencia, color y talla. Verifica el destino antes de despachar."
+      ],
+      [
+        "Consulta rápida · página 10",
+        "Aprende a leer los saldos, interpretar los estados y revisar por qué una acción no está disponible."
+      ]
+    ],
+    "note": "Para comenzar: entra en «Áreas de trabajo», selecciona tu área y usa su menú. «Salir del área» permite volver a la selección."
+  },
+  {
+    "n": 2,
+    "title": "Ventas: crear una orden de pedido",
+    "sub": "Menú: Nuevo pedido. Registra un color por línea y comprueba los datos antes de guardar.",
+    "steps": [
+      [
+        "1. Identifica al cliente",
+        "Completa los datos solicitados del cliente, ciudad, dirección o destino e indicaciones. Revisa que la dirección permita identificar dónde debe llegar el pedido."
+      ],
+      [
+        "2. Agrega las prendas",
+        "Selecciona el código o referencia del catálogo y pulsa «Agregar referencia». Revisa el valor unitario y escribe las cantidades por talla."
+      ],
+      [
+        "3. Define el color",
+        "Completa «Color» y, si corresponde, «Acabado / detalle». Para otro color de la misma prenda, usa «Agregar esta referencia en otro color». No mezcles colores en una línea."
+      ],
+      [
+        "4. Guarda y obtén una copia",
+        "Comprueba el total y pulsa «Guardar para revisión». Abre la copia del pedido y usa la opción de impresión. En el diálogo del navegador puedes elegir «Guardar como PDF»."
+      ]
+    ],
+    "note": "Guardar una orden no la envía directamente a Bodega. Primero debe pasar por «Revisión y envío»."
+  },
+  {
+    "n": 3,
+    "title": "Ventas: revisar y seguir los pedidos",
+    "sub": "Menús: Revisión y envío · Mis pedidos.",
+    "steps": [
+      [
+        "1. Revisa antes de liberar",
+        "Abre la orden y comprueba cliente, destino, referencias, colores, tallas y disponibilidad. Envía a Bodega cuando los datos y las cantidades sean correctos."
+      ],
+      [
+        "2. Comprende la reserva",
+        "Al liberar la orden se reservan las prendas. Siguen físicamente en estantería, pero dejan de estar disponibles para otros pedidos. Cada color mantiene su propio saldo."
+      ],
+      [
+        "3. Consulta el avance",
+        "En «Mis pedidos», busca por cliente o número y filtra por estado. Abre «Ver pedido» para consultar sus prendas, copia e historial. El panel «Siguiente paso» indica qué falta."
+      ],
+      [
+        "4. Atiende las novedades",
+        "Si aparece «Devuelto», lee el motivo y usa «Corregir pedido» para volver a revisión. Si aparece «Incompleto», revisa la novedad de Bodega y coordina su solución."
+      ]
+    ],
+    "note": "Una orden de pedido describe la solicitud del cliente. La copia generada debe compartirse como orden de pedido."
+  },
+  {
+    "n": 4,
+    "title": "Corte y producción: del trazo a la terminación",
+    "sub": "Menú: Control de cortes. Un corte puede convertirse en varias referencias finales.",
+    "steps": [
+      [
+        "1. Registra y confirma el corte",
+        "Pulsa «Registrar corte». Completa número, base, origen y cantidades por talla. Para origen CK, aprueba el trazo y después pulsa «Confirmar que ya se cortó»."
+      ],
+      [
+        "2. Asigna un responsable",
+        "Selecciona el satélite e indica las cantidades. Puedes usar «Cargar saldo sin asignar». Confirma la asignación sin superar el saldo de ninguna talla."
+      ],
+      [
+        "3. Distribuye las referencias finales",
+        "En Terminación completa referencia, color, acabado y cantidades. Usa «Otra referencia / color». La suma debe coincidir con la asignación en cada talla. Pulsa «Confirmar terminación»."
+      ]
+    ],
+    "note": "Terminación confirmada: las prendas quedan disponibles para recepción en Bodega. Todavía no son inventario apto."
+  },
+  {
+    "n": 5,
+    "title": "Proveedores y cuentas de cobro",
+    "sub": "Menús: Satélites · Maquila externa.",
+    "steps": [
+      [
+        "Datos y tarifas",
+        "Usa «Registrar proveedor» o «Editar datos y tarifas». Completa nombre, identificación, teléfono, dirección y tarifa por referencia. Revisa estos datos antes de confirmar la terminación."
+      ],
+      [
+        "Satélite y maquila externa",
+        "Satélites agrupa los talleres de confección. Maquila externa agrupa los trabajos contratados fuera de CK. Al registrar un corte, selecciona el origen que corresponda."
+      ],
+      [
+        "Seguimiento de asignaciones",
+        "Selecciona el proveedor para consultar sus cortes, referencias y cantidades. Revisa el estado y «Siguiente paso». Producción terminada, recepción completa y cuenta preparada son situaciones distintas."
+      ],
+      [
+        "Preparar la cuenta",
+        "Cuando la recepción esté completa y las correcciones resueltas, usa «Preparar cuenta de cobro». Se requiere la identificación del proveedor. Revisa la cuenta y genera la copia imprimible."
+      ]
+    ],
+    "note": "Una cuenta preparada sigue pendiente de firma y pago. Las prendas en promoción no se aprueban automáticamente para pago."
+  },
+  {
+    "n": 6,
+    "title": "Bodega: recibir y clasificar las prendas",
+    "sub": "Menús: Cortes terminados · Imperfectos / corrección.",
+    "steps": [
+      [
+        "1. Ubica la entrega",
+        "Selecciona corte y referencia. Comprueba proveedor, color, acabado y cantidades esperadas por talla. Cuenta y revisa físicamente las prendas antes de registrar."
+      ],
+      [
+        "2. Clasifica cada talla",
+        "Distribuye las cantidades entre «Aptas», «Corrección» y «Promoción». La suma debe coincidir con lo esperado por talla. Si hay diferencias, acláralas antes de confirmar."
+      ],
+      [
+        "3. Confirma la recepción",
+        "Comprueba que no queden unidades «Por clasificar». Marca «Conté y revisé estas prendas» y pulsa «Registrar recepción». Solo las aptas ingresan al inventario disponible."
+      ],
+      [
+        "4. Recibe las correcciones",
+        "En «Imperfectos / corrección», localiza corte, referencia y talla. Usa «Recibir 1 corregida» por cada unidad que haya regresado corregida. Esa unidad ingresa al inventario."
+      ]
+    ],
+    "note": "Promoción permanece separada del inventario regular. «Enviar 1 a corrección» cambia su clasificación, pero no la convierte en apta."
+  },
+  {
+    "n": 7,
+    "title": "Bodega: empacar y despachar",
+    "sub": "Menús: Por empacar · Despachados. Cuenta físicamente antes de registrar.",
+    "steps": [
+      [
+        "1. Elige cómo trabajar",
+        "Abre un pedido con «Comenzar» o «Continuar». Para repartir una referencia entre clientes, usa «Ver hoja por referencia». Cada fila identifica la orden, el cliente y el color."
+      ],
+      [
+        "2. Registra por talla",
+        "Comprueba destinatario, referencia y color. Usa +, escribe la cantidad empacada o pulsa «Completar talla». El contador muestra lo hecho y lo pendiente. Puedes corregir la cantidad antes del despacho."
+      ],
+      [
+        "3. Resuelve lo pendiente",
+        "Anota la organización del empaque. Si falta algo, usa «Reportar faltante o novedad» y «Reportar a Ventas». Marca la novedad resuelta solo cuando el problema se haya solucionado."
+      ],
+      [
+        "4. Confirma la salida",
+        "Completa todas las prendas. Verifica destinatario y contenido, marca la casilla e indica el número de paquetes. Pulsa «Confirmar despacho». En «Despachados», busca al cliente y abre «Ver despacho»."
+      ]
+    ],
+    "note": "El inventario se descuenta al empacar; el despacho no lo descuenta otra vez. «Despachado» indica salida de Bodega, no entrega al cliente."
+  },
+  {
+    "n": 8,
+    "title": "Consulta rápida y ayuda",
+    "sub": "Revisa el mensaje de la pantalla antes de repetir una acción.",
+    "steps": [
+      [
+        "Cómo leer el inventario",
+        "En «Inventario por color», consulta referencia, color y talla.<br/><b>Estantería:</b> unidades aún sin empacar.<br/><b>Reservado:</b> comprometido con pedidos.<br/><b>Disponible:</b> saldo libre para nuevas órdenes."
+      ],
+      [
+        "Colores por confirmar",
+        "En «Identificar colores del inventario anterior», selecciona referencia, talla, color y cantidad contada. Pulsa «Asignar color al saldo contado». Solo se clasifican unidades libres; el total no aumenta."
+      ],
+      [
+        "Si un botón está deshabilitado",
+        "<b>Envío:</b> revisa disponibilidad y datos.<br/><b>Terminación:</b> verifica la suma por talla.<br/><b>Recepción:</b> completa la clasificación y el visto.<br/><b>Despacho:</b> completa prendas, novedad, verificación y paquetes.<br/><b>Cuenta:</b> revisa recepción, corrección e identificación."
+      ],
+      [
+        "Estados del pedido",
+        "<b>En revisión:</b> espera validación de Ventas.<br/><b>En empaque:</b> autorizado para Bodega.<br/><b>Incompleto:</b> tiene una novedad pendiente.<br/><b>Devuelto:</b> requiere ajuste en Ventas.<br/><b>Despachado:</b> salida registrada."
+      ]
+    ],
+    "note": "Esta versión conserva los cambios en el navegador utilizado. No borres sus datos. Si aparece un aviso de guardado, mantén la pestaña abierta y avisa al responsable."
+  }
+]

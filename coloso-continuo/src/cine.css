@@ -1,0 +1,142 @@
+/* ═══════════════════════════════════════════════════════════════════
+   EL CINE
+   Escenario negro a sangre. La figura emite la luz y el resto de la
+   pantalla se aparta. Todo lo que se lee sale del borde: el texto abajo
+   a la izquierda, el aviso entrando por la derecha, la cifra abajo a la
+   derecha. Nada compite con el centro.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.cine {
+  position: fixed; inset: 0 0 0 var(--riel); z-index: 30;
+  display: grid; grid-template-rows: 1fr auto auto;
+  background: #050507; color: #f3f3f6; overflow: hidden;
+}
+.escenario { position: relative; min-height: 0; overflow: hidden; }
+/* Velo de lectura. El texto vive sobre el objeto y necesita suelo. */
+.escenario::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent 42%, rgb(5 5 7 / .55) 78%, rgb(5 5 7 / .88) 100%);
+}
+.cine-escena { position: absolute; inset: 0; z-index: 0; }
+
+/* Grano de película. Un turbulence en línea, sin archivo. */
+.grano {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Barrido de luz en el corte de escena. */
+.barrido {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 36%; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(180 160 255 / .16) 46%, rgb(255 255 255 / .07) 54%, transparent);
+  filter: blur(2px);
+}
+
+.cine-alto {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 30px; pointer-events: none;
+}
+.cine-alto b { color: #f3f3f6; font-weight: 500; }
+.cine-alto i { font-style: normal; opacity: .55; }
+
+.cine-pie {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 40px;
+  padding: 0 30px 30px; pointer-events: none;
+}
+.cine-texto { max-width: 640px; }
+.cine-texto h1 {
+  margin: 12px 0 0; font-size: clamp(30px, 4.8vw, 62px); line-height: 1.03;
+  font-weight: 600; letter-spacing: -.038em;
+}
+.cine-texto .palabra { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; margin-right: .22em; }
+.cine-texto .palabra > span { display: inline-block; }
+.cine-texto .regla {
+  display: block; width: 210px; height: 1px; margin: 20px 0 16px;
+  background: var(--marca-h); transform-origin: left center;
+}
+.cine-texto p { font-size: clamp(15px, 1.5vw, 18px); line-height: 1.45; color: rgb(243 243 246 / .72); max-width: 520px; }
+
+.cine-dato { text-align: right; flex: none; }
+.cine-dato strong {
+  display: block; font-size: clamp(28px, 4.2vw, 54px); font-weight: 600;
+  letter-spacing: -.042em; font-variant-numeric: tabular-nums;
+  background: var(--marca-h); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.cine-dato span { display: block; margin-top: 6px; font: 500 11px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: rgb(243 243 246 / .38); }
+
+/* El aviso comercial. Entra por la derecha, desenfocado, y se aclara. */
+.cine-aviso {
+  position: absolute; right: 30px; top: 50%; z-index: 3; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 11px; max-width: 260px;
+  padding: 13px 18px 13px 15px; border-radius: 14px;
+  background: rgb(255 255 255 / .09); border: 1px solid rgb(255 255 255 / .17);
+  backdrop-filter: blur(22px) saturate(160%);
+  font-size: 14.5px; line-height: 1.35; letter-spacing: -.01em;
+}
+.cine-aviso i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--marca-h); box-shadow: 0 0 14px 2px rgb(139 84 226 / .8); }
+
+/* ── Transporte ─────────────────────────────────────────────────────── */
+.transporte { position: relative; z-index: 4; padding: 6px 26px 12px; background: rgb(5 5 7 / .92); }
+.linea-tiempo { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 16px; background: transparent; cursor: pointer; }
+.linea-tiempo::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, #3939ff, #8b54e2, #fb79be) left / var(--avance, 0%) 100% no-repeat, rgb(255 255 255 / .13);
+}
+.linea-tiempo::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .12);
+}
+.linea-tiempo::-moz-range-track { height: 3px; border-radius: 3px; background: rgb(255 255 255 / .13); }
+.linea-tiempo::-moz-range-progress { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #3939ff, #fb79be); }
+.linea-tiempo::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+
+.mandos { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.mandos button {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
+  color: rgb(243 243 246 / .62); transition: background .16s var(--curva), color .16s var(--curva);
+}
+.mandos button:hover { background: rgb(255 255 255 / .07); color: #fff; }
+.mandos button:disabled { opacity: .26; cursor: default; background: none; }
+.mandos .grande { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #050507; margin: 0 4px; }
+.mandos .grande:hover { background: #fff; color: #050507; opacity: .86; }
+.mandos .estado { margin-left: 14px; }
+.mandos .velocidad { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(255 255 255 / .05); }
+.mandos .velocidad button { width: auto; height: 28px; padding: 0 11px; border-radius: 8px; font: 500 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.mandos .velocidad button.si { background: rgb(255 255 255 / .13); color: #fff; }
+
+/* ── Capítulos ──────────────────────────────────────────────────────── */
+.capitulos {
+  position: relative; z-index: 4; display: flex; gap: 2px; padding: 0 22px 16px;
+  background: rgb(5 5 7 / .82); overflow-x: auto; scrollbar-width: none;
+}
+.capitulos::-webkit-scrollbar { display: none; }
+.capitulos button {
+  position: relative; flex: 1 1 0; min-width: 96px; padding: 12px 10px 14px;
+  display: grid; gap: 3px; text-align: left; color: rgb(243 243 246 / .34);
+  transition: color .18s var(--curva);
+}
+.capitulos button:hover { color: rgb(243 243 246 / .7); }
+.capitulos button.visto { color: rgb(243 243 246 / .5); }
+.capitulos button.hoy { color: #fff; }
+.capitulos b { font: 400 11px/1 var(--mono); letter-spacing: .06em; }
+.capitulos span { font-size: 13px; font-weight: 500; letter-spacing: -.012em; }
+.capitulos i { position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--marca-h); }
+
+@media (max-width: 860px) {
+  .cine { inset: 0 0 58px 0; }
+  .cine-aviso { top: auto; bottom: 45%; right: 18px; transform: none; max-width: 200px; font-size: 13px; padding: 10px 14px; }
+  .cine-pie { flex-direction: column; align-items: flex-start; gap: 18px; padding: 0 20px 22px; }
+  .cine-dato { text-align: left; }
+  .cine-texto p { font-size: 14.5px; }
+  .transporte { padding: 0 16px 8px; }
+  .mandos .estado { display: none; }
+  .mandos button { width: 34px; height: 34px; }
+  .mandos .grande { width: 42px; height: 42px; }
+  .mandos .velocidad button { padding: 0 8px; font-size: 11.5px; }
+  .cine-aviso { max-width: 190px; right: 14px; }
+  .capitulos { padding: 0 14px 12px; }
+  .capitulos button { min-width: 84px; }
+}

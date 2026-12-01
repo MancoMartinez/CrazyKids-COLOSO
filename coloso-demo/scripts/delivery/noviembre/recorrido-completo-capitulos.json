@@ -1,0 +1,474 @@
+{
+ "duration": 611.05,
+ "events": [
+  {
+   "time": 3.35,
+   "area": "COLOSO · recorrido completo",
+   "title": "Todo COLOSO en un recorrido",
+   "body": "Ventas, locales, Bodega, Corte y producción y Administración, con lo nuevo de noviembre. Demo local en este navegador; los datos de ejemplo son ilustrativos."
+  },
+  {
+   "time": 11.5,
+   "area": "COLOSO · recorrido completo",
+   "title": "Seis áreas, once usuarios",
+   "body": "Cada persona entra con su usuario y ve solo lo de su área. Clave de demostración: 1234."
+  },
+  {
+   "time": 22.46,
+   "area": "1 · Mapa",
+   "title": "Cómo se conecta todo",
+   "body": "Ventas y locales, Corte y producción, Bodega y Administración alrededor de la información compartida. Lo que registra un área lo ven las demás."
+  },
+  {
+   "time": 30.6,
+   "area": "1 · Mapa",
+   "title": "Cada etapa muestra qué hace",
+   "body": "Al tocar una etapa se ve qué hace, quién la usa y qué falta. El color dice si funciona, si funciona en parte o si falta construir."
+  },
+  {
+   "time": 37.58,
+   "area": "1 · Mapa",
+   "title": "Detalle de la etapa",
+   "body": "Desde aquí se abre esa parte de COLOSO para comprobar que funciona."
+  },
+  {
+   "time": 45.81,
+   "area": "2 · Canal comercial",
+   "title": "WhatsApp y catálogo",
+   "body": "Así llega el cliente: conversación, catálogo y cotización. Esta parte es una simulación todavía."
+  },
+  {
+   "time": 56.38,
+   "area": "3 · Ventas",
+   "title": "Adiela entra a Ventas",
+   "body": "Mis pedidos muestra cada orden con su estado, despacho inmediato, fecha de entrega y número de tiendas."
+  },
+  {
+   "time": 63.52,
+   "area": "3 · Ventas",
+   "title": "Orden de pedido en blanco",
+   "body": "Imprime el formato del talonario, con sus campos y renglones, para escribir a mano cuando no hay equipo."
+  },
+  {
+   "time": 71.13,
+   "area": "3 · Ventas",
+   "title": "Pedido del cliente",
+   "body": "Algunos clientes mandan su pedido en su propio formato. COLOSO lee el PDF o la tabla de Excel y arma la orden con una tienda por columna."
+  },
+  {
+   "time": 78.46,
+   "area": "3 · Ventas",
+   "title": "Subir el PDF del cliente",
+   "body": "El archivo se lee en este navegador y no se sube a ningún lado. Aquí, el pedido de NAVANA para cuatro tiendas."
+  },
+  {
+   "time": 84.52,
+   "area": "3 · Ventas",
+   "title": "Así lo leyó COLOSO",
+   "body": "Cliente, fecha del documento y el tipo de formato reconocido."
+  },
+  {
+   "time": 91.46,
+   "area": "3 · Ventas",
+   "title": "Una tienda por columna",
+   "body": "Bosa, Duitama, Soacha y Tunja. Se completa ciudad y dirección; la próxima vez COLOSO las recuerda para este cliente."
+  },
+  {
+   "time": 98.88,
+   "area": "3 · Ventas",
+   "title": "Referencias del documento",
+   "body": "Cantidad por tienda, precio del documento frente al precio de la lista y observaciones como «poco rojo». Las casillas vacías no corren las demás."
+  },
+  {
+   "time": 107.31,
+   "area": "3 · Ventas",
+   "title": "Lo que tiene inventario",
+   "body": "En la demo, Bodega tiene inventario cargado de pocas referencias. Las demás quedan listadas «sin inventario» y anotadas en la orden."
+  },
+  {
+   "time": 114.9,
+   "area": "3 · Ventas",
+   "title": "Armar la orden de pedido",
+   "body": "Las cantidades por tienda se reparten por talla según el inventario disponible."
+  },
+  {
+   "time": 120.18,
+   "area": "3 · Ventas",
+   "title": "La orden quedó armada",
+   "body": "Siete líneas: S6226 para tres tiendas y X6311 para cuatro. Viene marcada como documento del cliente."
+  },
+  {
+   "time": 127.32,
+   "area": "3 · Ventas",
+   "title": "Fecha de entrega al cliente",
+   "body": "Es el tiempo de programación: la fecha que se le promete al cliente. Bodega ve cuántos días faltan."
+  },
+  {
+   "time": 133.72,
+   "area": "3 · Ventas",
+   "title": "Despacho inmediato",
+   "body": "Ventas lo marca y Bodega prepara este pedido antes que los demás."
+  },
+  {
+   "time": 140.14,
+   "area": "3 · Ventas",
+   "title": "Varias tiendas, un solo pedido",
+   "body": "Una sola orden y un solo cobro. Bodega empaca y despacha cada tienda por separado."
+  },
+  {
+   "time": 147.88,
+   "area": "3 · Ventas",
+   "title": "Cada línea dice su tienda",
+   "body": "Con «Copiar a otra tienda» o «Igual para todas» se repite la línea, como el «igual» del talonario."
+  },
+  {
+   "time": 155.22,
+   "area": "3 · Ventas",
+   "title": "Pedir por unidades",
+   "body": "Se escribe el total, 24 prendas de la talla 4 a la 16, y COLOSO las reparte según lo que hay en Bodega."
+  },
+  {
+   "time": 162.83,
+   "area": "3 · Ventas",
+   "title": "Tallas niveladas",
+   "body": "El reparto queda en las casillas y se puede corregir a mano. Si no alcanza, COLOSO dice cuántas faltan."
+  },
+  {
+   "time": 169.97,
+   "area": "3 · Ventas",
+   "title": "La curva como en el talonario",
+   "body": "«4-6=1xT 8-16=2xT»: una por talla de la 4 a la 6 y dos de la 8 a la 16. También lee «4=2», «10-16 2xT» y «4-8/2»."
+  },
+  {
+   "time": 178.15,
+   "area": "3 · Ventas",
+   "title": "Guardar para revisión",
+   "body": "La orden pasa a revisión de Ventas antes de llegar a Bodega."
+  },
+  {
+   "time": 185.78,
+   "area": "3 · Ventas",
+   "title": "Revisión y envío",
+   "body": "Ventas confirma tiendas, tallas, colores y disponibilidad antes de enviar."
+  },
+  {
+   "time": 192.52,
+   "area": "3 · Ventas",
+   "title": "Enviar a Bodega",
+   "body": "Reserva las prendas para este cliente. Se descuentan al empacar."
+  },
+  {
+   "time": 199.09,
+   "area": "3 · Ventas",
+   "title": "El pedido por tienda",
+   "body": "Cada tienda muestra cuánto lleva empacado y si ya salió. Despacho inmediato se puede activar o quitar mientras esté abierto."
+  },
+  {
+   "time": 206.76,
+   "area": "3 · Ventas",
+   "title": "Detalles del proceso",
+   "body": "Lo que surge en el camino se anota en la orden. Ventas escribe y Bodega lo ve, y al revés."
+  },
+  {
+   "time": 218.36,
+   "area": "4 · Bodega",
+   "title": "Paola entra a Bodega",
+   "body": "Bodega no ve precios ni costos. «Pedidos por prioridad» pone primero el despacho inmediato y luego la entrega más cercana."
+  },
+  {
+   "time": 226.29,
+   "area": "4 · Bodega",
+   "title": "Repartir por referencia",
+   "body": "Debajo, cada referencia se reparte entre órdenes, clientes y colores, talla por talla."
+  },
+  {
+   "time": 233.44,
+   "area": "4 · Bodega",
+   "title": "Abrir el pedido de NAVANA",
+   "body": "Marcado como despacho inmediato y para cuatro tiendas."
+  },
+  {
+   "time": 238.58,
+   "area": "4 · Bodega",
+   "title": "Quién saca las referencias",
+   "body": "Luz, Paola o Byron. Queda registrado y se pide antes de despachar."
+  },
+  {
+   "time": 245.14,
+   "area": "4 · Bodega",
+   "title": "Detalles del proceso",
+   "body": "Paola ve la nota que dejó Ventas sin que nadie llame."
+  },
+  {
+   "time": 252.08,
+   "area": "4 · Bodega",
+   "title": "Referencias por tienda",
+   "body": "La lista dice a qué tienda va cada línea."
+  },
+  {
+   "time": 258.82,
+   "area": "4 · Bodega",
+   "title": "Empacar talla por talla",
+   "body": "«Completar talla» registra todas las prendas de esa talla. Al empacar se descuentan de la estantería."
+  },
+  {
+   "time": 283.59,
+   "area": "4 · Bodega",
+   "title": "Despacho por tienda",
+   "body": "Cada tienda sale cuando su empaque está completo. La orden se cierra con la última."
+  },
+  {
+   "time": 290.74,
+   "area": "4 · Bodega",
+   "title": "En lonas",
+   "body": "Se verifica tienda y contenido y se escribe cuántas lonas. Cada lona sale del inventario de insumos."
+  },
+  {
+   "time": 302.97,
+   "area": "4 · Bodega",
+   "title": "Despachados",
+   "body": "Cada envío con su destino, quién sacó las referencias y cuántas lonas."
+  },
+  {
+   "time": 308.06,
+   "area": "4 · Bodega",
+   "title": "El envío por tienda",
+   "body": "Bosa en dos lonas y las demás en una. Ventas ya lo ve así."
+  },
+  {
+   "time": 316.27,
+   "area": "4 · Bodega",
+   "title": "Cortes terminados",
+   "body": "Lo que llega de Producción entra aquí con su curva por talla."
+  },
+  {
+   "time": 324.12,
+   "area": "4 · Bodega",
+   "title": "Inventario por color y talla",
+   "body": "Saldo de cada referencia por color y talla, con su ubicación en estantería."
+  },
+  {
+   "time": 333.44,
+   "area": "5 · Locales",
+   "title": "La caja del local",
+   "body": "Cada local entra con su usuario: remisión, precios de venta, clientes, inventario y surtido. No ve costos."
+  },
+  {
+   "time": 340.57,
+   "area": "5 · Locales",
+   "title": "Quién atiende",
+   "body": "La caja escribe quién atiende y, si quiere, el cliente. Sin nombre, la tirilla dice «Cliente de mostrador»."
+  },
+  {
+   "time": 346.58,
+   "area": "5 · Locales",
+   "title": "Remisión por código",
+   "body": "Con el código 23208 carga la referencia F6248, su precio de la lista y el inventario del local."
+  },
+  {
+   "time": 353.23,
+   "area": "5 · Locales",
+   "title": "Tallas con la curva",
+   "body": "La misma notación del talonario calcula la cantidad."
+  },
+  {
+   "time": 360.48,
+   "area": "5 · Locales",
+   "title": "Rebaja o porcentaje",
+   "body": "Son opciones separadas. Aquí, una rebaja de 10.000 pesos."
+  },
+  {
+   "time": 367.1,
+   "area": "5 · Locales",
+   "title": "Generar la remisión",
+   "body": "Se numera y descuenta el inventario del local."
+  },
+  {
+   "time": 372.23,
+   "area": "5 · Locales",
+   "title": "La tirilla",
+   "body": "Dice solo Crazy Kids, sin NIT ni IVA. La factura legal sigue en World Office."
+  },
+  {
+   "time": 380.86,
+   "area": "5 · Locales",
+   "title": "Pedido de surtido",
+   "body": "El local pide lo que le falta dentro de COLOSO, sin WhatsApp. La cantidad sugerida completa 2 por referencia."
+  },
+  {
+   "time": 388.0,
+   "area": "5 · Locales",
+   "title": "Quién pide y si es inmediato",
+   "body": "Pide Karen, Nana, Mariana, Sofía o Vanessa. Despacho inmediato pone el surtido primero en Bodega."
+  },
+  {
+   "time": 395.0,
+   "area": "5 · Locales",
+   "title": "Tallas, si se quieren",
+   "body": "«4-8=1» llena la cantidad: una de la 4, la 6 y la 8. Orienta a Bodega; el inventario del local sigue por referencia."
+  },
+  {
+   "time": 402.21,
+   "area": "5 · Locales",
+   "title": "Pedir surtido",
+   "body": "Pasa a aprobación de la administración de locales."
+  },
+  {
+   "time": 409.96,
+   "area": "6 · Administración de locales",
+   "title": "Surtidos por aprobar",
+   "body": "Johana, Erika, Adiela o Nana revisan lo que pide cada local antes de que llegue a Bodega."
+  },
+  {
+   "time": 417.49,
+   "area": "6 · Administración de locales",
+   "title": "Aprobar o devolver",
+   "body": "Se aprueba para Bodega, o se devuelve al local con el motivo."
+  },
+  {
+   "time": 426.33,
+   "area": "7 · Surtido en Bodega",
+   "title": "Lo aprobado llega a Bodega",
+   "body": "Referencias, colores, tallas y cantidades, sin precios."
+  },
+  {
+   "time": 433.47,
+   "area": "7 · Surtido en Bodega",
+   "title": "Qué faltó y por qué",
+   "body": "Si Bodega despacha menos de lo pedido, anota el motivo en esa referencia."
+  },
+  {
+   "time": 442.17,
+   "area": "7 · Surtido en Bodega",
+   "title": "Quién saca y cuántas lonas",
+   "body": "Queda registrado quién sacó las referencias. Las lonas salen de insumos."
+  },
+  {
+   "time": 448.71,
+   "area": "7 · Surtido en Bodega",
+   "title": "Despachar al local",
+   "body": "Se imprime la entrega para que el local la firme al recibir."
+  },
+  {
+   "time": 457.64,
+   "area": "8 · El local recibe",
+   "title": "Contar al recibir",
+   "body": "El local cuenta lo que llegó. Si no coincide con lo despachado, deja una nota."
+  },
+  {
+   "time": 464.57,
+   "area": "8 · El local recibe",
+   "title": "Una diferencia",
+   "body": "Llegaron 2 de F6248 en vez de 3. Mariana recibe y anota la diferencia."
+  },
+  {
+   "time": 473.08,
+   "area": "8 · El local recibe",
+   "title": "Recibir en el local",
+   "body": "Al inventario del local entra lo contado."
+  },
+  {
+   "time": 479.58,
+   "area": "8 · El local recibe",
+   "title": "Inventario de locales",
+   "body": "Cada local ve su saldo y el de los otros dos."
+  },
+  {
+   "time": 489.87,
+   "area": "9 · Corte y producción",
+   "title": "Control de cortes",
+   "body": "Los cortes reales del Excel de 2026: referencia, tela, curva por talla, satélite y estado."
+  },
+  {
+   "time": 498.31,
+   "area": "9 · Corte y producción",
+   "title": "Estaciones",
+   "body": "Corte láser, bordado, estampado, satélite, tintorería y terminación. La curva del corte se ve en cada etapa."
+  },
+  {
+   "time": 506.73,
+   "area": "9 · Corte y producción",
+   "title": "Terminación",
+   "body": "Subetapas con su encargado: tache, presilla, termo, botón, tiquete, embolsado y conteo, antes de pasar a Bodega."
+  },
+  {
+   "time": 515.16,
+   "area": "9 · Corte y producción",
+   "title": "Satélites",
+   "body": "Qué se envió a cada taller, qué volvió, cuánto falta y los imperfectos."
+  },
+  {
+   "time": 523.39,
+   "area": "9 · Corte y producción",
+   "title": "Insumos",
+   "body": "Inventario de insumos del Excel: 1.423 referencias con su saldo, y salidas por corte."
+  },
+  {
+   "time": 530.33,
+   "area": "9 · Corte y producción",
+   "title": "Las lonas salen de insumos",
+   "body": "Cada despacho de Bodega dejó su salida de lonas con destino y responsable."
+  },
+  {
+   "time": 534.45,
+   "area": "9 · Corte y producción",
+   "title": "Salidas de lonas",
+   "body": "Pedido NAVANA por tienda y el surtido del local: quién las sacó y cuántas."
+  },
+  {
+   "time": 545.23,
+   "area": "10 · Administración",
+   "title": "Resumen general",
+   "body": "Martha y contabilidad ven todas las áreas: ventas, producción por estación e inventarios."
+  },
+  {
+   "time": 553.65,
+   "area": "10 · Administración",
+   "title": "Costos por corte",
+   "body": "Tela, satélite, tintorería e insumos de cada corte, y lo que aún no tiene costo."
+  },
+  {
+   "time": 562.07,
+   "area": "10 · Administración",
+   "title": "Indicadores de ventas",
+   "body": "Pedidos por estado, ventas por referencia, por local y por cliente."
+  },
+  {
+   "time": 570.49,
+   "area": "10 · Administración",
+   "title": "Artículos y precios",
+   "body": "Martha o Adiela crean el artículo y fijan los precios por lista. Los locales ven el precio de venta, nunca el costo."
+  },
+  {
+   "time": 578.98,
+   "area": "10 · Administración",
+   "title": "Cuentas y remisiones",
+   "body": "Cuentas de cobro de satélites y remisiones de proveedores por pagar."
+  },
+  {
+   "time": 587.21,
+   "area": "10 · Administración",
+   "title": "Permisos",
+   "body": "Qué ve y qué registra cada usuario. Bodega no ve precios; Producción no ve tarifas."
+  },
+  {
+   "time": 595.7,
+   "area": "Lo que sigue",
+   "title": "Próximos pasos",
+   "body": "Subir el Excel del cliente, cargar las referencias del Excel de cortes en Bodega y mantener el catálogo al día con lo que se publica."
+  },
+  {
+   "time": 604.44,
+   "area": "COLOSO · recorrido completo",
+   "title": "Fin del recorrido",
+   "body": "Demo local en este navegador, sin servidor. Inventarios, clientes y pedidos de ejemplo son ilustrativos."
+  }
+ ],
+ "checks": [
+  "PDF leído",
+  "Borrador armado",
+  "Orden 0625",
+  "Todo empacado"
+ ],
+ "errors": []
+}

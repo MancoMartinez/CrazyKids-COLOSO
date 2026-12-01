@@ -1,0 +1,38 @@
+flowchart TD
+  subgraph V["VENTAS"]
+    A["Orden de pedido\nCliente, referencias, colores y tallas"] --> B["Revisar y enviar a Bodega\nReservar inventario"]
+    A --> PDF["Copia PDF para el cliente"]
+  end
+  subgraph P["CORTE Y PRODUCCIÓN"]
+    T["Trazo CK"] --> C["Corte"] --> CC["Cortado"]
+    CC --> AS["Asignaciones por cantidades y tallas\nSatélite responsable"]
+    M["Maquila externa\nEjemplo: Rodolfo Granados"] --> AE["Registrar trabajo externo\nSin corte interno CK"]
+    AE --> AS
+    AS --> S["Satélite / contratista"] --> TI["Tintorería"] --> F["Fábrica"] --> TE["Terminación: referencias finales\nAcabados, colores y cantidades"]
+    TE --> R1["Corte 28: J2530 · 100"]
+    TE --> R2["Corte 28: J20901 · 50"]
+  end
+  subgraph BO["BODEGA"]
+    RE["Recibir cortes terminados\nClasificar por referencia y talla"] --> AP["Prendas aptas"]
+    RE --> CO["Imperfectos: devolución a corrección"]
+    RE --> PR["Promoción: saldo separado"]
+    CO --> RC["Recibir prendas corregidas"] --> AP
+    PR -->|"Si se decide reparar"| CO
+    EMP["Empacar por referencia\nÓrdenes de pedido y clientes separados"] --> VER["Verificar pedido completo\nDestino, contenido y paquetes"] --> DES["Despachar por cliente"]
+    EMP --> INC["Incompleto: novedad para Ventas"]
+    INC -->|"Resolver"| EMP
+  end
+  TE --> RE
+  AP --> I[("Inventario disponible")]
+  I --> EMP
+  B --> EMP
+  EMP -. "Descuento al empacar" .-> I
+  AP --> PG{"¿Asignación completa\ny sin imperfectos pendientes?"}
+  PG -->|"Sí"| CB["Cuenta por proveedor y referencia\nTarifas guardadas en terminación"]
+  CB --> FIR["Firma y pago pendientes"]
+  classDef active fill:#eee9ff,stroke:#8066e7,color:#17243a;
+  classDef warning fill:#ffebc9,stroke:#b78536,color:#784714;
+  classDef success fill:#d5edde,stroke:#34845d,color:#174d35;
+  class T,C,CC,AS,S,TI,F,TE active;
+  class CO,PR,INC warning;
+  class AP,RC,DES success;

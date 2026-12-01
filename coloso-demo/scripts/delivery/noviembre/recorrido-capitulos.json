@@ -1,0 +1,296 @@
+{
+ "duration": 324.17,
+ "events": [
+  {
+   "time": 1.88,
+   "area": "Mapa del proceso",
+   "title": "Todo conectado",
+   "body": "Ventas y locales, Producción, Bodega y Administración trabajan sobre la misma información."
+  },
+  {
+   "time": 8.22,
+   "area": "Mapa del proceso",
+   "title": "Tocar una etapa",
+   "body": "Cada etapa muestra qué hace, cuántos cortes tiene y lo que falta por definir."
+  },
+  {
+   "time": 15.79,
+   "area": "Canal comercial",
+   "title": "WhatsApp y catálogo",
+   "body": "La conversación con el cliente y el catálogo mayorista están en el mismo demo."
+  },
+  {
+   "time": 22.21,
+   "area": "Canal comercial",
+   "title": "Volver al mapa",
+   "body": "Desde el espacio comercial se regresa al mapa o a la operación interna."
+  },
+  {
+   "time": 30.36,
+   "area": "Ventas",
+   "title": "Orden de pedido",
+   "body": "Cliente, referencias, colores, tallas y cantidades, como en el talonario."
+  },
+  {
+   "time": 36.71,
+   "area": "Ventas",
+   "title": "Curva rápida",
+   "body": "Se escribe como en el talonario: 6-8=1xt 10-16=2xt. Una por talla de la 6 a la 8 y dos de la 10 a la 16."
+  },
+  {
+   "time": 46.08,
+   "area": "Locales",
+   "title": "Artículos y precios",
+   "body": "La ficha del artículo: código, referencia, nombre, costo y un precio por lista. Detal, Mayorista 1, Mayorista 2 y clientes puntuales."
+  },
+  {
+   "time": 52.9,
+   "area": "Locales",
+   "title": "Inventario de los tres locales",
+   "body": "Cada local empieza en cero. La entrada carga el conteo real. También hay salidas y traslados entre locales."
+  },
+  {
+   "time": 59.88,
+   "area": "Locales",
+   "title": "Remisión por código",
+   "body": "Se escribe el código y la remisión carga la referencia, el nombre, el precio de la lista y el inventario del local."
+  },
+  {
+   "time": 66.68,
+   "area": "Locales",
+   "title": "Tallas y cantidades",
+   "body": "La curva del talonario calcula la cantidad: 10 prendas. También se puede escribir la cantidad directa."
+  },
+  {
+   "time": 74.12,
+   "area": "Locales",
+   "title": "Rebajas y descuento",
+   "body": "Rebaja en pesos o porcentaje, manuales, según quien maneja la venta. Sin IVA."
+  },
+  {
+   "time": 80.46,
+   "area": "Locales",
+   "title": "Aceptar y generar",
+   "body": "La remisión toma su número y descuenta el inventario del local."
+  },
+  {
+   "time": 86.88,
+   "area": "Locales",
+   "title": "La tirilla",
+   "body": "Cliente, número de remisión, prendas y totales. Lista para imprimir."
+  },
+  {
+   "time": 94.44,
+   "area": "Corte y producción",
+   "title": "Control de cortes",
+   "body": "Aquí están los 737 cortes de 2026, cargados de CORTES y SEGUIMIENTO tal como están en el Excel."
+  },
+  {
+   "time": 100.94,
+   "area": "Corte y producción",
+   "title": "Buscar y filtrar",
+   "body": "Se busca por número, prenda, código o satélite. Los filtros muestran dónde está cada corte y qué procesos lleva."
+  },
+  {
+   "time": 107.96,
+   "area": "Corte y producción",
+   "title": "Abrir un corte",
+   "body": "El corte 734 es una falda short bordada de 420 prendas. Está esperando bordado."
+  },
+  {
+   "time": 114.37,
+   "area": "Corte y producción",
+   "title": "Datos y ruta del corte",
+   "body": "Fecha, tela, consumo y cortador vienen del Excel. La ruta define por cuáles estaciones pasa."
+  },
+  {
+   "time": 120.76,
+   "area": "Estaciones",
+   "title": "Bordado: en espera",
+   "body": "Cada estación muestra desde cuándo espera el corte. Se asigna el encargado y se inicia."
+  },
+  {
+   "time": 127.24,
+   "area": "Estaciones",
+   "title": "Reporte diario de bordado",
+   "body": "Prendas, operario, puntadas y tallas, igual que la planilla de la bordadora. El bordado es un costo interno."
+  },
+  {
+   "time": 133.71,
+   "area": "Estaciones",
+   "title": "Entregar a la siguiente estación",
+   "body": "Al entregar, el corte queda libre para asignarse a un satélite."
+  },
+  {
+   "time": 140.1,
+   "area": "Satélite",
+   "title": "Asignar al satélite",
+   "body": "Se elige uno de los 32 satélites reales y se asignan las cantidades por talla."
+  },
+  {
+   "time": 146.62,
+   "area": "Ruta",
+   "title": "¿Lleva tintorería?",
+   "body": "Si el Excel no lo dice, queda «por definir» y el corte no avanza. Aquí se marca que no lleva."
+  },
+  {
+   "time": 153.27,
+   "area": "Satélite",
+   "title": "Remisiones y faltantes",
+   "body": "Remisión de salida, cantidad devuelta y remisión de entrada. El faltante se calcula solo."
+  },
+  {
+   "time": 159.81,
+   "area": "Satélite",
+   "title": "Completar satélite",
+   "body": "Sin tintorería, el corte pasa directo a terminación."
+  },
+  {
+   "time": 166.24,
+   "area": "Terminación",
+   "title": "1. Recepción",
+   "body": "Se registra lo recibido y dónde espera. Puede quedar en otra bodega, fuera del piso."
+  },
+  {
+   "time": 173.3,
+   "area": "Terminación",
+   "title": "La cola de terminación",
+   "body": "Por recibir, en espera fuera del piso, en piso y listas. El corte 734 espera turno."
+  },
+  {
+   "time": 179.62,
+   "area": "Terminación",
+   "title": "2. Pasar al piso",
+   "body": "Cuando hay turno, las prendas pasan al piso de terminación."
+  },
+  {
+   "time": 186.04,
+   "area": "Terminación",
+   "title": "Siete labores sin orden fijo",
+   "body": "Tache, presilla, termofijado, botón interno, tiquete, embolsado y conteo. Cada una con su encargado."
+  },
+  {
+   "time": 194.63,
+   "area": "Terminación",
+   "title": "3. Pasa a Bodega",
+   "body": "Con las labores hechas se definen las referencias finales."
+  },
+  {
+   "time": 201.78,
+   "area": "Terminación",
+   "title": "Referencia, color y tarifa",
+   "body": "El código final F6445 ya viene del corte. Se indica color, acabado y la tarifa del satélite."
+  },
+  {
+   "time": 208.19,
+   "area": "Terminación",
+   "title": "Confirmar terminación",
+   "body": "Las prendas quedan listas para que Bodega las reciba."
+  },
+  {
+   "time": 214.61,
+   "area": "Resumen",
+   "title": "Resumen del corte",
+   "body": "Estación por estación: estado, encargado, fechas, remisiones e insumos entregados."
+  },
+  {
+   "time": 221.52,
+   "area": "Estaciones",
+   "title": "Qué hay en cada estación",
+   "body": "El tablero cuenta los cortes por estación. La mayoría aparece en Satélite porque el Excel no trae su estado."
+  },
+  {
+   "time": 227.87,
+   "area": "Estaciones",
+   "title": "Encontrar una prenda",
+   "body": "En Estampado se ve qué cortes lo llevan, dónde están ahora y por qué no han llegado."
+  },
+  {
+   "time": 234.79,
+   "area": "Satélites",
+   "title": "Tarifas y trabajos del satélite",
+   "body": "Tarifas por tipo de prenda cargadas del Excel y la lista de cortes a su cargo."
+  },
+  {
+   "time": 241.63,
+   "area": "Insumos",
+   "title": "Inventario de insumos",
+   "body": "31 categorías y 1.423 referencias con precio, remisión y cantidad. No hay ficha técnica por referencia."
+  },
+  {
+   "time": 248.0,
+   "area": "Insumos",
+   "title": "Salida por corte",
+   "body": "La salida se registra contra el número de corte y descuenta el saldo."
+  },
+  {
+   "time": 254.72,
+   "area": "Insumos",
+   "title": "Registrar la salida",
+   "body": "El insumo queda enlazado al corte 734 y aparece en su resumen."
+  },
+  {
+   "time": 261.14,
+   "area": "Insumos",
+   "title": "Remisiones por pagar",
+   "body": "Consulta de las 213 remisiones de proveedores con su estado y responsable."
+  },
+  {
+   "time": 268.78,
+   "area": "Bodega",
+   "title": "Cortes terminados",
+   "body": "Bodega recibe lo que terminación entregó."
+  },
+  {
+   "time": 275.24,
+   "area": "Bodega",
+   "title": "Contar y clasificar",
+   "body": "Aptas, corrección y promoción por talla. Solo las aptas entran al inventario."
+  },
+  {
+   "time": 281.75,
+   "area": "Bodega",
+   "title": "Registrar la recepción",
+   "body": "Dos prendas van a corrección. La cuenta del satélite espera a que regresen corregidas."
+  },
+  {
+   "time": 288.74,
+   "area": "Bodega",
+   "title": "Inventario",
+   "body": "La referencia F6445 ya aparece en el inventario, por color y talla."
+  },
+  {
+   "time": 296.87,
+   "area": "Administración",
+   "title": "Visión general",
+   "body": "Martha y contabilidad ven órdenes, remisiones, cortes por estación, inventario y cuentas. Solo consultan."
+  },
+  {
+   "time": 303.67,
+   "area": "Administración",
+   "title": "Costos por corte",
+   "body": "Confección e insumos del corte 734, con el costo por prenda. Se arma con lo que registraron las demás áreas."
+  },
+  {
+   "time": 310.47,
+   "area": "Administración",
+   "title": "Quién ve qué",
+   "body": "Cada área registra lo suyo. Bodega no ve precios ni costos."
+  },
+  {
+   "time": 317.66,
+   "area": "Mapa del proceso",
+   "title": "Preguntas por área",
+   "body": "Debajo del diagrama están las preguntas que definen lo que sigue. Demo local: los datos viven en este navegador."
+  }
+ ],
+ "checks": [
+  "Remisión generada",
+  "Datos reales cargados",
+  "Corte 734 abierto",
+  "Referencia final definida",
+  "Inventario con referencia real",
+  "Costo del corte 734 en Administración"
+ ],
+ "errors": []
+}

@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.db
+tests/
+scripts/
+.env
+.env.*
+*.md
+fly.toml

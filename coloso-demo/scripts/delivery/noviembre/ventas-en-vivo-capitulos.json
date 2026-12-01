@@ -1,0 +1,564 @@
+{
+ "duration": 691.76,
+ "events": [
+  {
+   "time": 3.11,
+   "area": "Demo en vivo · Ventas",
+   "title": "Un pedido de principio a fin",
+   "body": "Este video recorre el apartado de Ventas de COLOSO sin saltar pasos: precio, cliente, orden de pedido, revisión, empaque, despacho, local, surtido e indicadores."
+  },
+  {
+   "time": 10.86,
+   "area": "Demo en vivo · Ventas",
+   "title": "El guion de la demo",
+   "body": "Cada paso dice qué mostrar y qué decir, y entra con el usuario que corresponde. Se marca solo cuando queda registrado en COLOSO."
+  },
+  {
+   "time": 18.25,
+   "area": "Demo en vivo · Ventas",
+   "title": "Preparar la demo",
+   "body": "Respalda los datos de este navegador y carga datos limpios de demostración. «Volver a mis datos» los recupera al final."
+  },
+  {
+   "time": 25.15,
+   "area": "Demo en vivo · Ventas",
+   "title": "Avance de la demo",
+   "body": "La barra muestra cuántos pasos van registrados. «Reiniciar demo» vuelve al inicio sin tocar los datos respaldados."
+  },
+  {
+   "time": 33.8,
+   "area": "Paso 1 de 12 · Mapa",
+   "title": "Las cuatro áreas de COLOSO",
+   "body": "Ventas y locales, Producción, Bodega y Administración alrededor de la información compartida. Lo que registra un área lo ven las demás."
+  },
+  {
+   "time": 41.56,
+   "area": "Paso 1 de 12 · Mapa",
+   "title": "La etapa de la orden de pedido",
+   "body": "Al tocar una etapa se ve qué hace y qué falta por definir. Hoy seguimos esta etapa hasta el despacho."
+  },
+  {
+   "time": 48.33,
+   "area": "Paso 1 de 12 · Mapa",
+   "title": "Detalle de la etapa",
+   "body": "Cliente guardado, lista de precios, referencias, colores, tallas y curva rápida, con copia para el cliente."
+  },
+  {
+   "time": 57.84,
+   "area": "Paso 2 de 12 · Canal comercial",
+   "title": "El cliente escribe por WhatsApp",
+   "body": "Conversación, catálogo mayorista y cotización. Esta parte es una simulación."
+  },
+  {
+   "time": 65.18,
+   "area": "Paso 2 de 12 · Canal comercial",
+   "title": "Del WhatsApp a la orden de pedido",
+   "body": "Hoy la asesora pasa el pedido a mano a la orden de pedido. Conectarlo es una de las preguntas para Ventas."
+  },
+  {
+   "time": 73.98,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Martha entra con su usuario",
+   "body": "La franja morada recuerda el paso de la demo y lleva al siguiente. Martha ve artículos con costo y precio."
+  },
+  {
+   "time": 81.12,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Artículos sin precio",
+   "body": "Las referencias de Bodega y del Excel de cortes llegan sin precio. Ningún local las puede vender hasta que se fije."
+  },
+  {
+   "time": 87.87,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Buscar la referencia",
+   "body": "Martha busca X6311, la camiseta niño que vamos a vender."
+  },
+  {
+   "time": 95.02,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Fijar el precio por mayor",
+   "body": "El precio base por mayor lo da Martha. De ahí hacia arriba Ventas fija las demás listas."
+  },
+  {
+   "time": 101.82,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Precio de Mayorista 1",
+   "body": "En el video usamos 25.000 como valor ilustrativo. En la reunión se escribe el que indique Martha."
+  },
+  {
+   "time": 108.93,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "Guardar el artículo",
+   "body": "Desde ahora la orden de pedido y los locales usan este precio. Los locales ven el precio de venta, nunca el costo."
+  },
+  {
+   "time": 116.18,
+   "area": "Paso 3 de 12 · Administración",
+   "title": "X6311 ya tiene precio",
+   "body": "La referencia aparece entre los artículos con precio, lista para vender."
+  },
+  {
+   "time": 124.03,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Adiela entra a Clientes",
+   "body": "El cliente se crea una vez y se reutiliza en la orden de pedido y en la remisión del local."
+  },
+  {
+   "time": 130.79,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Crear cliente",
+   "body": "Nombre comercial, razón social, NIT, teléfono, ciudad, dirección y lista de precios."
+  },
+  {
+   "time": 137.59,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Nombre comercial y razón social",
+   "body": "El nombre comercial es el que ve Bodega. La razón social va en el documento. Datos de ejemplo."
+  },
+  {
+   "time": 146.96,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "NIT, teléfono, ciudad y dirección",
+   "body": "Estos datos llenan la orden de pedido automáticamente."
+  },
+  {
+   "time": 156.95,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Lista de precios del cliente",
+   "body": "Este cliente compra a precio Mayorista 1. Otro cliente puede tener Mayorista 2 o su propia lista."
+  },
+  {
+   "time": 163.71,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Guardar el cliente",
+   "body": "COLOSO no deja crear dos clientes con el mismo nombre o el mismo NIT."
+  },
+  {
+   "time": 170.55,
+   "area": "Paso 4 de 12 · Ventas",
+   "title": "Cliente guardado",
+   "body": "Queda en la lista con su NIT, ciudad y lista de precios."
+  },
+  {
+   "time": 178.55,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "La orden de pedido",
+   "body": "Conserva la estructura del talonario en papel: fecha, cliente, contacto, ciudad, dirección y prendas."
+  },
+  {
+   "time": 185.49,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Escribir el cliente guardado",
+   "body": "Al escribir el nombre se llenan ciudad, dirección, NIT, teléfono y la lista de precios."
+  },
+  {
+   "time": 193.95,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Lista de precios",
+   "body": "La lista elegida decide el precio de cada prenda. Se puede cambiar si el cliente lo pide."
+  },
+  {
+   "time": 200.69,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "El precio sale de la lista",
+   "body": "X6311 toma 25.000, el precio Mayorista 1 que fijó Martha. Si una referencia no tiene precio, la orden lo avisa."
+  },
+  {
+   "time": 207.42,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Un color por línea",
+   "body": "Se cambia «Por confirmar» por azul. Bodega empaca por color, así que cada color va en su propia línea."
+  },
+  {
+   "time": 214.66,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Disponibles por talla y color",
+   "body": "Debajo de cada talla se ve cuántas hay en Bodega en ese color."
+  },
+  {
+   "time": 221.61,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Curva rápida del talonario",
+   "body": "6-8=1xt 10-16=2xt: una por talla de la 6 a la 8 y dos de la 10 a la 16. Diez prendas."
+  },
+  {
+   "time": 229.53,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Las tallas se llenan solas",
+   "body": "Cada casilla muestra la cantidad y se puede corregir a mano."
+  },
+  {
+   "time": 236.27,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "La misma referencia en otro color",
+   "body": "Se agrega una línea nueva para el rosa."
+  },
+  {
+   "time": 243.11,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Línea en rosa",
+   "body": "Color rosa con la misma curva: otras diez prendas."
+  },
+  {
+   "time": 251.54,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Observaciones del cliente",
+   "body": "Lo que pida el cliente queda escrito en la orden y lo ve Bodega."
+  },
+  {
+   "time": 261.46,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Total de la orden",
+   "body": "20 prendas, 2 líneas, 500.000 pesos con el precio Mayorista 1."
+  },
+  {
+   "time": 268.2,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Copia para el cliente",
+   "body": "La copia se imprime o se guarda en PDF para entregarla al cliente."
+  },
+  {
+   "time": 274.99,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "La copia de la orden",
+   "body": "Cliente, ciudad, dirección, NIT, tallas, cantidades y valores, con espacio para firmas."
+  },
+  {
+   "time": 282.33,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Guardar para revisión",
+   "body": "La orden pasa a revisión de Ventas. Todavía no reserva ni descuenta prendas."
+  },
+  {
+   "time": 289.18,
+   "area": "Paso 5 de 12 · Ventas",
+   "title": "Mis pedidos",
+   "body": "La orden aparece en revisión, junto a pedidos de ejemplo en otros estados: en empaque, incompleto, despachado y devuelto."
+  },
+  {
+   "time": 297.54,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "Revisión de órdenes",
+   "body": "Ventas revisa cada orden antes de pasarla a Bodega."
+  },
+  {
+   "time": 304.28,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "Abrir la orden nueva",
+   "body": "Cada línea muestra referencia, color y tallas. La orden de Boutique Arcoíris está en revisión."
+  },
+  {
+   "time": 311.1,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "Disponibilidad por color y destino",
+   "body": "Ventas confirma que hay prendas en azul y en rosa para cada talla, y el destino del envío."
+  },
+  {
+   "time": 318.44,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "Si algo no está bien",
+   "body": "«Solicitar corrección» devuelve la orden a la asesora con el motivo. La orden queda en Devuelto."
+  },
+  {
+   "time": 325.18,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "Enviar a Bodega",
+   "body": "Reserva las 20 prendas para este cliente. Todavía no las descuenta: eso pasa al empacar."
+  },
+  {
+   "time": 331.98,
+   "area": "Paso 6 de 12 · Ventas",
+   "title": "La orden está en empaque",
+   "body": "Desde este momento aparece en la cola de Bodega."
+  },
+  {
+   "time": 340.04,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Paola abre el pedido",
+   "body": "Ve cliente, destino, color y talla. Bodega no ve precios ni costos."
+  },
+  {
+   "time": 347.18,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Los pasos del empaque",
+   "body": "Prendas, destinatario, paquetes y salida. Cada uno se marca al completarse."
+  },
+  {
+   "time": 353.91,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Indicaciones del cliente",
+   "body": "Las observaciones de la orden llegan a Bodega sin volver a escribirlas."
+  },
+  {
+   "time": 360.65,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Empacar talla por talla",
+   "body": "El botón + suma una prenda. Paola cuenta y registra: talla 6 en azul."
+  },
+  {
+   "time": 367.48,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Completar las tallas en azul",
+   "body": "«Completar talla» registra todas las prendas de esa talla. Al empacar se descuentan de la estantería."
+  },
+  {
+   "time": 376.39,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Pasar al rosa",
+   "body": "Cada color se empaca por separado."
+  },
+  {
+   "time": 383.15,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Completar las tallas en rosa",
+   "body": "Las 20 prendas del pedido quedan empacadas."
+  },
+  {
+   "time": 392.53,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Organizar las lonas",
+   "body": "La lona es el bulto del pedido. Paola anota cómo quedó armado."
+  },
+  {
+   "time": 404.45,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Si falta algo",
+   "body": "Paola reporta la novedad y el pedido queda Incompleto para que Ventas lo vea. En este pedido no hace falta."
+  },
+  {
+   "time": 411.38,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Verificar destinatario y contenido",
+   "body": "Antes de despachar, Paola confirma que el cliente y los paquetes son correctos."
+  },
+  {
+   "time": 418.15,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Confirmar despacho",
+   "body": "Dos paquetes. El pedido sale de Bodega sin un segundo descuento de inventario."
+  },
+  {
+   "time": 424.98,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Salida registrada",
+   "body": "El pedido queda despachado con destino, paquetes y prendas. Ventas ya lo ve así."
+  },
+  {
+   "time": 432.54,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Pedidos despachados",
+   "body": "Cada fila es un envío: cliente, ciudad, dirección, paquetes y prendas."
+  },
+  {
+   "time": 439.36,
+   "area": "Paso 7 de 12 · Bodega",
+   "title": "Contenido del envío",
+   "body": "Tallas enviadas por color y cómo se organizaron los paquetes."
+  },
+  {
+   "time": 448.45,
+   "area": "Paso 8 de 12 · Ventas",
+   "title": "Adiela consulta el pedido",
+   "body": "Estado despachado, siguiente paso y prendas por talla, sin llamar a Bodega."
+  },
+  {
+   "time": 455.38,
+   "area": "Paso 8 de 12 · Ventas",
+   "title": "Prendas del pedido",
+   "body": "Cada columna es una talla. Los números son prendas para Boutique Arcoíris."
+  },
+  {
+   "time": 462.77,
+   "area": "Paso 8 de 12 · Ventas",
+   "title": "Historial del pedido",
+   "body": "Quién hizo qué y cuándo: Adiela lo envió, Ventas lo pasó a Bodega y Bodega lo cerró con 2 paquetes."
+  },
+  {
+   "time": 472.85,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "El local Gran San 2281",
+   "body": "Cada local entra con su propio usuario y solo registra lo de su local."
+  },
+  {
+   "time": 479.18,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Lista, vendedor y cliente",
+   "body": "La caja elige la lista de precios y quién atiende. El cliente guardado trae sus datos."
+  },
+  {
+   "time": 486.73,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Remisión por código",
+   "body": "Se escribe el código 23208 y la remisión carga la referencia F6248, el nombre, el precio de la lista y el inventario del local."
+  },
+  {
+   "time": 493.84,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Tallas con la curva",
+   "body": "La misma curva del talonario calcula la cantidad: 10 prendas."
+  },
+  {
+   "time": 501.65,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Vender sin existencias registradas",
+   "body": "El local empieza en cero y la venta queda en negativo. Se permite mientras duran las pruebas."
+  },
+  {
+   "time": 508.58,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Rebaja o porcentaje",
+   "body": "Son opciones separadas: una u otra. Aquí, una rebaja de 10.000 pesos."
+  },
+  {
+   "time": 515.7,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Generar la remisión",
+   "body": "Al aceptar se numera la remisión y se descuenta el inventario del local."
+  },
+  {
+   "time": 522.59,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "La tirilla",
+   "body": "Dice solo Crazy Kids, sin NIT ni IVA. Remisión interna: la factura legal sigue en World Office."
+  },
+  {
+   "time": 531.04,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Remisiones del local",
+   "body": "Cada local ve solo sus remisiones, con fecha, cliente, lista y total."
+  },
+  {
+   "time": 538.47,
+   "area": "Paso 9 de 12 · Locales",
+   "title": "Inventario del local",
+   "body": "F6248 quedó en -10: se vendió sin haber registrado la entrada. El local también ve el saldo de los otros dos."
+  },
+  {
+   "time": 546.62,
+   "area": "Paso 10 de 12 · Locales",
+   "title": "Pedido de surtido",
+   "body": "El local pide lo que le falta dentro de COLOSO, sin WhatsApp. La cantidad sugerida completa 2 por referencia."
+  },
+  {
+   "time": 553.75,
+   "area": "Paso 10 de 12 · Locales",
+   "title": "Ajustar cantidades y colores",
+   "body": "La guía es 2 prendas por color y no es regla fija. F6248 pide 12 para reponer lo vendido."
+  },
+  {
+   "time": 561.35,
+   "area": "Paso 10 de 12 · Locales",
+   "title": "Pedir surtido a Bodega",
+   "body": "El pedido queda en estado «Pedido» y Bodega lo ve de inmediato."
+  },
+  {
+   "time": 570.09,
+   "area": "Paso 10 de 12 · Bodega",
+   "title": "Paola ve el pedido del local",
+   "body": "Referencias, colores y cantidades, sin precios."
+  },
+  {
+   "time": 577.03,
+   "area": "Paso 10 de 12 · Bodega",
+   "title": "Despachar al local",
+   "body": "Paola despacha lo que hay y puede imprimir el documento de entrega para que el local lo firme."
+  },
+  {
+   "time": 583.85,
+   "area": "Paso 10 de 12 · Bodega",
+   "title": "Documento de entrega",
+   "body": "Queda en Despachados con el botón para imprimir la entrega."
+  },
+  {
+   "time": 592.67,
+   "area": "Paso 10 de 12 · Locales",
+   "title": "Recibir en el local",
+   "body": "El local cuenta, firma el documento y registra la recepción. Las prendas entran a su inventario."
+  },
+  {
+   "time": 600.16,
+   "area": "Paso 10 de 12 · Locales",
+   "title": "Inventario actualizado",
+   "body": "F6248 pasó de -10 a 2 con el surtido recibido."
+  },
+  {
+   "time": 609.19,
+   "area": "Paso 11 de 12 · Ventas",
+   "title": "Indicadores de ventas",
+   "body": "Pedidos en curso, despachados, remisiones de locales y tiempo de envío a despacho."
+  },
+  {
+   "time": 616.72,
+   "area": "Paso 11 de 12 · Ventas",
+   "title": "Ventas por referencia",
+   "body": "Prendas en órdenes de pedido, ya despachadas y vendidas en locales, con su valor."
+  },
+  {
+   "time": 623.86,
+   "area": "Paso 11 de 12 · Ventas",
+   "title": "Ventas por local y por cliente",
+   "body": "Remisiones de cada local y pedidos de cada cliente. Los pedidos de ejemplo son ilustrativos."
+  },
+  {
+   "time": 631.57,
+   "area": "Administración",
+   "title": "Cada persona entra con su usuario",
+   "body": "Ocho usuarios de demostración. Cada uno ve solo lo de su área. Clave de demostración: 1234."
+  },
+  {
+   "time": 638.7,
+   "area": "Administración",
+   "title": "Entrar como Martha",
+   "body": "Martha y contabilidad ven la información general de todas las áreas."
+  },
+  {
+   "time": 646.74,
+   "area": "Administración",
+   "title": "Los mismos indicadores",
+   "body": "Administración ve los indicadores de ventas junto a costos, inventarios y cuentas."
+  },
+  {
+   "time": 654.55,
+   "area": "Demo en vivo · Ventas",
+   "title": "Pasos registrados",
+   "body": "Los pasos con verificación quedaron registrados en COLOSO."
+  },
+  {
+   "time": 661.28,
+   "area": "Paso 12 de 12 · Lo que viene",
+   "title": "Propuestas del board",
+   "body": "Lo que funciona, lo que está en construcción y lo que falta aclarar, con el color de su estado."
+  },
+  {
+   "time": 669.83,
+   "area": "Paso 12 de 12 · Lo que viene",
+   "title": "Preguntas para Ventas",
+   "body": "Lo que respondan define lo siguiente que se construye."
+  },
+  {
+   "time": 678.87,
+   "area": "Demo en vivo · Ventas",
+   "title": "Volver a mis datos",
+   "body": "Al terminar la reunión, este botón restaura los datos que había antes de la demo."
+  },
+  {
+   "time": 685.61,
+   "area": "COLOSO · Crazy Kids",
+   "title": "Fin del recorrido de Ventas",
+   "body": "Demo local en este navegador, sin servidor. Los inventarios, clientes y pedidos de ejemplo son ilustrativos."
+  }
+ ],
+ "checks": [
+  "Demo preparada",
+  "Precio fijado",
+  "Cliente creado",
+  "Cliente llena la orden",
+  "Total 500.000",
+  "Orden guardada",
+  "Orden en empaque",
+  "20 empacadas",
+  "Despachado",
+  "Tirilla"
+ ],
+ "errors": []
+}
