@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "knip": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@knip/mcp"]
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+    }
+  }
+}

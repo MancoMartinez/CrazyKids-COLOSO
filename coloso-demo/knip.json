@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/main.jsx", "tests/*.test.js", "tests/*.mjs", "scripts/**/*.{js,mjs,cjs}"],
+  "project": ["src/**/*.{js,jsx}", "tests/**/*.{js,mjs}", "scripts/**/*.{js,mjs,cjs}"],
+  "ignore": ["archive-v1/**"]
+}
