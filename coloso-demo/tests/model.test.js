@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { initialState, demoReducer as reduce, cartSummary, commercialStage, calculateImpact } from '../src/model.js';
 
 test('clear hides the scenario and restart restores every demo value', () => {
-  const dirty = { ...initialState(), step: 8, order: { code: 'test' }, stock: { 'CK-1042': 0 }, history: [{ id: 1 }], catalog: { 'CK-1042': { price: 99 } } };
+  const dirty = {
+    ...initialState(),
+    step: 8,
+    order: { code: 'test' },
+    stock: { 'CK-1042': 0 },
+    history: [{ id: 1 }],
+    catalog: { 'CK-1042': { price: 99 } },
+  };
   const empty = reduce(dirty, { type: 'CLEAR' });
   assert.equal(empty.empty, true);
   assert.equal(empty.order, null);

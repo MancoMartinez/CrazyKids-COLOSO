@@ -2,3 +2,5 @@ node_modules/
 dist/
 dist-single/
 test-results/
+# Carpetas de otros asistentes que no se usan
+.cursor/

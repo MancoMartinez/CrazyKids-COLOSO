@@ -163,7 +163,6 @@ Short native Web Audio cues respect the explicit header mute control and documen
 - Do retain visible focus, explicit sound control, and reduced motion support.
 - Do keep playback controls directly after the film on mobile.
 
-- Don't apply this demo system to the proposal.
 - Don't substitute a static image for the interactive flow.
 - Don't let exploring stages execute commercial actions.
 - Don't claim visual QA passed until the final review verdict exists.
@@ -172,3 +171,22 @@ Short native Web Audio cues respect the explicit header mute control and documen
 ## Internal operations surface
 
 The operations surface uses separate role workspaces, not the commercial rail or station tabs. A 76px header identifies the user and area; a 215px text navigation column contains only that role's tasks. Adiela uses a document form, Administration a compact allocation table, and Warehouse a recipient/progress column beside large packing rows with 48–54px controls. The profile chooser lives outside the workspaces. White/silver/iris and Archivo remain shared. At 950px the sidebar becomes horizontal navigation; at 650px packing controls stack. Printable order copies preserve the paper document's field structure on A4.
+
+## Capa «Taller» de COLOSO (2 de diciembre de 2026)
+
+COLOSO toma su forma del oficio de confección. Vive en `src/taller.css` (va después de `operations.css`), `src/ui/BrandMark.jsx` y `src/ui/icons.jsx`. Solo cambia la apariencia; no toca reglas ni datos.
+
+- **Fondo crudo** `#f6f3ee` con trama de tejido y luces del degradado del logo (azul `#3939ff` arriba, rosa `#fb79be` abajo). El logo de marca, en tinta del área al 6 %, gira detrás de la ventana (240 s por vuelta).
+- **Ventana de trabajo**: lienzo `#fffdf9`, radio 22 px, sombra en tres capas teñida con el color del área, pespunte interior a 7 px y un hilo animado en el borde superior.
+- **Hilo por área** (`--area`): Ventas `#523af0`, Locales `#b8286f`, Admin. de locales `#3939ff`, Bodega `#9a5b00`, Corte y Producción `#0e7a6e`, Administración `#141a33`. Colorea la etiqueta del encabezado, el subrayado de los títulos, la sombra de la ventana y el acento de los iconos.
+- **Puntadas**: divisiones de tabla, encabezado y menú con línea punteada (hilván). El total de una tabla lleva pespunte doble en tinta.
+- **Botones cosidos**: puntada interior a −6 px que se vuelve continua al pasar el cursor, relieve de 2 px que baja al presionar, foco con anillo mostaza `#e3a21a`.
+- **Etiqueta de talla**: la talla de empaque y la etiqueta del área usan la forma de etiqueta (punta a la izquierda).
+- **Molde**: tarjetas de pedido, destinatarios y despachos con esquinas cortadas de 14 px; los vacíos muestran una pieza de molde.
+- **Avance como hilo**: tramo punteado por coser, tramo continuo cosido en el color del área.
+- **Iconos propios** (`src/ui/icons.jsx`): trazo 1,7 sobre 24, con un detalle en `--ic-accent`. Reemplazan a lucide en los menús de todas las áreas.
+- **Entrada**: el logo se inclina en 3D con el puntero, con sombra proyectada y un reflejo que sigue la luz; los rayos se arman uno a uno.
+- **Movimiento reducido**: `prefers-reduced-motion` apaga giro, hilo, armado de rayos e inclinación.
+- **Impresión**: sin marca de agua ni sombras.
+
+La transición de partículas queda solo fuera de las pantallas de COLOSO.

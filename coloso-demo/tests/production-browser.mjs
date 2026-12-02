@@ -1,23 +1,96 @@
-import {chromium,expect} from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
-await mkdir('test-results/production',{recursive:true});
-const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
-const errors=[];page.on('pageerror',e=>errors.push(e.message));
-const base='http://127.0.0.1:5274/#/demo/operations';
-const enter=async name=>{await page.goto(base);await page.getByRole('button',{name:new RegExp(`^${name}`)}).click();};
-const shot=async name=>{await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:`test-results/production/${name}.png`,fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);};
-try{
- await enter('Corte y producción');await expect(page.getByRole('button',{name:'Revisión y envío'})).toHaveCount(0);await shot('cuts-desktop');
- await page.getByRole('button',{name:'Abrir corte 28'}).click();await page.getByRole('button',{name:/Cargar ejemplo · J2530/}).click();await shot('finishing-desktop');await page.getByRole('button',{name:'Confirmar terminación'}).click();await expect(page.getByText('J2530 · Azul · Bordado',{exact:true})).toBeVisible();await page.reload();await expect(page.getByText('J20901 · Rosa · Aplique',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Satélites',exact:true}).click();await page.getByRole('button',{name:'Editar datos y tarifas'}).click();await page.getByLabel('Identificación',{exact:true}).fill('DEMO-123');await page.getByRole('button',{name:'Guardar proveedor'}).click();await expect(page.getByRole('button',{name:'Preparar cuenta de cobro'}).first()).toBeDisabled();
- await page.getByRole('button',{name:'Maquila externa',exact:true}).click();await expect(page.getByRole('heading',{name:'Rodolfo Granados',exact:true})).toBeVisible();await expect(page.getByText('Corte M-30 · M-30-A1')).toBeVisible();await shot('maquila-desktop');
- await enter('Bodega');await page.getByRole('button',{name:'Cortes terminados',exact:true}).click();await page.getByRole('button',{name:/Corte 28 · J2530/}).click();await page.getByRole('button',{name:'Cargar todas como aptas'}).click();await page.getByLabel('Aptas talla 4',{exact:true}).fill('48');await page.getByLabel('Corrección talla 4',{exact:true}).fill('2');await page.getByLabel('Conté y revisé estas prendas').check();await shot('receipt-desktop');await page.getByRole('button',{name:'Registrar recepción'}).click();
- await page.getByRole('button',{name:/Corte 28 · J20901/}).click();await page.getByRole('button',{name:'Cargar todas como aptas'}).click();await page.getByLabel('Conté y revisé estas prendas').check();await page.getByRole('button',{name:'Registrar recepción'}).click();
- await enter('Corte y producción');await page.getByRole('button',{name:'Satélites',exact:true}).click();await expect(page.getByRole('button',{name:'Preparar cuenta de cobro'}).first()).toBeDisabled();
- await enter('Bodega');await page.getByRole('button',{name:'Imperfectos / corrección'}).click();await expect(page.getByText('Talla 4 · 2 por corregir')).toBeVisible();await page.setViewportSize({width:390,height:844});await shot('correction-mobile');await page.getByRole('button',{name:'Recibir 1 corregida'}).click();await page.getByRole('button',{name:'Recibir 1 corregida'}).click();await expect(page.getByRole('heading',{name:'No hay imperfectos pendientes'})).toBeVisible();
- await enter('Corte y producción');await page.getByRole('button',{name:'Satélites',exact:true}).click();await page.getByRole('button',{name:'Preparar cuenta de cobro'}).first().click();await expect(page.getByText('Cuenta preparada',{exact:true})).toBeVisible();await page.getByText('Ver cuenta de cobro',{exact:true}).click();await expect(page.locator('.work-document')).toContainText('560.000');await shot('account-mobile');await page.setViewportSize({width:1440,height:1000});await shot('account-desktop');
- await enter('Ventas');await page.getByRole('button',{name:'Nuevo pedido',exact:true}).last().click();await page.getByRole('button',{name:'Cargar ejemplo 7043'}).click();await page.getByRole('button',{name:'Guardar para revisión'}).click();await page.getByRole('button',{name:'Revisión y envío'}).click();await page.getByRole('button',{name:/Revisar pedido 0625 referencia X6311/}).click();await expect(page.getByText(/Color: Por confirmar/).first()).toBeVisible();await page.getByRole('button',{name:'Enviar a Bodega',exact:true}).click();
- await enter('Bodega');await page.goto(`${base}/warehouse/tasks/0625`);await expect(page.getByText('Color: Por confirmar',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Reportar faltante o novedad'}).click();await page.getByLabel('Describe qué necesita revisión').fill('Falta confirmar una talla');await page.getByRole('button',{name:'Reportar a Ventas'}).click();await expect(page.locator('.wk-page-head .wk-status')).toHaveText('Incompleto');
- await enter('Ventas');await page.getByLabel('Estado del pedido',{exact:true}).selectOption('Incompleto');await expect(page.locator('.wk-table')).toContainText('0625');assert.deepEqual(errors,[]);console.log('PASS: production split, rates, external maquila, guarded receipt, defects, correction, bill, persistence, role separation, colors, incomplete order, desktop/mobile');
-}finally{await browser.close();}
+import { mkdir } from 'node:fs/promises';
+await mkdir('test-results/production', { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome' }),
+  page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+const base = 'http://127.0.0.1:5274/#/demo/operations';
+const enter = async (name) => {
+  await page.goto(base);
+  await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+};
+const shot = async (name) => {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: `test-results/production/${name}.png`, fullPage: true });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+};
+try {
+  await enter('Corte y producción');
+  await expect(page.getByRole('button', { name: 'Revisión y envío' })).toHaveCount(0);
+  await shot('cuts-desktop');
+  await page.getByRole('button', { name: 'Abrir corte 28' }).click();
+  await page.getByRole('button', { name: /Cargar ejemplo · J2530/ }).click();
+  await shot('finishing-desktop');
+  await page.getByRole('button', { name: 'Confirmar terminación' }).click();
+  await expect(page.getByText('J2530 · Azul · Bordado', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('J20901 · Rosa · Aplique', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Satélites', exact: true }).click();
+  await page.getByRole('button', { name: 'Editar datos y tarifas' }).click();
+  await page.getByLabel('Identificación', { exact: true }).fill('DEMO-123');
+  await page.getByRole('button', { name: 'Guardar proveedor' }).click();
+  await expect(page.getByRole('button', { name: 'Preparar cuenta de cobro' }).first()).toBeDisabled();
+  await page.getByRole('button', { name: 'Maquila externa', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Rodolfo Granados', exact: true })).toBeVisible();
+  await expect(page.getByText('Corte M-30 · M-30-A1')).toBeVisible();
+  await shot('maquila-desktop');
+  await enter('Bodega');
+  await page.getByRole('button', { name: 'Cortes terminados', exact: true }).click();
+  await page.getByRole('button', { name: /Corte 28 · J2530/ }).click();
+  await page.getByRole('button', { name: 'Cargar todas como aptas' }).click();
+  await page.getByLabel('Aptas talla 4', { exact: true }).fill('48');
+  await page.getByLabel('Corrección talla 4', { exact: true }).fill('2');
+  await page.getByLabel('Conté y revisé estas prendas').check();
+  await shot('receipt-desktop');
+  await page.getByRole('button', { name: 'Registrar recepción' }).click();
+  await page.getByRole('button', { name: /Corte 28 · J20901/ }).click();
+  await page.getByRole('button', { name: 'Cargar todas como aptas' }).click();
+  await page.getByLabel('Conté y revisé estas prendas').check();
+  await page.getByRole('button', { name: 'Registrar recepción' }).click();
+  await enter('Corte y producción');
+  await page.getByRole('button', { name: 'Satélites', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Preparar cuenta de cobro' }).first()).toBeDisabled();
+  await enter('Bodega');
+  await page.getByRole('button', { name: 'Imperfectos / corrección' }).click();
+  await expect(page.getByText('Talla 4 · 2 por corregir')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot('correction-mobile');
+  await page.getByRole('button', { name: 'Recibir 1 corregida' }).click();
+  await page.getByRole('button', { name: 'Recibir 1 corregida' }).click();
+  await expect(page.getByRole('heading', { name: 'No hay imperfectos pendientes' })).toBeVisible();
+  await enter('Corte y producción');
+  await page.getByRole('button', { name: 'Satélites', exact: true }).click();
+  await page.getByRole('button', { name: 'Preparar cuenta de cobro' }).first().click();
+  await expect(page.getByText('Cuenta preparada', { exact: true })).toBeVisible();
+  await page.getByText('Ver cuenta de cobro', { exact: true }).click();
+  await expect(page.locator('.work-document')).toContainText('560.000');
+  await shot('account-mobile');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await shot('account-desktop');
+  await enter('Ventas');
+  await page.getByRole('button', { name: 'Nuevo pedido', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Cargar ejemplo 7043' }).click();
+  await page.getByRole('button', { name: 'Guardar para revisión' }).click();
+  await page.getByRole('button', { name: 'Revisión y envío' }).click();
+  await page.getByRole('button', { name: /Revisar pedido 0625 referencia X6311/ }).click();
+  await expect(page.getByText(/Color: Por confirmar/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar a Bodega', exact: true }).click();
+  await enter('Bodega');
+  await page.goto(`${base}/warehouse/tasks/0625`);
+  await expect(page.getByText('Color: Por confirmar', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Reportar faltante o novedad' }).click();
+  await page.getByLabel('Describe qué necesita revisión').fill('Falta confirmar una talla');
+  await page.getByRole('button', { name: 'Reportar a Ventas' }).click();
+  await expect(page.locator('.wk-page-head .wk-status')).toHaveText('Incompleto');
+  await enter('Ventas');
+  await page.getByLabel('Estado del pedido', { exact: true }).selectOption('Incompleto');
+  await expect(page.locator('.wk-table')).toContainText('0625');
+  assert.deepEqual(errors, []);
+  console.log(
+    'PASS: production split, rates, external maquila, guarded receipt, defects, correction, bill, persistence, role separation, colors, incomplete order, desktop/mobile',
+  );
+} finally {
+  await browser.close();
+}

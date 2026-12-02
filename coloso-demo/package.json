@@ -9,14 +9,16 @@
     "single": "vite build --mode single",
     "preview": "vite preview --host 127.0.0.1 --port 4274",
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:coverage": "node --test --experimental-test-coverage tests/*.test.js",
+    "audit:sin-uso": "npx -y knip@5 --no-exit-code",
+    "audit:arquitectura": "npx -y dependency-cruiser@18 src --config .dependency-cruiser.cjs --output-type err",
+    "audit": "npm run audit:sin-uso && npm run audit:arquitectura && npm run test:coverage",
+    "format": "npx -y prettier@3 --write src tests"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.0",
-    "@fontsource-variable/fraunces": "^5.2.0",
-    "@fontsource-variable/manrope": "^5.2.8",
     "@fontsource/dm-mono": "^5.2.0",
-    "@fontsource/instrument-serif": "^5.2.5",
     "@radix-ui/react-dialog": "^1.1.17",
     "@radix-ui/react-tooltip": "^1.2.10",
     "@react-spring/three": "9.7.5",

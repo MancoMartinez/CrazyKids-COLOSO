@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'no-preference' });
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', (e) => errors.push(e.message));
 const offline = process.argv.includes('--offline');
 if (offline) await page.context().setOffline(true);
 const base = offline ? pathToFileURL(`${process.cwd()}/dist-single/index.html`).href : 'http://127.0.0.1:5274/';
@@ -20,18 +20,18 @@ try {
   await page.getByRole('button', { name: 'Ver video', exact: true }).click();
   const video = page.locator('.runway-screen video');
   await expect(page.getByRole('dialog', { name: 'FOCUS' })).toBeVisible();
-  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0.3);
+  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0.3);
   await page.getByRole('button', { name: 'Pausar video', exact: true }).click();
-  await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
   await page.getByRole('button', { name: 'Detalles 0:12', exact: true }).click();
-  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThanOrEqual(12);
-  await expect.poll(() => video.evaluate(v => v.seeking)).toBe(false);
+  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThanOrEqual(12);
+  await expect.poll(() => video.evaluate((v) => v.seeking)).toBe(false);
   await page.screenshot({ path: 'test-results/showroom-video.png' });
   await page.getByRole('button', { name: 'Reproducir video', exact: true }).click();
-  await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(12.3);
+  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(12.3);
   await page.getByRole('button', { name: 'Cerrar pasarela' }).click();
   await expect(video).not.toBeVisible();
-  await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
   await page.getByRole('button', { name: 'Modo presentación', exact: true }).click();
   await expect(page.locator('.focus-showroom')).toHaveClass(/is-expanded/);
   await page.keyboard.press('Escape');
@@ -44,14 +44,16 @@ try {
   await page.screenshot({ path: 'test-results/showroom-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Ver video', exact: true }).click();
-  await expect.poll(() => video.evaluate(v => v.paused)).toBe(false);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
   await page.screenshot({ path: 'test-results/runway-mobile.png' });
   await page.keyboard.press('Escape');
   await expect(video).not.toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('button', { name: 'Ver video', exact: true }).click();
-  await expect.poll(() => video.evaluate(v => v.paused)).toBe(false);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
   console.log(`Showroom ${offline ? 'offline' : 'local'}: photos, video, presentation, selection and mobile passed.`);
-} finally { await browser.close(); }
+} finally {
+  await browser.close();
+}

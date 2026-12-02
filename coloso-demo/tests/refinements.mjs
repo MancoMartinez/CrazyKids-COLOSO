@@ -1,16 +1,27 @@
 import { chromium, expect } from '@playwright/test';
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-const errors = []; page.on('pageerror', e => errors.push(e.message));
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
 await page.addInitScript(() => {
   window.audioNotes = 0;
   const original = AudioContext.prototype.createOscillator;
-  AudioContext.prototype.createOscillator = function (...args) { window.audioNotes++; return original.apply(this, args); };
+  AudioContext.prototype.createOscillator = function (...args) {
+    window.audioNotes++;
+    return original.apply(this, args);
+  };
 });
 try {
   await page.goto('http://127.0.0.1:5274/#/demo/overview');
   await expect(page.locator('.demo-content')).toHaveCSS('opacity', '1');
-  expect(await page.evaluate(async () => { const img = new Image(); img.src = document.querySelector('link[rel="icon"]').href; await img.decode(); return img.naturalWidth; })).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(async () => {
+      const img = new Image();
+      img.src = document.querySelector('link[rel="icon"]').href;
+      await img.decode();
+      return img.naturalWidth;
+    }),
+  ).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.audioNotes)).toBe(0);
   await page.getByRole('button', { name: 'Reiniciar demo', exact: true }).click();
   expect(await page.evaluate(() => window.audioNotes)).toBeGreaterThan(0);
@@ -42,5 +53,9 @@ try {
   await page.getByRole('dialog').getByRole('button', { name: 'Reiniciar demo', exact: true }).click();
   await expect(page).toHaveURL(/demo\/overview/);
   expect(errors).toEqual([]);
-  console.log('PASS: favicon, gesture audio, persistent mute, clear/start/reset, particle transition, mobile navigation, zero page errors.');
-} finally { await browser.close(); }
+  console.log(
+    'PASS: favicon, gesture audio, persistent mute, clear/start/reset, particle transition, mobile navigation, zero page errors.',
+  );
+} finally {
+  await browser.close();
+}

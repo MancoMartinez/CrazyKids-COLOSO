@@ -4,16 +4,46 @@ import { pathToFileURL } from 'node:url';
 
 await mkdir('test-results', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1000 },
+  deviceScaleFactor: 1,
+  reducedMotion: 'reduce',
+});
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', (e) => errors.push(e.message));
 const offline = process.argv.includes('--offline');
-const base = offline ? pathToFileURL(`${process.cwd()}/dist-single/index.html`).href : process.env.CK_TEST_URL || 'http://127.0.0.1:5274';
+const base = offline
+  ? pathToFileURL(`${process.cwd()}/dist-single/index.html`).href
+  : process.env.CK_TEST_URL || 'http://127.0.0.1:5274';
 const remoteRequests = [];
-if (offline) { await page.context().setOffline(true); page.on('request', req => { if (/^https?:/.test(req.url())) remoteRequests.push(req.url()); }); }
-const route = async path => { await page.goto(`${base}#/${path}`); await page.locator('h1').first().waitFor(); await page.evaluate(() => document.fonts.ready); await expect(page.locator(path.startsWith('propuesta') ? '.cinema-route' : '.demo-content')).toHaveCSS('opacity', '1'); };
+if (offline) {
+  await page.context().setOffline(true);
+  page.on('request', (req) => {
+    if (/^https?:/.test(req.url())) remoteRequests.push(req.url());
+  });
+}
+const route = async (path) => {
+  await page.goto(`${base}#/${path}`);
+  await page.locator('h1').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(path.startsWith('propuesta') ? '.cinema-route' : '.demo-content')).toHaveCSS(
+    'opacity',
+    '1',
+  );
+};
 try {
-  for (const chapter of ['inicio', 'mercado', 'base', 'sistema', 'circuito', 'equipo', 'ruta', 'impacto', 'decision', 'fuentes']) {
+  for (const chapter of [
+    'inicio',
+    'mercado',
+    'base',
+    'sistema',
+    'circuito',
+    'equipo',
+    'ruta',
+    'impacto',
+    'decision',
+    'fuentes',
+  ]) {
     await route(`propuesta/${chapter}`);
     await page.screenshot({ path: `test-results/deck-${chapter}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -24,7 +54,10 @@ try {
   await page.getByLabel('Aumento de cierre supuesto').fill('5');
   await expect(page.getByTestId('impact-net')).toHaveText(/1.450.000/);
   await route('demo/overview');
-  await page.evaluate(() => { localStorage.removeItem('ck-demo-v1'); localStorage.removeItem('crazykids-experience-v2'); });
+  await page.evaluate(() => {
+    localStorage.removeItem('ck-demo-v1');
+    localStorage.removeItem('crazykids-experience-v2');
+  });
   await page.reload();
   await page.screenshot({ path: 'test-results/demo-overview-start.png', fullPage: true });
   await route('demo/inbox');
@@ -84,16 +117,45 @@ try {
   await route('demo/overview');
   await page.screenshot({ path: 'test-results/demo-overview-complete.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['propuesta/inicio', 'propuesta/mercado', 'propuesta/base', 'propuesta/sistema', 'propuesta/equipo', 'propuesta/ruta', 'propuesta/impacto', 'propuesta/decision', 'propuesta/fuentes', 'demo/overview', 'demo/inbox', 'demo/catalog', 'demo/orders', 'demo/logistics', 'demo/retention', 'demo/reports', 'demo/management', 'demo/integrations']) {
+  for (const path of [
+    'propuesta/inicio',
+    'propuesta/mercado',
+    'propuesta/base',
+    'propuesta/sistema',
+    'propuesta/equipo',
+    'propuesta/ruta',
+    'propuesta/impacto',
+    'propuesta/decision',
+    'propuesta/fuentes',
+    'demo/overview',
+    'demo/inbox',
+    'demo/catalog',
+    'demo/orders',
+    'demo/logistics',
+    'demo/retention',
+    'demo/reports',
+    'demo/management',
+    'demo/integrations',
+  ]) {
     await route(path);
     await page.screenshot({ path: `test-results/mobile-${path.replace('/', '-')}.png`, fullPage: true });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), `${path} overflows at mobile`).toBe(false);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
+      `${path} overflows at mobile`,
+    ).toBe(false);
   }
   expect(errors).toEqual([]);
   await page.getByRole('button', { name: 'Reiniciar demo', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Reiniciar demo', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ck-demo-v1')).step)).toBe(0);
-  if (offline) { expect(remoteRequests).toEqual([]); console.log('OFFLINE PASS: the standalone file works from disk with no HTTP requests.'); }
-  console.log('PASS: 10 chapters, full sale, validations, reminder, dispatch, repeat, persistence, CSV, reassignment, prices, forecast, inventory, accounting, reset, 18 mobile routes, zero browser errors.');
-} finally { await browser.close(); }
+  if (offline) {
+    expect(remoteRequests).toEqual([]);
+    console.log('OFFLINE PASS: the standalone file works from disk with no HTTP requests.');
+  }
+  console.log(
+    'PASS: 10 chapters, full sale, validations, reminder, dispatch, repeat, persistence, CSV, reassignment, prices, forecast, inventory, accounting, reset, 18 mobile routes, zero browser errors.',
+  );
+} finally {
+  await browser.close();
+}
