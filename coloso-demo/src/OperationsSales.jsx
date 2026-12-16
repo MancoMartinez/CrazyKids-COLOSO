@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Send, ArrowRight, Search, FileText, Shirt, FileUp, Zap } from 'lucide-react';
 import { OrderNext, PageHead, Back, Status, Empty, History } from './ui/work.jsx';
 import {
+  paymentState,
   catalog,
   sizes,
   sum,
@@ -19,6 +20,7 @@ import {
   queueOrder,
 } from './operationsModel.js';
 import {
+  ClientPayments,
   OrderBadges,
   DeliveryFields,
   BranchFields,
@@ -42,7 +44,10 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
     order = orders.find((o) => o.id === id),
     d = ops.draft;
   const edit = (patch) => send('DRAFT', { draft: { ...d, ...patch } });
-  const editLine = (id, patch) => edit({ lines: d.lines.map((l) => (lineKey(l) === id ? { ...l, ...patch } : l)) });
+  const editLine = (id, patch) =>
+    edit({
+      lines: d.lines.map((l) => (lineKey(l) === id ? { ...l, ...patch } : l)),
+    });
   function submit(e) {
     e.preventDefault();
     const problems = draftErrors(d);
@@ -200,12 +205,17 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                         : 'Valor ilustrativo · falta fijarlo en Artículos y precios'}
                     </small>
                     <strong>{money(l.price)}</strong>
+                    <PriceKey line={l} send={send} />
                   </div>
                   <button
                     type="button"
                     className="wk-icon-button"
                     aria-label={`Eliminar ${l.ref}`}
-                    onClick={() => edit({ lines: d.lines.filter((x) => lineKey(x) !== lineKey(l)) })}
+                    onClick={() =>
+                      edit({
+                        lines: d.lines.filter((x) => lineKey(x) !== lineKey(l)),
+                      })
+                    }
                   >
                     <Trash2 size={18} />
                   </button>
@@ -238,7 +248,12 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                         step="1"
                         value={l.quantities[size]}
                         onChange={(e) =>
-                          editLine(lineKey(l), { quantities: { ...l.quantities, [size]: Number(e.target.value) } })
+                          editLine(lineKey(l), {
+                            quantities: {
+                              ...l.quantities,
+                              [size]: Number(e.target.value),
+                            },
+                          })
                         }
                       />
                       <small className={l.quantities[size] > available(ops, l.ref, size, l.color) ? 'shortage' : ''}>
@@ -250,7 +265,11 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                 <button
                   type="button"
                   className="wk-text-button"
-                  onClick={() => edit({ lines: [...d.lines, { ...newLine(l.ref), color: '' }] })}
+                  onClick={() =>
+                    edit({
+                      lines: [...d.lines, { ...newLine(l.ref), color: '' }],
+                    })
+                  }
                 >
                   <Plus size={16} />
                   Agregar esta referencia en otro color
@@ -279,6 +298,17 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                       maxLength={200}
                       onChange={(e) => editLine(lineKey(l), { notes: e.target.value })}
                     />
+                  </label>
+                  <label>
+                    Fecha programada por el cliente
+                    <input
+                      type="date"
+                      value={l.scheduled || ''}
+                      min={d.date}
+                      max={d.deliveryDate || undefined}
+                      onChange={(e) => editLine(lineKey(l), { scheduled: e.target.value })}
+                    />
+                    <small>Opcional · para entregas parciales</small>
                   </label>
                   <div>
                     <span>{sum(l.quantities)} prendas</span>
@@ -444,6 +474,7 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                         {l.name} · Color: {l.color || 'Por confirmar'}
                       </small>
                       {l.notes && <small>{l.notes}</small>}
+                      {l.scheduled && <small>Programada por el cliente: {l.scheduled}</small>}
                     </td>
                     {sizes.map((s) => (
                       <td key={s}>{l.quantities[s] || '—'}</td>
@@ -477,6 +508,7 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
         <p className="wk-caption">
           Elige “Guardar como PDF” en la ventana de impresión para entregar o compartir el archivo con el cliente.
         </p>
+        <ClientPayments order={order} send={send} />
         <ProcessNotes order={order} send={order.status === 'Devuelto' ? null : send} role="sales" />
         <History ops={ops} id={order.id} />
       </>
@@ -538,7 +570,7 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
         <span>{orders.length} pedidos de Adiela</span>
       </div>
       <div className="wk-table-wrap">
-        <table className="wk-table">
+        <table className="wk-table order-ledger">
           <thead>
             <tr>
               <th>Pedido / cliente</th>
@@ -554,7 +586,7 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
               <tr key={o.id}>
                 <td>
                   <strong>
-                    {o.id} · {o.client}
+                    <span className="ledger-no">{o.id}</span> · {o.client}
                   </strong>
                   <small>{o.city}</small>
                   <OrderBadges order={o} />
@@ -564,7 +596,10 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
                   <strong>{o.lines.length} referencias</strong>
                   <small>{orderUnits(o)} prendas en total</small>
                 </td>
-                <td>{money(orderTotal(o))}</td>
+                <td>
+                  {money(orderTotal(o))}
+                  <small className="pay-mini">{paymentState(o).label}</small>
+                </td>
                 <td>
                   <Status value={o.status} />
                 </td>
@@ -591,4 +626,74 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
 }
 function CheckIcon() {
   return <Send size={22} />;
+}
+
+// Cambiar el precio de una línea con la llave de autorización de Martha (Juan, 3 de diciembre).
+function PriceKey({ line, send }) {
+  const [open, setOpen] = useState(false),
+    [price, setPrice] = useState(''),
+    [key, setKey] = useState('');
+  if (!open)
+    return (
+      <button type="button" className="wk-text-button price-key-open" onClick={() => setOpen(true)}>
+        {line.override ? 'Precio autorizado · cambiar' : 'Cambiar precio con llave'}
+      </button>
+    );
+  return (
+    <div className="price-key">
+      <label>
+        Nuevo precio
+        <input type="number" min="1" step="100" value={price} onChange={(e) => setPrice(e.target.value)} />
+      </label>
+      <label>
+        Llave de Martha
+        <input
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={8}
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+        />
+      </label>
+      <button
+        type="button"
+        className="wk-btn primary"
+        disabled={!(Number(price) > 0) || !key}
+        onClick={() => {
+          if (
+            send(
+              'PRICE_OVERRIDE',
+              { line: lineKey(line), price: Number(price), authKey: key },
+              'Precio autorizado por Martha.',
+            )
+          ) {
+            setOpen(false);
+            setKey('');
+          }
+        }}
+      >
+        Autorizar
+      </button>
+      {line.override && (
+        <button
+          type="button"
+          className="wk-text-button"
+          disabled={!key}
+          onClick={() =>
+            send(
+              'PRICE_OVERRIDE',
+              { line: lineKey(line), price: null, authKey: key },
+              'Vuelve el precio de la lista.',
+            ) && setOpen(false)
+          }
+        >
+          Volver al precio de la lista
+        </button>
+      )}
+      <button type="button" className="wk-text-button" onClick={() => setOpen(false)}>
+        Cancelar
+      </button>
+    </div>
+  );
 }

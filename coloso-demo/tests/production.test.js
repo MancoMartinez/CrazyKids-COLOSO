@@ -10,6 +10,8 @@ import {
 } from '../src/operationsModel.js';
 import { payable } from '../src/productionModel.js';
 const act = (s, kind, args = {}, role = 'admin') => operationsReducer(s, { role, kind, ...args });
+// Tarifas, cuentas y pagos de satélites: Administración con permiso de pagos (Yazmín o Martha).
+const pay = (s, kind, args = {}, user = 'yazmin') => operationsReducer(s, { role: 'direction', user, kind, ...args });
 const assignment = (s, id = '28') => s.production.cuts.find((c) => c.id === id).assignments[0];
 const outputs = [
   { ref: 'J2530', color: 'Azul', finish: 'Bordado', quantities: { ...curve(0), 4: 50, 6: 50 } },
@@ -27,6 +29,9 @@ test('one cut becomes multiple references conserving every size and snapshots ra
   assert.equal(act(s, 'PROD_FINISH', args), s);
   const provider = s.production.providers[0];
   s = act(s, 'PROD_PROVIDER', { provider: { ...provider, rates: { ...provider.rates, J2530: 9999 } } });
+  assert.equal(s.production.providers[0].rates.J2530, 3500, 'Producción no cambia tarifas');
+  s = pay(s, 'PROD_PROVIDER', { provider: { ...provider, rates: { ...provider.rates, J2530: 9999 } } });
+  assert.equal(s.production.providers[0].rates.J2530, 9999);
   assert.equal(assignment(s).outputs[0].rate, 3500);
 });
 test('receiving and repairing preserves stock, holds payment, and prevents duplicate receipt or bill', () => {
@@ -54,7 +59,7 @@ test('receiving and repairing preserves stock, holds payment, and prevents dupli
     { ...args, outputId: '28-A1-2', good: { ...curve(0), 8: 50 }, repair: curve(0) },
     'warehouse',
   );
-  assert.equal(act(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }), s);
+  assert.equal(pay(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }), s);
   assert.equal(
     act(
       s,
@@ -72,9 +77,18 @@ test('receiving and repairing preserves stock, holds payment, and prevents dupli
   );
   assert.equal(s.stock.J2530['4'], 50);
   assert.equal(payable(assignment(s)), true);
-  s = act(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' });
+  assert.equal(act(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }), s, 'Producción no prepara cuentas');
+  assert.equal(
+    pay(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }, 'contabilidad'),
+    s,
+    'contabilidad solo consulta',
+  );
+  s = pay(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' });
   assert.equal(assignment(s).bill.total, 560000);
-  assert.equal(act(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }), s);
+  assert.equal(pay(s, 'PROD_BILL', { cutId: '28', assignmentId: '28-A1' }), s);
+  s = pay(s, 'PROD_PAY', { cutId: '28', assignmentId: '28-A1', part: 'total' });
+  assert.equal(assignment(s).payments[0].amount, 560000);
+  assert.equal(pay(s, 'PROD_PAY', { cutId: '28', assignmentId: '28-A1', part: 'total' }), s, 'no se paga dos veces');
 });
 test('cut assignment cannot overallocate and external maquila cannot use a regular satellite', () => {
   let s = initialOperations();

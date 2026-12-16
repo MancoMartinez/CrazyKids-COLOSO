@@ -81,7 +81,8 @@ export const tourSteps = [
     'Abre el despacho para mostrar destinatario, ciudad, dirección y todas las prendas enviadas.',
   ],
 ];
-export default function OperationsTour() {
+// compact: dentro de las áreas, sin práctica activa, solo un botón discreto (prototipo de trabajo, 15 dic).
+export default function OperationsTour({ compact = false }) {
   const demo = useStore((s) => s.demo),
     dispatch = useStore((s) => s.dispatch),
     setRole = useStore((s) => s.setOpsRole),
@@ -112,6 +113,15 @@ export default function OperationsTour() {
       );
     }
   }
+  if (compact && !practice)
+    return (
+      <div className="tour-mini">
+        <button className="wk-btn quiet" onClick={start}>
+          Práctica guiada
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    );
   return (
     <section
       className={`operations-tour ${practice ? 'is-practice' : 'is-idle'}`}

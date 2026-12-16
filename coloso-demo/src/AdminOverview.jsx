@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PageHead } from './ui/work.jsx';
 import { money } from './model.js';
-import { sum, reserved, orderUnits, orderTotal, catalog } from './operationsModel.js';
+import { sum, reserved, orderUnits, orderTotal, catalog, paymentState } from './operationsModel.js';
+import { ClientPayments } from './OrderExtras.jsx';
 import {
   realData,
   boardStations,
@@ -11,13 +12,20 @@ import {
   assignmentAmount,
   assignmentStatus,
   supplyAvailable,
+  payStatus,
+  paidAmount,
 } from './productionModel.js';
 import { fmt } from './ProductionStations.jsx';
+import Odometer from './ui/Odometer.jsx';
+import CostSheet from './CostSheet.jsx';
+import { SatelliteStats, CarteraHeat, BasePrices } from './AdminStats.jsx';
 
 const Tile = ({ label, value, note }) => (
   <div className="adm-tile">
     <small>{label}</small>
-    <strong>{value}</strong>
+    <strong>
+      <Odometer value={value} />
+    </strong>
     {note && <span>{note}</span>}
   </div>
 );
@@ -26,7 +34,7 @@ const Source = ({ children }) => (
     Se alimenta de: {children}. Esta área solo consulta; los movimientos los registra cada área.
   </p>
 );
-export default function AdminOverview({ ops, section, go }) {
+export default function AdminOverview({ ops, section, go, send, user }) {
   const p = ops.production,
     cuts = p.cuts.filter((c) => !c.companion),
     outs = p.supplyOuts || [];
@@ -78,13 +86,26 @@ export default function AdminOverview({ ops, section, go }) {
       return { c, sewing, supplies, units, total: sewing + supplies };
     })
     .filter((r) => r.total > 0);
+  if (section === 'maquila-costs')
+    return (
+      <>
+        <PageHead
+          title="Costos de maquila"
+          description="Para las prendas que llegan hechas de una maquila externa: el valor que se le paga por prenda más lo que pone Crazy Kids, con la ganancia y el precio de lista."
+        />
+        <CostSheet key="maquila" ops={ops} send={send} canEdit={!!user?.caps?.includes('articles')} kind="maquila" />
+        <Source>Artículos y precios (referencias y listas) y lo que Martha escribe en esta ficha</Source>
+      </>
+    );
   if (section === 'costs')
     return (
       <>
         <PageHead
           title="Costos"
-          description="Lo que cuesta cada corte con la información que ya registran Producción y Bodega."
+          description="La ficha de costo por prenda con ganancia y precio redondeado, y lo que ya cuesta cada corte con lo que registran Producción y Bodega."
         />
+        <CostSheet ops={ops} send={send} canEdit={!!user?.caps?.includes('articles')} />
+        <BasePrices ops={ops} send={send} canEdit={!!user?.caps?.includes('articles')} />
         <div className="adm-tiles">
           <Tile
             label="Confección · cuentas preparadas"
@@ -288,7 +309,10 @@ export default function AdminOverview({ ops, section, go }) {
   if (section === 'accounts')
     return (
       <>
-        <PageHead title="Cuentas y remisiones" description="Lo que se debe a satélites y a proveedores de insumos." />
+        <PageHead
+          title="Cuentas y remisiones"
+          description="Lo que se debe a satélites y a proveedores de insumos, con la cartera de remisiones por antigüedad."
+        />
         <div className="adm-tiles">
           <Tile
             label="Cuentas de satélites preparadas"
@@ -299,6 +323,7 @@ export default function AdminOverview({ ops, section, go }) {
           <Tile label="Remisiones · debe" value={money(total(owed))} note={`${owed.length} remisiones`} />
           <Tile label="Remisiones · cancelado" value={money(total(paid))} note={`${paid.length} remisiones`} />
         </div>
+        <CarteraHeat />
         <section className="production-panel">
           <h2>Cuentas de cobro de satélites</h2>
           {[...billed, ...ready, ...held].length ? (
@@ -310,6 +335,7 @@ export default function AdminOverview({ ops, section, go }) {
                     <th>Satélite</th>
                     <th>Valor</th>
                     <th>Estado</th>
+                    <th>Pago</th>
                     <th>Observaciones de pago</th>
                   </tr>
                 </thead>
@@ -322,6 +348,10 @@ export default function AdminOverview({ ops, section, go }) {
                       <td>{provider(a)}</td>
                       <td>{money(assignmentAmount(a))}</td>
                       <td>{assignmentStatus(a, c).label}</td>
+                      <td>
+                        {payStatus(a, c).label}
+                        {paidAmount(a) > 0 && <small>Pagado: {money(paidAmount(a))}</small>}
+                      </td>
                       <td>{a.bill?.notes || '—'}</td>
                     </tr>
                   ))}
@@ -331,8 +361,12 @@ export default function AdminOverview({ ops, section, go }) {
           ) : (
             <p>Ninguna asignación tiene referencias finales todavía.</p>
           )}
-          <p className="wk-caption">Cada cuenta es por corte. Preparar la cuenta no registra firma ni pago.</p>
+          <p className="wk-caption">
+            Cada cuenta es por corte. Las tarifas, las cuentas y los pagos (70 % y 30 % con tintorería, o el total) se
+            registran en Satélites y pagos.
+          </p>
         </section>
+        <Receivables ops={ops} send={send} canPay={!!user?.caps?.includes('payments')} />
         <section className="production-panel">
           <h2>Remisiones por pagar · debe</h2>
           <div className="wk-table-wrap">
@@ -375,6 +409,7 @@ export default function AdminOverview({ ops, section, go }) {
           title="Permisos"
           description="Qué registra y qué consulta cada área sobre la información compartida."
         />
+        <AuthKeyPanel ops={ops} send={send} isMartha={!!user?.caps?.includes('authorize')} />
         <section className="production-panel">
           <div className="wk-table-wrap">
             <table className="wk-table">
@@ -532,7 +567,135 @@ export default function AdminOverview({ ops, section, go }) {
         </div>
         <p className="wk-caption">Cortes reales de 2026 más los ejemplos de práctica.</p>
       </section>
+      <SatelliteStats ops={ops} />
       <Source>Ventas, Corte y producción, Bodega e Insumos</Source>
     </>
+  );
+}
+
+// Pagos de clientes mayoristas (50/50): lo que falta por cobrar en cada orden. Martha y Yazmín registran pagos aquí;
+// Adiela también puede hacerlo desde la orden en Ventas.
+function Receivables({ ops, send, canPay }) {
+  const [open, setOpen] = useState('');
+  const rows = ops.orders
+    .filter((o) => o.status !== 'Devuelto' && orderTotal(o) > 0)
+    .map((o) => ({ o, st: paymentState(o) }))
+    .filter(({ st }) => st.due > 0)
+    .sort((a, b) => b.st.due - a.st.due);
+  const due = rows.reduce((n, r) => n + r.st.due, 0);
+  return (
+    <section className="production-panel">
+      <h2>Pagos de clientes mayoristas · 50/50</h2>
+      <p>
+        {rows.length} órdenes con saldo · <strong>{money(due)}</strong> por cobrar
+      </p>
+      <div className="wk-table-wrap">
+        <table className="wk-table">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Total</th>
+              <th>Pagado</th>
+              <th>Saldo</th>
+              <th>Estado</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, 30).map(({ o, st }) => (
+              <React.Fragment key={o.id}>
+                <tr>
+                  <td>
+                    <strong>
+                      {o.id} · {o.client}
+                    </strong>
+                    <small>{o.status}</small>
+                  </td>
+                  <td>{money(st.total)}</td>
+                  <td>{money(st.paid)}</td>
+                  <td>
+                    <strong>{money(st.due)}</strong>
+                  </td>
+                  <td>{st.label}</td>
+                  <td>
+                    <button className="wk-btn" onClick={() => setOpen(open === o.id ? '' : o.id)}>
+                      {open === o.id ? 'Cerrar' : canPay ? 'Registrar pago' : 'Ver pagos'}
+                    </button>
+                  </td>
+                </tr>
+                {open === o.id && (
+                  <tr>
+                    <td colSpan={6}>
+                      <ClientPayments order={o} send={send} canPay={canPay} />
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// Llave de autorización de Martha: rebajas y descuentos en remisiones, cambios de precio en la orden de pedido y
+// anular pagos ya registrados. La de la demo es de ejemplo y se cambia aquí.
+function AuthKeyPanel({ ops, send, isMartha }) {
+  const [current, setCurrent] = useState(''),
+    [next, setNext] = useState('');
+  return (
+    <section className="production-panel auth-key">
+      <div className="wk-section-head">
+        <div>
+          <h2>Llave de autorización</h2>
+          <p>
+            Martha la tiene. Autoriza cambios de precio en la orden de pedido y anular pagos ya registrados (de clientes
+            y de satélites). Las rebajas de los locales ya no la piden.
+          </p>
+        </div>
+        <span className="wk-status">{ops.authKey ? 'Llave propia' : 'Llave de ejemplo: 7777'}</span>
+      </div>
+      {isMartha ? (
+        <div className="pay-row">
+          <label>
+            Llave actual
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+            />
+          </label>
+          <label>
+            Llave nueva · 4 a 8 números
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
+          </label>
+          <button
+            className="wk-btn primary"
+            disabled={!current || !/^\d{4,8}$/.test(next)}
+            onClick={() => {
+              if (send('AUTH_KEY', { current, next }, 'Llave cambiada.')) {
+                setCurrent('');
+                setNext('');
+              }
+            }}
+          >
+            Cambiar llave
+          </button>
+        </div>
+      ) : (
+        <p className="wk-caption">Solo Martha cambia la llave.</p>
+      )}
+    </section>
   );
 }

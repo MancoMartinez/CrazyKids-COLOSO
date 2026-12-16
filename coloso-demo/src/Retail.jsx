@@ -2,11 +2,21 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Zap } from 'lucide-react';
 import { storeStaff } from './users.js';
 import { warehousePeople } from './lonas.js';
+import CatalogImport from './CatalogImport.jsx';
 import { PageHead, Back, Empty } from './ui/work.jsx';
 import { money } from './model.js';
 import { PrintButton } from './OperationsDocuments.jsx';
 import logo from './assets/ck-icon.png';
-import { findArticle, storeStock, parseCurve, saleTotals, sellable, storeNeeds } from './retailModel.js';
+import {
+  roundPrice,
+  PRICE_STEP,
+  findArticle,
+  storeStock,
+  parseCurve,
+  saleTotals,
+  sellable,
+  storeNeeds,
+} from './retailModel.js';
 
 const when = (v) =>
   new Date(v).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' });
@@ -102,7 +112,9 @@ function Pos({ r, send, go, storeId }) {
     if (
       send(
         'RETAIL_SALE',
-        { sale: { storeId, list, seller, client, lines, rebate: Number(rebate) || 0, discountPct: Number(pct) || 0 } },
+        {
+          sale: { storeId, list, seller, client, lines, rebate: Number(rebate) || 0, discountPct: Number(pct) || 0 },
+        },
         'Remisión generada. El inventario del local se descontó.',
       )
     )
@@ -305,8 +317,8 @@ function Pos({ r, send, go, storeId }) {
             )}
           </div>
           <p className="wk-caption">
-            La rebaja en pesos y el porcentaje son opciones separadas: la remisión lleva una u otra. Los decide quien
-            maneja la venta.
+            La rebaja en pesos y el porcentaje son opciones separadas: la remisión lleva una u otra. Quedan registradas
+            con el nombre de quien hizo la remisión.
           </p>
         </div>
         <dl>
@@ -509,6 +521,7 @@ function Remissions({ r, go, storeId }) {
 function Articles({ r, send, canEdit, showCost }) {
   const blank = { code: '', ref: '', name: '', cost: '', prices: {} },
     [v, setV] = useState(null),
+    [round, setRound] = useState(true),
     [search, setSearch] = useState(''),
     [filter, setFilter] = useState('Con precio'),
     [listName, setListName] = useState('');
@@ -554,6 +567,7 @@ function Articles({ r, send, canEdit, showCost }) {
           </button>
         )}
       </PageHead>
+      {canEdit && <CatalogImport r={r} send={send} />}
       {canEdit && v && (
         <form className="production-panel" onSubmit={save}>
           <h2>{r.articles.some((a) => a.ref === v.ref.trim().toUpperCase()) ? 'Editar' : 'Crear'} artículo</h2>
@@ -593,9 +607,36 @@ function Articles({ r, send, canEdit, showCost }) {
                   step="1"
                   value={v.prices[l] || ''}
                   onChange={(e) => setV({ ...v, prices: { ...v.prices, [l]: e.target.value } })}
+                  onBlur={(e) =>
+                    round &&
+                    Number(e.target.value) > 0 &&
+                    setV({ ...v, prices: { ...v.prices, [l]: String(roundPrice(Number(e.target.value))) } })
+                  }
                 />
               </label>
             ))}
+          </div>
+          <div className="round-row">
+            <label className="packing-check">
+              <input type="checkbox" checked={round} onChange={(e) => setRound(e.target.checked)} />
+              Redondear de {PRICE_STEP.toLocaleString('es-CO')} en {PRICE_STEP.toLocaleString('es-CO')} al escribir cada
+              precio
+            </label>
+            <button
+              type="button"
+              className="wk-btn"
+              onClick={() =>
+                setV({
+                  ...v,
+                  prices: Object.fromEntries(
+                    Object.entries(v.prices).map(([l, n]) => [l, Number(n) > 0 ? String(roundPrice(Number(n))) : n]),
+                  ),
+                })
+              }
+            >
+              Redondear todos de {PRICE_STEP.toLocaleString('es-CO')} en {PRICE_STEP.toLocaleString('es-CO')}
+            </button>
+            <span className="wk-caption">Ej.: 23.437 → 24.000. Después puedes cambiar el valor a mano.</span>
           </div>
           <p className="wk-caption">
             Deja en blanco las listas que no apliquen. Sin código, se usa la referencia. Los locales no ven el costo
@@ -662,7 +703,10 @@ function Articles({ r, send, canEdit, showCost }) {
             <tbody>
               {shown.map((a) => (
                 <tr key={a.ref}>
-                  <td>{a.code}</td>
+                  <td>
+                    {a.photo && <img className="article-thumb" src={a.photo} alt="" />}
+                    {a.code}
+                  </td>
                   <td>
                     <strong>{a.ref}</strong>
                     <small>{a.name}</small>

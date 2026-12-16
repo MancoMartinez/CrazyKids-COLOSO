@@ -1,6 +1,7 @@
 import { lineKey } from './colorInventory.js';
 import { ProductionReceipts } from './WarehouseReceipts.jsx';
 import ReferencePacking from './ReferencePacking.jsx';
+import DispatchSeal, { dispatchState } from './ui/DispatchSeal.jsx';
 import React, { useEffect, useState } from 'react';
 import {
   Package,
@@ -67,6 +68,7 @@ export default function WarehouseWorkspace({ ops, send, go, section, id }) {
         >
           <Status value="Despachado" />
         </PageHead>
+        <DispatchSeal order={order} />
         <OrderBadges order={order} />
         <OrderNext order={order} />
         <section className="dispatch-destination">
@@ -186,6 +188,7 @@ export default function WarehouseWorkspace({ ops, send, go, section, id }) {
             }
           />
         </PageHead>
+        <DispatchSeal order={order} />
         <OrderBadges order={order} />
         <OrderNext order={order} />
         <ol className="warehouse-guide" aria-label="Estado del pedido">
@@ -467,6 +470,7 @@ export default function WarehouseWorkspace({ ops, send, go, section, id }) {
             )}
           </section>
         </div>
+        {!multi.length && !closed && order.lines.length > 1 && <PartialDispatch order={order} send={send} />}
         <section className="packing-finish">
           {multi.length > 0 && !closed ? (
             <BranchDispatch order={order} send={send} />
@@ -614,6 +618,10 @@ export default function WarehouseWorkspace({ ops, send, go, section, id }) {
                   </td>
                   <td>
                     <Status value="Despachado" />
+                    <small>
+                      Finalizado
+                      {dispatchState(o).deliveries > 1 ? ` en ${dispatchState(o).deliveries} entregas` : ''}
+                    </small>
                   </td>
                   <td>
                     <button className="wk-btn" onClick={() => go(`completed/${o.id}`)}>
@@ -700,6 +708,11 @@ export default function WarehouseWorkspace({ ops, send, go, section, id }) {
                   ? 'Novedad pendiente'
                   : `${o.lines.length} referencias · ${orderUnits(o) - packedUnits(o)} prendas por empacar`}
               </small>
+              {dispatchState(o).kind === 'parcial' && (
+                <em className="queue-partial">
+                  Despacho parcial · {dispatchState(o).sentUnits} de {orderUnits(o)} ya salieron
+                </em>
+              )}
             </span>
             <span className="queue-action">
               {completed ? 'Ver despacho' : packedUnits(o) ? 'Continuar' : 'Comenzar'}
@@ -870,5 +883,94 @@ function Garment({ kind }) {
       </svg>
       <small>Guía visual</small>
     </div>
+  );
+}
+
+// Entrega parcial por referencias (nota del tablero, 28 nov): las referencias completas salen cuando el cliente las
+// programó; la orden se cierra con la última entrega.
+function PartialDispatch({ order, send }) {
+  const shipped = new Set(Object.values(order.shipments || {}).flatMap((x) => x.lines || [])),
+    [pick, setPick] = useState({}),
+    [lonas, setLonas] = useState(1),
+    [ok, setOk] = useState(false);
+  const rows = order.lines.map((l) => ({
+      l,
+      key: lineKey(l),
+      done: sum(l.packed) === sum(l.quantities),
+      sent: shipped.has(lineKey(l)),
+    })),
+    chosen = rows.filter((r) => pick[r.key] && r.done && !r.sent).map((r) => r.key),
+    partials = Object.entries(order.shipments || {}).filter(([k]) => k.startsWith('parcial-'));
+  const ready = chosen.length > 0 && ok && !!order.pickedBy && !order.issue && lonas >= 1 && lonas <= 999;
+  return (
+    <section className="partial-dispatch">
+      <div className="wk-section-head">
+        <div>
+          <h2>Entregas parciales por referencia</h2>
+          <p>Despacha las referencias completas cuando el cliente las programó. La orden se cierra con la última.</p>
+        </div>
+        {order.deliveryDate && <span className="wk-status">Entrega final {order.deliveryDate}</span>}
+      </div>
+      <ul className="partial-list">
+        {rows.map(({ l, key, done, sent }) => (
+          <li key={key} className={sent ? 'sent' : done ? 'ready' : ''}>
+            <label className="packing-check">
+              <input
+                type="checkbox"
+                disabled={!done || sent}
+                checked={!!pick[key] && !sent}
+                onChange={(e) => setPick({ ...pick, [key]: e.target.checked })}
+              />
+              <span>
+                <strong>
+                  {l.ref} · {l.color}
+                </strong>
+                <small>
+                  {sum(l.packed)} de {sum(l.quantities)} empacadas
+                  {l.scheduled ? ` · programada por el cliente para el ${l.scheduled}` : ''}
+                </small>
+              </span>
+            </label>
+            <em>{sent ? 'Ya salió' : done ? 'Lista' : 'Empacando'}</em>
+          </li>
+        ))}
+      </ul>
+      {partials.length > 0 && (
+        <p className="wk-caption">
+          {partials
+            .map(([k, x]) => `${k.replace('parcial-', 'Entrega ')}: ${x.lonas} ${x.lonas === 1 ? 'lona' : 'lonas'}`)
+            .join(' · ')}
+        </p>
+      )}
+      <div className="partial-actions">
+        <label className="packing-check">
+          <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+          Verifiqué destinatario y contenido
+        </label>
+        <label>
+          Lonas
+          <input type="number" min="1" max="999" value={lonas} onChange={(e) => setLonas(Number(e.target.value))} />
+        </label>
+        <button
+          className="wk-btn primary"
+          disabled={!ready}
+          onClick={() => {
+            if (
+              send(
+                'SHIP',
+                { id: order.id, packages: lonas, verified: true, lines: chosen },
+                'Entrega parcial despachada. Las lonas salieron de insumos.',
+              )
+            ) {
+              setPick({});
+              setOk(false);
+            }
+          }}
+        >
+          <Package size={18} />
+          Despachar {chosen.length || ''} {chosen.length === 1 ? 'referencia' : 'referencias'}
+        </button>
+      </div>
+    </section>
   );
 }

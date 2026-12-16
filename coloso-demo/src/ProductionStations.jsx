@@ -5,6 +5,7 @@ import { sum } from './operationsModel.js';
 import {
   preStations,
   printSteps,
+  designFields,
   finishingTasks,
   tasksFor,
   stationLabel,
@@ -191,7 +192,16 @@ function StationCardBody({ c, k, p, send }) {
     [stitches, setStitches] = useState('');
   const [inks, setInks] = useState(st.inks ?? ''),
     [crafts, setCrafts] = useState(st.crafts || ''),
-    [perGarment, setPerGarment] = useState(st.stitches ?? '');
+    [perGarment, setPerGarment] = useState(st.stitches ?? ''),
+    [ficha, setFicha] = useState(() => Object.fromEntries(designFields.map(([f]) => [f, st[f] || ''])));
+  const fichaFields = designFields.filter(([f]) => f !== 'technique' || k === 'estampado');
+  const fichaInputs = fichaFields.map(([f, l]) => (
+    <label key={f}>
+      {l}
+      <input maxLength={200} value={ficha[f]} onChange={(e) => setFicha({ ...ficha, [f]: e.target.value })} />
+    </label>
+  ));
+  const fichaPatch = () => Object.fromEntries(fichaFields.map(([f]) => [f, ficha[f]]));
   const done = st.logs.reduce((n, l) => n + l.qty, 0),
     status = st.status === 'Pendiente' ? (turn ? 'En espera' : 'Pendiente') : st.status,
     nextStep = printSteps.find(([x]) => !st.steps?.[x]);
@@ -283,7 +293,11 @@ function StationCardBody({ c, k, p, send }) {
               className="wk-form-grid"
               onSubmit={(e) => {
                 e.preventDefault();
-                act('detail', { patch: { inks: Number(inks) || 0, crafts } }, 'Tintas y manualidades guardadas.');
+                act(
+                  'detail',
+                  { patch: { inks: Number(inks) || 0, crafts, ...fichaPatch() } },
+                  'Ficha de estampado guardada.',
+                );
               }}
             >
               <label>
@@ -301,7 +315,8 @@ function StationCardBody({ c, k, p, send }) {
                 Manualidades (escarcha, flock…)
                 <input maxLength={200} value={crafts} onChange={(e) => setCrafts(e.target.value)} />
               </label>
-              <button className="wk-btn">Guardar datos de estampado</button>
+              {fichaInputs}
+              <button className="wk-btn">Guardar ficha de estampado</button>
             </form>
           )}
           {k === 'bordado' && (
@@ -309,7 +324,11 @@ function StationCardBody({ c, k, p, send }) {
               className="wk-form-grid"
               onSubmit={(e) => {
                 e.preventDefault();
-                act('detail', { patch: { stitches: Number(perGarment) || 0 } }, 'Puntadas guardadas.');
+                act(
+                  'detail',
+                  { patch: { stitches: Number(perGarment) || 0, ...fichaPatch() } },
+                  'Ficha de bordado guardada.',
+                );
               }}
             >
               <label>
@@ -323,7 +342,8 @@ function StationCardBody({ c, k, p, send }) {
                   onChange={(e) => setPerGarment(e.target.value)}
                 />
               </label>
-              <button className="wk-btn">Guardar puntadas</button>
+              {fichaInputs}
+              <button className="wk-btn">Guardar ficha de bordado</button>
               <p className="wk-caption">
                 El bordado es un costo interno de Crazy Kids (Martha, 10 de noviembre). No se calcula por puntadas
                 (reunión del 12 de noviembre). Falta definir cómo se costea.
@@ -402,6 +422,18 @@ function StationCardBody({ c, k, p, send }) {
             ? `${st.inks ?? 0} tintas${st.crafts ? ` · ${st.crafts}` : ''}`
             : `${st.stitches} puntadas por prenda`}
         </p>
+      )}
+      {(k === 'estampado' || k === 'bordado') && designFields.some(([f]) => st[f]) && (
+        <dl className="design-sheet">
+          {designFields
+            .filter(([f]) => st[f])
+            .map(([f, l]) => (
+              <div key={f}>
+                <dt>{l}</dt>
+                <dd>{st[f]}</dd>
+              </div>
+            ))}
+        </dl>
       )}
       {st.logs.length > 0 && (
         <details>

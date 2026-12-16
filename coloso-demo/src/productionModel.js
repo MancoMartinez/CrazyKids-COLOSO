@@ -1,5 +1,6 @@
 import { addColorQuantities } from './colorInventory.js';
 import real from './data/real2026.js';
+import { userById, authorized } from './users.js';
 
 // Tallas de producción: las 18 columnas de CORTES 2026. Ventas conserva sus 8 tallas.
 export const allSizes = real.sizes;
@@ -35,11 +36,19 @@ export const preStations = [
   ['bordado', 'Bordado'],
   ['estampado', 'Estampado'],
 ];
-// Pasos internos de estampado, en orden.
+// Pasos internos de estampado, en orden. Juan, 3 de diciembre: la termofijación va dentro de estampado.
 export const printSteps = [
   ['revelado', 'Revelado'],
   ['estampado', 'Estampado'],
   ['lavado', 'Lavado'],
+  ['termofijacion', 'Termofijación'],
+];
+// Ficha del diseño de bordado y estampado (nota del tablero, 28 nov): diseño, ubicación y colores; técnica en estampado.
+export const designFields = [
+  ['design', 'Diseño (código o nombre)'],
+  ['placement', 'Ubicación en la prenda'],
+  ['colors', 'Colores de tinta o hilo'],
+  ['technique', 'Técnica de estampado'],
 ];
 // Labores de terminación (7): sin orden fijo. Martha confirmó el 10 de noviembre que el termofijado se hace en terminación,
 // al principio o al final según la carga de trabajo. Aplica solo a los cortes que lo llevan.
@@ -346,6 +355,26 @@ export const outputPending = (o) =>
 export const payable = (a) =>
   a.stage === 'Terminado' && a.outputs.length > 0 && a.outputs.every((o) => o.receipt && total(o.receipt.repair) === 0);
 export const assignmentAmount = (a) => a.outputs.reduce((n, o) => n + total(o.quantities) * o.rate, 0);
+// Reunión del 12 de noviembre: Producción no ve tarifas ni cuentas; las fija y paga Administración (Yazmín o Martha).
+export const canPay = (user) => !!userById(user)?.caps?.includes('payments');
+export const ratesPending = (a) => a.outputs.some((o) => !o.rate);
+// Pago al satélite con tintorería: 70 % cuando entrega a tintorería y 30 % cuando entrega los arreglos.
+// Sin tintorería se paga la cuenta completa. El anticipo se calcula con la tarifa acordada al entregar a tintorería.
+export const reachedTintoreria = (a) =>
+  !!a.dates?.['Tintorería'] || ['Tintorería', 'Fábrica', 'Terminación', 'Terminado'].includes(a.stage);
+export const paymentsOf = (a) => (Array.isArray(a.payments) ? a.payments.filter((x) => !x.voided) : []);
+export const paidAmount = (a) => paymentsOf(a).reduce((n, x) => n + x.amount, 0);
+export function payStatus(a, c) {
+  const pays = paymentsOf(a),
+    advance = pays.find((x) => x.part === 'anticipo'),
+    done = pays.some((x) => x.part === 'saldo' || x.part === 'total');
+  if (done) return { label: 'Pagada', tone: 'success' };
+  if (advance) return { label: 'Anticipo 70 % pagado', tone: 'active' };
+  if (c?.route?.tintoreria === true && reachedTintoreria(a) && !a.bill)
+    return { label: 'Anticipo 70 % por pagar', tone: 'warning' };
+  if (a.bill) return { label: 'Cuenta por pagar', tone: 'warning' };
+  return { label: 'Sin cuenta todavía', tone: '' };
+}
 
 // Insumos: el saldo parte de la cantidad del Excel y descuenta las salidas registradas aquí.
 export function supplyAvailable(p, category, item, size) {
@@ -368,18 +397,28 @@ export function productionReducer(state, action) {
     'PROD_ASSIGN',
     'PROD_FINISH',
     'PROD_PROVIDER',
-    'PROD_BILL',
     'PROD_ROUTE',
     'PROD_STATION',
     'PROD_OWNER',
     'PROD_TRACK',
     'PROD_FINISHING',
     'PROD_SUPPLY_OUT',
+    'PROD_SUPPLY_CHECK',
+    'PROD_PROGRAM',
   ];
   const warehouse = ['PROD_RECEIVE', 'PROD_REPAIR', 'PROD_RECLASSIFY'];
+  const money = ['PROD_PROVIDER', 'PROD_BILL', 'PROD_RATE', 'PROD_PAY', 'PROD_PAY_VOID'];
+  // Martha asigna insumos y aplique al corte (reunión del 12 nov); usa el mismo permiso con que fija artículos y precios.
+  const martha = ['PROD_SUPPLY_PLAN'];
   if (
+    !(
+      action.role === 'direction' &&
+      martha.includes(action.kind) &&
+      userById(action.user)?.caps?.includes('articles')
+    ) &&
     !(action.role === 'admin' && admin.includes(action.kind)) &&
-    !(action.role === 'warehouse' && warehouse.includes(action.kind))
+    !(action.role === 'warehouse' && warehouse.includes(action.kind)) &&
+    !(action.role === 'direction' && money.includes(action.kind) && canPay(action.user))
   )
     return state;
   const c = p.cuts.find((c) => c.id === action.cutId),
@@ -403,6 +442,56 @@ export function productionReducer(state, action) {
     );
   const updateA = (next, message, stock, colorStock) =>
     update({ ...c, assignments: c.assignments.map((x) => (x.id === a.id ? next : x)) }, message, stock, colorStock);
+  // Programación de corte de René (reunión del 12 nov): tallas, referencia de tela, descripción, código base de la foto
+  // y fecha. Va antes del trazo; al pasar a corte queda enlazada con el corte que se registra.
+  if (action.kind === 'PROD_PROGRAM' && action.program && typeof action.program === 'object') {
+    const v = action.program,
+      programs = Array.isArray(p.programs) ? p.programs : [];
+    if (
+      !/^\d{4}-\d\d-\d\d$/.test(v.date || '') ||
+      !text(v.description) ||
+      !optText(v.fabric) ||
+      !optText(v.photoCode) ||
+      !optText(v.finalCode) ||
+      !optText(v.notes) ||
+      !valid(v.quantities) ||
+      !total(v.quantities)
+    )
+      return state;
+    const old = programs.find((x) => x.id === v.id);
+    if (v.id && (!old || old.status !== 'Programado')) return state;
+    const next = {
+      id: old?.id || `PRG-${programs.length + 1}`,
+      date: v.date,
+      description: v.description.trim(),
+      fabric: (v.fabric || '').trim(),
+      photoCode: (v.photoCode || '').trim(),
+      // Código final (tablero, 15 dic): la referencia con la que sale la prenda; puede quedar para después.
+      finalCode: (v.finalCode || '').trim(),
+      notes: (v.notes || '').trim(),
+      quantities: { ...v.quantities },
+      status: 'Programado',
+      owner: 'René',
+      cutId: null,
+      createdAt: old?.createdAt || now(),
+      history: [
+        ...(old?.history || []),
+        old
+          ? old.date !== v.date
+            ? `Ajustado: fecha del ${old.date} al ${v.date}.`
+            : 'Programación ajustada.'
+          : `Programado para el ${v.date}.`,
+      ],
+    };
+    return commit(
+      { ...p, programs: old ? programs.map((x) => (x.id === old.id ? next : x)) : [next, ...programs] },
+      `${next.id} · ${next.description}: ${next.history.at(-1)}`,
+    );
+  }
+  const program = action.programId
+    ? (p.programs || []).find((x) => x.id === action.programId && x.status === 'Programado')
+    : null;
+  if (action.kind === 'PROD_CREATE' && action.programId && !program) return state;
   if (
     action.kind === 'PROD_CREATE' &&
     text(action.cutId) &&
@@ -433,12 +522,41 @@ export function productionReducer(state, action) {
                 }
               : {}),
             assignments: [],
-            history: ['Corte registrado sin referencias finales.'],
+            ...(program
+              ? {
+                  program: {
+                    id: program.id,
+                    date: program.date,
+                    fabric: program.fabric,
+                    photoCode: program.photoCode,
+                    finalCode: program.finalCode || '',
+                    description: program.description,
+                  },
+                }
+              : {}),
+            history: [
+              ...(program ? [`Programado por René para el ${program.date} (${program.id}).`] : []),
+              'Corte registrado sin referencias finales.',
+            ],
           },
           ...p.cuts,
         ],
+        ...(program
+          ? {
+              programs: p.programs.map((x) =>
+                x.id === program.id
+                  ? {
+                      ...x,
+                      status: 'En corte',
+                      cutId: action.cutId.trim(),
+                      history: [...x.history, `Pasó a corte ${action.cutId.trim()}.`],
+                    }
+                  : x,
+              ),
+            }
+          : {}),
       },
-      `Corte ${action.cutId} registrado.`,
+      `Corte ${action.cutId} registrado${program ? ` desde la programación ${program.id}` : ''}.`,
     );
   }
   if (action.kind === 'PROD_PROVIDER') {
@@ -457,6 +575,7 @@ export function productionReducer(state, action) {
       return state;
     const old = p.providers.find((x) => x.id === v.id);
     if (old && old.type !== v.type) return state;
+    const keepRates = action.role !== 'direction';
     const provider = {
       ...(old || {}),
       id: old?.id || `provider-${p.providers.length + 1}`,
@@ -465,11 +584,11 @@ export function productionReducer(state, action) {
       document: v.document.trim(),
       phone: v.phone.trim(),
       address: v.address.trim(),
-      rates,
+      rates: keepRates ? old?.rates || {} : rates,
     };
     return commit(
       { ...p, providers: old ? p.providers.map((x) => (x.id === old.id ? provider : x)) : [...p.providers, provider] },
-      `Datos y tarifas guardados: ${provider.name}.`,
+      keepRates ? `Datos guardados: ${provider.name}.` : `Datos y tarifas guardados: ${provider.name}.`,
     );
   }
   if (
@@ -518,6 +637,93 @@ export function productionReducer(state, action) {
     );
   }
   if (!c || c.companion) return state;
+  // Insumos y aplique por grupo y número: Martha los asigna al corte; Terminación los marca como entregados y entonces
+  // salen del inventario de insumos.
+  if (action.kind === 'PROD_SUPPLY_PLAN') {
+    const plan = Array.isArray(c.supplyPlan) ? c.supplyPlan : [];
+    if (action.remove) {
+      const item = plan.find((x) => x.id === action.remove);
+      if (!item || item.checked) return state;
+      return update(
+        { ...c, supplyPlan: plan.filter((x) => x.id !== item.id) },
+        `Insumo quitado del corte: ${item.category} ${item.ref}.`,
+      );
+    }
+    const cat = real.supplies.find((x) => x.name === action.category),
+      item = cat?.items.find((i) => i.r === String(action.ref ?? '').trim()),
+      size = cat?.bySize ? action.size : undefined;
+    if (
+      !item ||
+      (cat.bySize && !(size in item.sizes)) ||
+      !Number.isSafeInteger(action.qty) ||
+      action.qty <= 0 ||
+      action.qty > 1000000 ||
+      !optText(action.note) ||
+      plan.length >= 60
+    )
+      return state;
+    const entry = clean({
+      id: `${c.id}-ins-${plan.length + 1}-${Date.now().toString(36)}`,
+      kind: cat.name.startsWith('APLIQUES') ? 'Aplique' : 'Insumo',
+      category: cat.name,
+      ref: item.r,
+      size,
+      qty: action.qty,
+      note: (action.note || '').trim(),
+      by: userById(action.user)?.name || 'Martha',
+      at: now(),
+      checked: null,
+    });
+    return update(
+      { ...c, supplyPlan: [...plan, entry] },
+      `${entry.kind} asignado al corte: ${cat.name} ${item.r}${size ? ` talla ${size}` : ''} · ${entry.qty}.`,
+    );
+  }
+  if (action.kind === 'PROD_SUPPLY_CHECK' && text(action.owner)) {
+    const plan = Array.isArray(c.supplyPlan) ? c.supplyPlan : [],
+      entry = plan.find((x) => x.id === action.planId);
+    if (!entry || entry.checked) return state;
+    const cat = real.supplies.find((x) => x.name === entry.category),
+      item = cat?.items.find((i) => i.r === entry.ref);
+    if (!item) return state;
+    const left = supplyAvailable(p, cat.name, item, entry.size);
+    if (left != null && entry.qty > left) return state;
+    const out = clean({
+      id: `SAL-${(p.supplyOuts || []).length + 1}`,
+      cutId: c.id,
+      at: now(),
+      category: cat.name,
+      ref: item.r,
+      size: entry.size,
+      qty: entry.qty,
+      price: item.p || 0,
+      destination: `${cutTitle(c)} · terminación`,
+      owner: action.owner.trim(),
+      note: 'Asignado por Martha al corte',
+    });
+    const next = {
+      ...c,
+      supplyPlan: plan.map((x) => (x.id === entry.id ? { ...x, checked: { at: now(), owner: out.owner } } : x)),
+    };
+    return commit(
+      {
+        ...p,
+        supplyOuts: [...(p.supplyOuts || []), out],
+        cuts: p.cuts.map((x) =>
+          x.id === c.id
+            ? {
+                ...next,
+                history: [
+                  ...c.history,
+                  `${entry.kind} entregado en terminación: ${cat.name} ${item.r} · ${entry.qty}.`,
+                ],
+              }
+            : x,
+        ),
+      },
+      `${entry.kind} entregado en terminación: ${cat.name} ${item.r} · ${entry.qty}. Sale del inventario de insumos.`,
+    );
+  }
   if (action.kind === 'PROD_ROUTE') {
     const r = cleanRoute(action.route);
     if (!r) return state;
@@ -604,6 +810,10 @@ export function productionReducer(state, action) {
           stitches: (v) => count(v, 10000000),
           crafts: (v) => typeof v === 'string' && v.length <= 200,
           note: (v) => typeof v === 'string' && v.length <= 200,
+          design: (v) => typeof v === 'string' && v.length <= 200,
+          placement: (v) => typeof v === 'string' && v.length <= 200,
+          colors: (v) => typeof v === 'string' && v.length <= 200,
+          technique: (v) => k === 'estampado' && typeof v === 'string' && v.length <= 200,
         },
         keys = Object.keys(action.patch);
       if (!keys.length || !keys.every((x) => allowed[x]?.(action.patch[x]))) return state;
@@ -774,8 +984,7 @@ export function productionReducer(state, action) {
           !text(o.color) ||
           !text(o.finish) ||
           !valid(o.quantities) ||
-          !total(o.quantities) ||
-          !rateOf(o),
+          !total(o.quantities),
       )
     )
       return state;
@@ -790,12 +999,13 @@ export function productionReducer(state, action) {
       quantities: { ...o.quantities },
       receipt: null,
     }));
+    const pending = outputs.filter((o) => !o.rate).map((o) => o.ref);
     return updateA(
       { ...a, stage: 'Terminado', outputs, dates: { ...a.dates, Terminado: now() } },
-      `${a.id}: terminación distribuida en ${outputs.map((o) => `${o.ref}: ${total(o.quantities)}`).join(' / ')}. Tarifas fijadas por referencia y proveedor.`,
+      `${a.id}: terminación distribuida en ${outputs.map((o) => `${o.ref}: ${total(o.quantities)}`).join(' / ')}.${pending.length ? ` Tarifa por fijar en Administración: ${pending.join(', ')}.` : ' Tarifas fijadas por referencia y proveedor.'}`,
     );
   }
-  const o = a.outputs.find((o) => o.id === action.outputId);
+  const o = a?.outputs.find((o) => o.id === action.outputId);
   const keep = (counts) =>
     Object.fromEntries(Object.entries(counts).filter(([s, n]) => n > 0 || legacySizes.includes(s)));
   const receiveStock = (counts) => ({
@@ -876,7 +1086,70 @@ export function productionReducer(state, action) {
       addColorQuantities(state.colorStock, o.ref, o.color, { [s]: n }),
     );
   }
-  if (action.kind === 'PROD_BILL' && payable(a) && !a.bill && optText(action.notes)) {
+  if (
+    action.kind === 'PROD_RATE' &&
+    a &&
+    !a.bill &&
+    o &&
+    Number.isSafeInteger(action.rate) &&
+    action.rate > 0 &&
+    action.rate <= 10000000
+  )
+    return updateA(
+      { ...a, outputs: a.outputs.map((x) => (x.id === o.id ? { ...o, rate: action.rate } : x)) },
+      `${o.ref}: tarifa de ${action.rate} COP por prenda fijada por ${userById(action.user)?.name || 'Administración'}.`,
+    );
+  // Anular un pago al satélite: cambio a algo cerrado, con la llave de Martha y el motivo.
+  if (action.kind === 'PROD_PAY_VOID' && a && authorized(state, action.authKey) && text(action.reason)) {
+    const pay = paymentsOf(a).find((x) => x.id === action.paymentId);
+    if (!pay) return state;
+    return updateA(
+      {
+        ...a,
+        payments: a.payments.map((x) =>
+          x.id === pay.id ? { ...x, voided: { at: now(), reason: action.reason.trim() } } : x,
+        ),
+      },
+      `Pago de ${pay.amount} COP anulado con la llave de Martha: ${action.reason.trim()}.`,
+    );
+  }
+  if (
+    action.kind === 'PROD_PAY' &&
+    a &&
+    ['anticipo', 'saldo', 'total'].includes(action.part) &&
+    optText(action.notes)
+  ) {
+    const pays = paymentsOf(a),
+      advance = pays.find((x) => x.part === 'anticipo'),
+      closed = pays.some((x) => x.part === 'saldo' || x.part === 'total'),
+      by = userById(action.user)?.name || 'Administración';
+    if (closed) return state;
+    let amount = 0,
+      msg = '';
+    if (action.part === 'anticipo') {
+      if (c.route?.tintoreria !== true || advance || a.bill || !reachedTintoreria(a)) return state;
+      if (!Number.isSafeInteger(action.rate) || action.rate <= 0 || action.rate > 10000000) return state;
+      amount = Math.round(total(a.quantities) * action.rate * 0.7);
+      msg = `Anticipo 70 % al satélite: ${amount} COP (${total(a.quantities)} prendas a ${action.rate} COP). Registró ${by}.`;
+    } else {
+      if (!a.bill) return state;
+      if (action.part === 'saldo' && !advance) return state;
+      if (action.part === 'total' && advance) return state;
+      amount = Math.max(0, a.bill.total - (advance?.amount || 0));
+      msg = `${action.part === 'saldo' ? 'Saldo 30 %' : 'Pago total'} de ${a.bill.code}: ${amount} COP. Registró ${by}.`;
+    }
+    const payment = {
+      id: `${a.id}-pago-${(a.payments || []).length + 1}`,
+      part: action.part,
+      amount,
+      rate: action.part === 'anticipo' ? action.rate : undefined,
+      date: now(),
+      by,
+      notes: (action.notes || '').trim(),
+    };
+    return updateA({ ...a, payments: [...(a.payments || []), payment] }, msg);
+  }
+  if (action.kind === 'PROD_BILL' && payable(a) && !a.bill && !ratesPending(a) && optText(action.notes)) {
     const provider = p.providers.find((x) => x.id === a.providerId);
     if (!text(provider?.document)) return state;
     const bill = {
@@ -900,6 +1173,60 @@ export function productionReducer(state, action) {
     return updateA({ ...a, bill }, `Cuenta ${bill.code} preparada por ${bill.total} COP. Pendiente de firma y pago.`);
   }
   return state;
+}
+
+// Control de satélites (nota del tablero): qué se envió, qué volvió, cuánto falta, con qué calidad y en cuánto tiempo.
+// Envíos y regresos salen de SEGUIMIENTO 2026 (track.sent y track.back) o del avance registrado en COLOSO. La calidad
+// sale de la recepción en Bodega y el tiempo de las fechas registradas en COLOSO: el Excel no trae fecha de regreso.
+const after = ['Tintorería', 'Fábrica', 'Terminación', 'Terminado', 'En bodega'];
+export function satelliteControl(p, type = 'Satélite') {
+  const day = 86400000;
+  return p.providers
+    .filter((v) => v.type === type)
+    .map((v) => {
+      const rows = p.cuts.flatMap((c) => c.assignments.filter((a) => a.providerId === v.id).map((a) => ({ c, a })));
+      let sent = 0,
+        back = 0,
+        missing = 0,
+        short = 0,
+        good = 0,
+        checked = 0,
+        days = [];
+      for (const { c, a } of rows) {
+        const out = a.track?.sent ?? total(a.quantities),
+          returned = after.includes(a.stage) ? out : Math.min(out, a.track?.back || 0);
+        sent += out;
+        back += returned;
+        if (a.stage === 'Satélite') missing += Math.max(0, out - returned);
+        short += a.track?.short || 0;
+        for (const o of a.outputs || [])
+          if (o.receipt) {
+            good += total(o.receipt.good) - total(o.receipt.corrected || {});
+            checked += total(o.quantities);
+          }
+        const from = Date.parse(a.dates?.['Satélite'] || ''),
+          to = Date.parse(a.dates?.['Tintorería'] || a.dates?.['Fábrica'] || a.dates?.['Terminación'] || '');
+        if (from && to && to >= from) days.push((to - from) / day);
+        else if (c.date && a.dates?.['Fábrica']) {
+          const d = (Date.parse(a.dates['Fábrica']) - Date.parse(c.date)) / day;
+          if (d >= 0) days.push(d);
+        }
+      }
+      return {
+        id: v.id,
+        name: v.name,
+        assignments: rows.length,
+        open: rows.filter(({ a }) => a.stage === 'Satélite').length,
+        sent,
+        back,
+        missing,
+        short,
+        quality: checked ? Math.round((good / checked) * 100) : null,
+        avgDays: days.length ? Math.round((days.reduce((x, y) => x + y, 0) / days.length) * 10) / 10 : null,
+      };
+    })
+    .filter((r) => r.assignments > 0)
+    .sort((a, b) => b.missing - a.missing || b.sent - a.sent);
 }
 
 // Dónde está cada corte. Un corte repartido entre satélites puede estar en varias estaciones.
@@ -958,7 +1285,7 @@ export function assignmentStatus(a, c) {
     return {
       label: 'Cuenta preparada',
       owner: 'Administración',
-      next: 'Recoger firma y gestionar el pago fuera del demo.',
+      next: 'Recoger la firma y registrar el pago en Satélites y pagos (Administración).',
     };
   if (a.stage === 'En bodega')
     return {

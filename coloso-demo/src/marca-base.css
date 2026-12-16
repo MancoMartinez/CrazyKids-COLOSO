@@ -1,0 +1,61 @@
+/* COLOSO · Marca Crazy Kids (4 de diciembre de 2026): tipografías del manual 2025 y colores del espacio comercial.
+   Antarctica VAR (newglyph) va recortada a latín con sus ejes de ancho (75–175) y peso (300–950); Syncopate en
+   regular y negrita para rótulos. Antarctica es una fuente comercial: confirmar la licencia web antes de publicar
+   COLOSO en internet (ver DESIGN.md). */
+@font-face {
+  font-family: 'Antarctica';
+  src: url('./assets/fonts/antarctica-var.woff2') format('woff2');
+  font-weight: 300 950;
+  font-stretch: 75% 175%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Syncopate';
+  src: url('./assets/fonts/syncopate-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Syncopate';
+  src: url('./assets/fonts/syncopate-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root[data-mode='demo'] {
+  --paper: #f4f0ed;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --ink: #201e1f;
+  --muted: #5e5a5b;
+  --line: #e6e0db;
+  --lilac: #e6e6ff;
+  --violet: #3939ff;
+  --violet-dark: #001ce9;
+  --green: #1f3d19;
+  --sans: 'Antarctica', 'Archivo Variable', -apple-system, sans-serif;
+  --serif: 'Antarctica', 'Archivo Variable', -apple-system, sans-serif;
+  --font-sans: var(--sans);
+}
+:root[data-mode='demo'] body {
+  background: #f4f0ed;
+  font-family: var(--sans);
+}
+:root[data-mode='demo'] ::selection {
+  background: #fcaece;
+  color: #201e1f;
+}
+:root[data-mode='demo'] .workspace-wordmark .ck-logo {
+  display: block;
+}
+:root[data-mode='demo'] .workspace-search span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-mode='demo'] :focus-visible {
+  outline-color: #001ce9;
+}

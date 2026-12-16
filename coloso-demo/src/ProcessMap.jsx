@@ -199,8 +199,8 @@ export default function ProcessMap() {
           ))}
         </div>
         <p className="wk-caption">
-          Demo local: la información compartida vive en este navegador y los accesos por área son simulados. Usuarios,
-          jerarquías y servidor son la siguiente etapa.
+          Prototipo: la información compartida se guarda en este navegador. Usuarios con contraseña propia y una base de
+          datos compartida son la siguiente etapa. Actualizado con el tablero el 15 de diciembre.
         </p>
       </main>
     </div>

@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialOperations, normalizeOperations, operationsReducer, curveFromText } from '../src/operationsModel.js';
-import { parseCurve, findArticle, storeStock, saleTotals, storeNeeds, sellable } from '../src/retailModel.js';
+import {
+  parseCurve,
+  findArticle,
+  storeStock,
+  saleTotals,
+  storeNeeds,
+  sellable,
+  roundPrice,
+  costOf,
+} from '../src/retailModel.js';
 import { users, userById } from '../src/users.js';
 // Cada acción lleva el usuario de demostración y su área.
 const act = (s, kind, args = {}, user = 'local-2281') =>
@@ -60,22 +69,28 @@ test('a remission takes the list price, applies manual discounts and discounts t
   assert.equal(doc.total, 11 * 40000 + 8 * 39000);
   assert.equal(storeStock(s.retail, '2281', 'F6248'), -11);
   assert.equal(
-    act(s, 'RETAIL_SALE', { sale: sale({ discountPct: 10, rebate: 2000 }) }),
+    act(s, 'RETAIL_SALE', { sale: sale({ discountPct: 10, rebate: 2000 }), authKey: '7777' }),
     s,
     'rebaja y porcentaje son opciones separadas',
   );
-  s = act(s, 'RETAIL_SALE', { sale: sale({ discountPct: 10, lines: [{ ref: 'X6194', qty: 1, curve: '6=1' }] }) });
+  const discounted = { sale: sale({ discountPct: 10, lines: [{ ref: 'X6194', qty: 1, curve: '6=1' }] }) };
+  // Desde el 15 de diciembre las rebajas no piden la llave de Martha.
+  s = act(s, 'RETAIL_SALE', discounted);
   const d = s.retail.remissions[1];
   assert.deepEqual([d.id, d.subtotal, d.discount, d.rebate, d.total], ['2281-000002', 25000, 2500, 0, 22500]);
   assert.equal(d.lines[0].curve, '6=1');
   const e = act(
     s,
     'RETAIL_SALE',
-    { sale: sale({ storeId: '2265', rebate: 2000, lines: [{ ref: 'X6194', qty: 1 }] }) },
+    { sale: sale({ storeId: '2265', rebate: 2000, lines: [{ ref: 'X6194', qty: 1 }] }), authKey: '7777' },
     'local-2265',
   ).retail.remissions[2];
   assert.deepEqual([e.rebate, e.total], [2000, 23000]);
-  assert.equal(act(s, 'RETAIL_SALE', { sale: sale({ rebate: 99999999 }) }), s, 'la rebaja no supera la venta');
+  assert.equal(
+    act(s, 'RETAIL_SALE', { sale: sale({ rebate: 99999999 }), authKey: '7777' }),
+    s,
+    'la rebaja no supera la venta',
+  );
   s = act(s, 'RETAIL_SALE', { sale: sale({ storeId: 'visto' }) }, 'local-visto');
   assert.equal(s.retail.remissions[2].id, 'visto-000001');
   assert.deepEqual(saleTotals([{ qty: 2, price: 1000 }], 100, 50), {
@@ -336,4 +351,78 @@ test('saved demos gain the retail area and move to version 2 without losing remi
   );
   assert.ok(up.articles.length > 200);
   assert.deepEqual(up.clients, []);
+});
+
+test('prices round up to 1,000 pesos; the cost sheet adds every part and the margin, and Martha applies it to a list', () => {
+  assert.equal(roundPrice(23437), 24000);
+  assert.equal(roundPrice(24500), 25000, 'no hay precios de 500');
+  assert.equal(roundPrice(23000), 23000);
+  assert.equal(roundPrice(10000 * 1.3), 13000, 'sin error de decimales');
+  const sheet = {
+    parts: { confeccion: 6000, tintoreria: 2500, cordon: 300 },
+    avg: 0.85,
+    fabricPrice: 12000,
+    margin: 40,
+  };
+  const { fabric, cost, price } = costOf(sheet);
+  assert.equal(fabric, 10200, '0,85 m × 12.000');
+  assert.equal(cost, 19000);
+  assert.equal(price, 27000, '19.000 + 40 % = 26.600 → 27.000');
+  let s = initialOperations();
+  const ref = s.retail.articles[0].ref;
+  assert.equal(
+    act(s, 'RETAIL_COST_SHEET', { ref, sheet, apply: 'Mayorista 1' }, 'local-2281'),
+    s,
+    'el local no ve costos',
+  );
+  assert.equal(act(s, 'RETAIL_COST_SHEET', { ref, sheet: { ...sheet, margin: -5 } }, 'martha'), s);
+  s = act(s, 'RETAIL_COST_SHEET', { ref, sheet }, 'martha');
+  assert.equal(s.retail.costSheets[ref].margin, 40);
+  assert.notEqual(findArticle(s.retail, ref).prices['Mayorista 1'], 27000, 'guardar no cambia precios');
+  s = act(s, 'RETAIL_COST_SHEET', { ref, sheet, apply: 'Mayorista 1' }, 'martha');
+  assert.equal(findArticle(s.retail, ref).prices['Mayorista 1'], 27000);
+  assert.equal(findArticle(s.retail, ref).cost, 19000);
+  // Costo de maquila: sin tela; se guarda aparte de la ficha de producción propia.
+  const maq = {
+    kind: 'maquila',
+    parts: { maquila: 15000, etiquetas: 400, botones: 600 },
+    avg: 0,
+    fabricPrice: 0,
+    margin: 50,
+  };
+  assert.deepEqual(costOf({ ...maq, avg: 2, fabricPrice: 9000 }), { fabric: 0, cost: 16000, price: 24000 });
+  s = act(s, 'RETAIL_COST_SHEET', { ref, sheet: maq }, 'martha');
+  assert.equal(s.retail.maquilaSheets[ref].parts.maquila, 15000);
+  assert.equal(s.retail.costSheets[ref].kind, 'propia', 'la ficha propia sigue intacta');
+});
+
+test('las referencias nuevas del catálogo se cargan con precios de 1.000 en 1.000 y foto opcional', async () => {
+  const { parseCatalogRows } = await import('../src/catalogRows.js');
+  const rows = parseCatalogRows('Referencia\tNombre\nj6301\tJean niña\t44.500\t31800\nF7000;Falda;30000', [
+    'Detal',
+    'Mayorista 1',
+  ]);
+  assert.deepEqual(rows, [
+    { ref: 'J6301', name: 'Jean niña', prices: { Detal: 45000, 'Mayorista 1': 32000 } },
+    { ref: 'F7000', name: 'Falda', prices: { Detal: 30000 } },
+  ]);
+  let s = initialOperations();
+  const photo = 'data:image/jpeg;base64,' + 'A'.repeat(100);
+  s = act(
+    s,
+    'RETAIL_ARTICLE',
+    { article: { ref: 'J6301', name: 'Jean niña', prices: rows[0].prices, photo } },
+    'martha',
+  );
+  assert.equal(findArticle(s.retail, 'J6301').photo, photo);
+  assert.equal(
+    act(
+      s,
+      'RETAIL_ARTICLE',
+      { article: { ref: 'J6302', name: 'X', prices: {}, photo: 'javascript:alert(1)' } },
+      'martha',
+    ),
+    s,
+    'solo fotos JPEG o WebP',
+  );
 });

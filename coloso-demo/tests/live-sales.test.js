@@ -178,3 +178,18 @@ test('restarting the live demo keeps the original backup', () => {
   assert.equal(d.operationsBackup.draft.client, 'Original');
   assert.equal(liveSalesOperations().colorStock.X6311.azul['6'], 5);
 });
+
+test('sales indicators filter by day, week, month and year', async () => {
+  const { periodRange, shiftAnchor, salesIndicators } = await import('../src/salesMetrics.js');
+  const { initialOperations } = await import('../src/operationsModel.js');
+  assert.deepEqual(periodRange('week', '2026-12-03'), { from: '2026-11-30', to: '2026-12-06' }, 'lunes a domingo');
+  assert.deepEqual(periodRange('month', '2026-02-10'), { from: '2026-02-01', to: '2026-02-28' });
+  assert.deepEqual(periodRange('year', '2026-12-03'), { from: '2026-01-01', to: '2026-12-31' });
+  assert.equal(periodRange('all', '2026-12-03'), null);
+  assert.equal(shiftAnchor('month', '2026-01-31', 1), '2026-02-01');
+  const s = initialOperations(),
+    all = salesIndicators(s).orders.length,
+    none = salesIndicators(s, { from: '1999-01-01', to: '1999-12-31' }).orders.length;
+  assert.ok(all > 0);
+  assert.equal(none, 0);
+});

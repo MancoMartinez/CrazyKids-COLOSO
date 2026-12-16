@@ -1,0 +1,54 @@
+/* Panel de Martha (15 dic): tarjetas, controles segmentados, simulador y gráficas. */
+.mp-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: -4px 0 18px; font-size: 14px; color: #5e5a5b; }
+.mp-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.tag { display: inline-block; padding: 3px 8px; border-radius: 5px; font: 700 10px/1.2 var(--t-label, inherit); letter-spacing: 0.08em; text-transform: uppercase; }
+.tag.real { background: #201e1f; color: #f4f0ed; }
+.tag.reg { background: #3939ff; color: #fff; }
+.tag.est { background: #daff02; color: #201e1f; }
+.mp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-bottom: 18px; }
+.mp-kpi { background: #fff; border: 1.5px solid #201e1f; border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.mp-kpi small { font: 700 11px/1.2 var(--t-label, inherit); letter-spacing: 0.08em; text-transform: uppercase; color: #5e5a5b; }
+.mp-kpi strong { font: 900 clamp(20px, 2vw, 28px)/1.05 var(--t-display, inherit); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.mp-kpi span { font-size: 13px; color: #5e5a5b; }
+.mp-kpi.warn { border-color: #fc3838; box-shadow: inset 6px 0 0 #fc3838; }
+.mp-kpi.ok { box-shadow: inset 6px 0 0 #37de52; }
+.mp-card { margin-bottom: 18px; }
+.mp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.mp-head h2 { margin: 0; }
+.mp-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.mp-seg { display: inline-flex; border: 1.5px solid #201e1f; border-radius: 9px; overflow: hidden; }
+.mp-seg button { min-height: 38px; padding: 0 12px; border: 0; border-left: 1.5px solid #201e1f; background: transparent; font: 600 13px/1 inherit; color: #201e1f; cursor: pointer; }
+.mp-seg button:first-child { border-left: 0; }
+.mp-seg button[aria-checked='true'] { background: #201e1f; color: #f4f0ed; }
+.mp-seg button:focus-visible { outline: 2.5px solid #3939ff; outline-offset: -3px; }
+.mp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; }
+.mp-two > .mp-card { margin-bottom: 18px; }
+.mp-lever { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid rgba(32, 30, 31, 0.1); }
+.mp-lever > span { display: flex; justify-content: space-between; gap: 12px; }
+.mp-lever output { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mp-lever input[type='range'] { width: 100%; accent-color: #3939ff; min-height: 32px; }
+.mp-lever small { color: #5e5a5b; }
+.mp-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.mp-out > div { background: #f4f0ed; border-radius: 10px; padding: 12px; display: grid; gap: 4px; }
+.mp-out small { font-size: 12px; color: #5e5a5b; }
+.mp-out strong { font: 800 18px/1.1 var(--t-display, inherit); font-variant-numeric: tabular-nums; }
+.mp-out em { font-style: normal; font-weight: 700; font-size: 13px; color: #5e5a5b; }
+.mp-out em.up { color: #138a2a; }
+.mp-out em.down { color: #c41f1f; }
+.mp-out span { font-size: 12px; color: #5e5a5b; }
+.mp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.mp-field { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.mp-field input { min-height: 42px; font-size: 16px; padding: 0 10px; border: 1.5px solid #201e1f; border-radius: 8px; }
+.mp-field small { font-weight: 400; color: #5e5a5b; }
+.mp-month { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; align-items: end; margin: 12px 0; }
+.mp-month label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.mp-month input, .mp-month select { min-height: 42px; font-size: 16px; }
+.pc { position: relative; width: 100%; }
+.pc svg { display: block; }
+.pc-grid { stroke: rgba(32, 30, 31, 0.1); }
+.pc-zero { stroke: #201e1f; stroke-width: 1.5; }
+.pc-tick { font-size: 11px; fill: #5e5a5b; font-variant-numeric: tabular-nums; }
+.pc-on { filter: brightness(0.85); }
+.pc-tip { position: absolute; top: 8px; width: 190px; background: #201e1f; color: #f4f0ed; border-radius: 8px; padding: 8px 10px; font-size: 12px; display: grid; gap: 3px; pointer-events: none; }
+.pc-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+@media (max-width: 600px) { .mp-out { grid-template-columns: 1fr; } }

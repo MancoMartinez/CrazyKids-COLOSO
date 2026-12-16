@@ -114,7 +114,7 @@ export default function App() {
     if (
       demo &&
       page !== 'operations' &&
-      ['sales', 'admin', 'warehouse', 'direction', 'store', 'storeadmin'].includes(opsRole)
+      ['sales', 'admin', 'warehouse', 'direction', 'store', 'storeadmin', 'design'].includes(opsRole)
     )
       nav(`/demo/operations/${opsRole}`, { replace: true });
   }, [demo, page, opsRole, nav]);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Zap, CalendarClock, Store, Plus, Trash2, MessageSquarePlus, Scale } from 'lucide-react';
-import { levelUnits, branchesOf, deliveryText, daysLeft, sizes, sum } from './operationsModel.js';
+import { levelUnits, branchesOf, deliveryText, daysLeft, sizes, sum, paymentState } from './operationsModel.js';
+import { money } from './model.js';
 
 // Marcas visibles en Ventas y Bodega: despacho inmediato, fecha de entrega al cliente y número de tiendas.
 export function OrderBadges({ order: o }) {
@@ -34,14 +35,17 @@ export function DeliveryFields({ d, edit }) {
   return (
     <div className="sales-delivery">
       <label>
-        Fecha de entrega al cliente
+        Fecha de entrega final
         <input
           type="date"
           value={d.deliveryDate || ''}
           min={d.date}
           onChange={(e) => edit({ deliveryDate: e.target.value })}
         />
-        <small>La fecha que se le promete al cliente. Bodega la ve en su cola.</small>
+        <small>
+          La fecha en que el cliente recibe todo. Cada referencia puede llevar su fecha programada para entregas
+          parciales.
+        </small>
       </label>
       <label className="sales-urgent">
         <input type="checkbox" checked={!!d.urgent} onChange={(e) => edit({ urgent: e.target.checked })} />
@@ -341,3 +345,146 @@ export function ProcessNotes({ order, send, role }) {
 export const branchUnits = (o, id) => o.lines.filter((l) => l.branch === id).reduce((n, l) => n + sum(l.quantities), 0);
 export const branchPacked = (o, id) =>
   o.lines.filter((l) => l.branch === id).reduce((n, l) => n + sum(l.packed || {}), 0);
+
+// Pagos del cliente mayorista 50/50 (Juan, 3 de diciembre): abono del 50 %, saldo y cada pago con quién lo registró.
+export function ClientPayments({ order, send, canPay = true }) {
+  const st = paymentState(order),
+    [amount, setAmount] = useState(''),
+    [method, setMethod] = useState('Transferencia'),
+    [note, setNote] = useState('');
+  const suggestion = st.paid < st.half ? st.half - st.paid : st.due;
+  const pct = st.total ? Math.min(100, Math.round((st.paid / st.total) * 100)) : 0;
+  return (
+    <section className="client-pay">
+      <div className="wk-section-head">
+        <div>
+          <h2>Pagos del cliente · 50/50</h2>
+          <p>
+            Total {money(st.total)} · abono del 50 % {money(st.half)} · pagado {money(st.paid)} ·{' '}
+            <strong>saldo {money(st.due)}</strong>
+          </p>
+        </div>
+        <span className={`wk-status ${st.label === 'Pagado' ? 'success' : st.paid ? 'active' : 'warning'}`}>
+          {st.label}
+        </span>
+      </div>
+      <div className="pay-track" style={{ '--p': pct / 100 }} aria-hidden="true">
+        <span className="pay-half" />
+      </div>
+      {(order.payments || []).length > 0 && (
+        <ol className="pay-list">
+          {order.payments.map((x) => (
+            <li key={x.id} className={x.voided ? 'voided' : ''}>
+              <strong>{money(x.amount)}</strong> · {x.at.slice(0, 10)} · {x.method || 'Sin medio'} · {x.by}
+              {x.note && <small> · {x.note}</small>}
+              {x.voided ? (
+                <small> · Anulado: {x.voided.reason}</small>
+              ) : (
+                canPay && (
+                  <VoidWithKey
+                    onConfirm={(authKey, reason) =>
+                      send(
+                        'PAYMENT_VOID',
+                        { id: order.id, paymentId: x.id, authKey, reason },
+                        'Pago anulado con la llave de Martha.',
+                      )
+                    }
+                  />
+                )
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {canPay && st.due > 0 && order.status !== 'Devuelto' && (
+        <div className="pay-row">
+          <label>
+            Valor · COP
+            <input
+              type="number"
+              min="1"
+              max={st.due}
+              step="1"
+              placeholder={String(suggestion)}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </label>
+          <label>
+            Medio
+            <input maxLength={60} value={method} onChange={(e) => setMethod(e.target.value)} />
+          </label>
+          <label>
+            Nota
+            <input maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <button
+            type="button"
+            className="wk-btn"
+            onClick={() => setAmount(String(suggestion))}
+            title="Completa el valor sugerido"
+          >
+            {st.paid < st.half ? 'Abono 50 %' : 'Saldo'} · {money(suggestion)}
+          </button>
+          <button
+            className="wk-btn primary"
+            disabled={!(Number(amount) > 0 && Number(amount) <= st.due)}
+            onClick={() => {
+              if (send('PAYMENT', { id: order.id, amount: Number(amount), method, note }, 'Pago registrado.')) {
+                setAmount('');
+                setNote('');
+              }
+            }}
+          >
+            Registrar pago
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Anular algo ya registrado (un pago): pide el motivo y la llave de autorización de Martha.
+export function VoidWithKey({ onConfirm }) {
+  const [open, setOpen] = useState(false),
+    [reason, setReason] = useState(''),
+    [key, setKey] = useState('');
+  if (!open)
+    return (
+      <button type="button" className="wk-text-button" onClick={() => setOpen(true)}>
+        Anular
+      </button>
+    );
+  return (
+    <span className="void-key">
+      <input
+        aria-label="Motivo"
+        placeholder="Motivo"
+        maxLength={200}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+      />
+      <input
+        aria-label="Llave de Martha"
+        placeholder="Llave"
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={8}
+        value={key}
+        onChange={(e) => setKey(e.target.value)}
+      />
+      <button
+        type="button"
+        className="wk-btn"
+        disabled={!reason.trim() || !key}
+        onClick={() => onConfirm(key, reason.trim()) && setOpen(false)}
+      >
+        Anular con llave
+      </button>
+      <button type="button" className="wk-text-button" onClick={() => setOpen(false)}>
+        Cancelar
+      </button>
+    </span>
+  );
+}

@@ -1,7 +1,7 @@
 import { colorKey, lineKey, identifyLines, colorDelta } from './colorInventory.js';
 import { initialProduction, productionReducer, upgradeProduction } from './productionModel.js';
 import { withRetail, retailReducer, parseCurve } from './retailModel.js';
-import { userById } from './users.js';
+import { userById, authorized } from './users.js';
 import { lonaOut, warehousePeople } from './lonas.js';
 import { matchRef } from './clientFormats.js';
 export { warehousePeople };
@@ -108,6 +108,12 @@ export const roles = {
     home: 'storeadmin',
     description: 'Aprueba los pedidos de surtido de los locales antes de que lleguen a Bodega.',
   },
+  design: {
+    name: 'Diseño',
+    label: 'Diseño',
+    home: 'design',
+    description: 'Comunica a Ventas las actualizaciones del catálogo.',
+  },
   direction: {
     name: 'Martha y contabilidad',
     label: 'Administración',
@@ -116,9 +122,26 @@ export const roles = {
   },
 };
 export const permissions = {
-  sales: ['DRAFT', 'SUBMIT', 'EDIT_RETURNED', 'ASSIGN', 'AUTHORIZE', 'RETURN', 'NOTE', 'URGENT', 'CLIENT_FORMAT'],
+  sales: [
+    'DRAFT',
+    'SUBMIT',
+    'EDIT_RETURNED',
+    'ASSIGN',
+    'AUTHORIZE',
+    'RETURN',
+    'NOTE',
+    'URGENT',
+    'CLIENT_FORMAT',
+    'PAYMENT',
+    'PAYMENT_VOID',
+    'PRICE_OVERRIDE',
+    'DESIGN_NOTE',
+    'DESIGN_REPLY',
+    'DESIGN_STATUS',
+  ],
+  design: ['DESIGN_NOTE', 'DESIGN_REPLY', 'DESIGN_STATUS'],
   admin: [],
-  direction: [],
+  direction: ['PAYMENT', 'PAYMENT_VOID'],
   store: [],
   storeadmin: [],
   warehouse: ['PACK', 'SHIP', 'ISSUE', 'LOCATION', 'PACK_NOTE', 'CLASSIFY_COLOR', 'NOTE', 'PICKER'],
@@ -206,6 +229,35 @@ export function exampleDraft() {
 export const orderUnits = (o) => o.lines.reduce((n, l) => n + sum(l.quantities), 0);
 export const packedUnits = (o) => o.lines.reduce((n, l) => n + sum(l.packed), 0);
 export const orderTotal = (o) => o.lines.reduce((n, l) => n + sum(l.quantities) * l.price, 0);
+// Pagos de clientes mayoristas 50/50 (Juan, 3 de diciembre): abono del 50 % y saldo, con seguimiento de cada pago.
+export const designKinds = [
+  'Referencia nueva',
+  'Cambio de foto',
+  'Cambio de color o tallas',
+  'Retirar del catálogo',
+  'Otro',
+];
+export const designStatuses = ['Pendiente', 'En revisión', 'Publicado en el catálogo'];
+export const orderPaid = (o) => (o.payments || []).filter((x) => !x.voided).reduce((n, x) => n + x.amount, 0);
+export function paymentState(o) {
+  const total = orderTotal(o),
+    paid = orderPaid(o),
+    half = Math.ceil(total / 2);
+  return {
+    total,
+    paid,
+    half,
+    due: Math.max(0, total - paid),
+    label:
+      paid >= total && total > 0
+        ? 'Pagado'
+        : paid >= half && paid > 0
+          ? 'Abono 50 % recibido'
+          : paid > 0
+            ? 'Abono parcial'
+            : 'Sin abono',
+  };
+}
 function baseOperations() {
   return {
     version: 2,
@@ -310,6 +362,9 @@ export function repriceDraft(s, d) {
     ...d,
     list,
     lines: (d.lines || []).map((l) => {
+      // Precio cambiado con la llave de Martha: se conserva aunque cambie la lista.
+      if (l.override && Number.isSafeInteger(l.override.price) && l.override.price > 0)
+        return { ...l, price: l.override.price, priceList: 'Autorizado por Martha' };
       const p = priceFor(s, l.ref, list);
       return p
         ? { ...l, price: p, priceList: list }
@@ -665,9 +720,37 @@ export function draftErrors(d) {
       sum(l.quantities) < 1
     )
       errors.push(`Revisa precio y cantidades de ${l.ref}.`);
+  // Entregas parciales (nota del tablero, 28 nov): cada referencia puede llevar la fecha que programó el cliente.
+  for (const l of d.lines || [])
+    if (l.scheduled && (!/^\d{4}-\d{2}-\d{2}$/.test(l.scheduled) || !Number.isFinite(Date.parse(l.scheduled))))
+      errors.push(`Revisa la fecha programada de ${l.ref}.`);
+    else if (l.scheduled && l.scheduled < d.date)
+      errors.push(`La fecha programada de ${l.ref} no puede ser anterior al pedido.`);
+    else if (l.scheduled && d.deliveryDate && l.scheduled > d.deliveryDate)
+      errors.push(`La fecha programada de ${l.ref} pasa la fecha de entrega final.`);
   return errors;
 }
 export function operationsReducer(state, action) {
+  if (
+    action.kind === 'AUTH_KEY' &&
+    action.role === 'direction' &&
+    userById(action.user)?.caps?.includes('authorize') &&
+    authorized(state, action.current) &&
+    /^\d{4,8}$/.test(action.next || '')
+  )
+    return {
+      ...state,
+      authKey: action.next,
+      history: [
+        ...state.history,
+        {
+          id: 'llave',
+          actor: 'direction',
+          time: new Date().toISOString(),
+          text: 'Martha cambió la llave de autorización.',
+        },
+      ],
+    };
   if (action.kind?.startsWith('PROD_')) return productionReducer(state, action);
   if (action.kind?.startsWith('RETAIL_')) return retailReducer(state, action);
   if (!permissions[action.role]?.includes(action.kind)) return state;
@@ -678,8 +761,43 @@ export function operationsReducer(state, action) {
     history: [...state.history, { text, id, actor: action.role, time: new Date().toISOString() }],
   });
   const replace = (next) => state.orders.map((o) => (o.id === next.id ? next : o));
+  if (action.kind === 'PRICE_OVERRIDE' && state.draft) {
+    const line = state.draft.lines.find((l) => lineKey(l) === action.line);
+    if (!line || !authorized(state, action.authKey)) return state;
+    if (action.price == null) {
+      const { override, ...rest } = line;
+      return {
+        ...state,
+        draft: repriceDraft(state, { ...state.draft, lines: state.draft.lines.map((l) => (l === line ? rest : l)) }),
+      };
+    }
+    if (!Number.isSafeInteger(action.price) || action.price < 1 || action.price > 10000000) return state;
+    return commit(
+      {
+        draft: repriceDraft(state, {
+          ...state.draft,
+          lines: state.draft.lines.map((l) =>
+            l === line ? { ...l, override: { price: action.price, by: 'Martha', at: new Date().toISOString() } } : l,
+          ),
+        }),
+      },
+      `Precio de ${line.ref} cambiado a ${action.price} COP con la llave de Martha.`,
+      'borrador',
+    );
+  }
   if (action.kind === 'DRAFT' && action.draft && Array.isArray(action.draft.lines))
-    return { ...state, draft: repriceDraft(state, { ...action.draft, lines: identifyLines(action.draft.lines) }) };
+    return {
+      ...state,
+      draft: repriceDraft(state, {
+        ...action.draft,
+        // El precio cambiado con llave solo lo pone PRICE_OVERRIDE: un borrador no puede traerlo por su cuenta.
+        lines: identifyLines(action.draft.lines).map((l) => {
+          const { override, ...rest } = l,
+            prev = state.draft?.lines?.find((x) => lineKey(x) === lineKey(l));
+          return prev?.override ? { ...rest, override: prev.override } : rest;
+        }),
+      }),
+    };
   if (action.kind === 'EDIT_RETURNED' && order?.seller === 'Adiela' && order.status === 'Devuelto')
     return { ...state, draft: { ...order, editId: order.id } };
   if (action.kind === 'SUBMIT' && !draftErrors(state.draft).length) {
@@ -819,6 +937,104 @@ export function operationsReducer(state, action) {
       },
     };
   if (
+    action.kind === 'PAYMENT' &&
+    order &&
+    order.status !== 'Devuelto' &&
+    (action.role === 'sales' || userById(action.user)?.caps?.includes('payments')) &&
+    Number.isSafeInteger(action.amount) &&
+    action.amount > 0 &&
+    action.amount <= paymentState(order).due &&
+    (action.method == null || (typeof action.method === 'string' && action.method.length <= 60)) &&
+    (action.note == null || (typeof action.note === 'string' && action.note.length <= 200))
+  ) {
+    const by = userById(action.user)?.name || (action.role === 'sales' ? 'Adiela' : 'Administración'),
+      payment = {
+        id: `${order.id}-pago-${(order.payments || []).length + 1}`,
+        amount: action.amount,
+        method: (action.method || '').trim(),
+        note: (action.note || '').trim(),
+        at: new Date().toISOString(),
+        by,
+      },
+      next = { ...order, payments: [...(order.payments || []), payment] };
+    return commit(
+      { orders: replace(next) },
+      `Pago de ${order.client} en el pedido ${order.id}: ${action.amount} COP${payment.method ? ` (${payment.method})` : ''}. ${paymentState(next).label}. Registró ${by}.`,
+    );
+  }
+  // Anular un pago registrado es un cambio a algo cerrado: necesita la llave de Martha y deja el motivo.
+  if (
+    action.kind === 'PAYMENT_VOID' &&
+    order &&
+    authorized(state, action.authKey) &&
+    typeof action.reason === 'string' &&
+    action.reason.trim() &&
+    action.reason.length <= 200
+  ) {
+    const pay = (order.payments || []).find((x) => x.id === action.paymentId && !x.voided);
+    if (!pay) return state;
+    const next = {
+      ...order,
+      payments: order.payments.map((x) =>
+        x.id === pay.id ? { ...x, voided: { at: new Date().toISOString(), reason: action.reason.trim() } } : x,
+      ),
+    };
+    return commit(
+      { orders: replace(next) },
+      `Pago de ${pay.amount} COP del pedido ${order.id} anulado con la llave de Martha: ${action.reason.trim()}.`,
+    );
+  }
+  // Pestaña de Diseño (nota del tablero, 28 nov): Diseño y Ventas se avisan qué cambia en el catálogo.
+  const designNotes = Array.isArray(state.designNotes) ? state.designNotes : [];
+  const who = action.role === 'design' ? 'Diseño' : userById(action.user)?.name || 'Ventas';
+  const short = (v, n = 600) => typeof v === 'string' && v.trim().length > 0 && v.length <= n;
+  if (
+    action.kind === 'DESIGN_NOTE' &&
+    designKinds.includes(action.noteType) &&
+    short(action.text) &&
+    (action.ref == null || (typeof action.ref === 'string' && action.ref.length <= 40))
+  ) {
+    const note = {
+      id: `DIS-${designNotes.length + 1}`,
+      type: action.noteType,
+      ref: (action.ref || '').trim().toUpperCase(),
+      text: action.text.trim(),
+      status: 'Pendiente',
+      by: who,
+      at: new Date().toISOString(),
+      replies: [],
+    };
+    return commit(
+      { designNotes: [note, ...designNotes] },
+      `${who} avisó: ${note.type}${note.ref ? ` · ${note.ref}` : ''}.`,
+      note.id,
+    );
+  }
+  const dnote = designNotes.find((x) => x.id === action.noteId);
+  if (action.kind === 'DESIGN_REPLY' && dnote && short(action.text))
+    return commit(
+      {
+        designNotes: designNotes.map((x) =>
+          x.id === dnote.id
+            ? { ...x, replies: [...x.replies, { by: who, text: action.text.trim(), at: new Date().toISOString() }] }
+            : x,
+        ),
+      },
+      `${who} respondió en ${dnote.id}.`,
+      dnote.id,
+    );
+  if (
+    action.kind === 'DESIGN_STATUS' &&
+    dnote &&
+    designStatuses.includes(action.status) &&
+    dnote.status !== action.status
+  )
+    return commit(
+      { designNotes: designNotes.map((x) => (x.id === dnote.id ? { ...x, status: action.status, statusBy: who } : x)) },
+      `${dnote.id}: ${action.status} · ${who}.`,
+      dnote.id,
+    );
+  if (
     action.kind === 'URGENT' &&
     order &&
     ['En revisión', 'En empaque', 'Incompleto'].includes(order.status) &&
@@ -935,18 +1151,71 @@ export function operationsReducer(state, action) {
         `Bodega despachó ${b.name} del pedido ${order.id}: ${action.packages} ${action.packages === 1 ? 'lona' : 'lonas'}, ${units} prendas.${all ? ' Pedido completo.' : ''}`,
       );
     }
+    // Entrega parcial por referencias: salen las líneas elegidas, completas; la orden se cierra con la última entrega.
+    const shippedKeys = new Set(Object.values(order.shipments || {}).flatMap((x) => x.lines || []));
+    const lonasSoFar = Object.values(order.shipments || {}).reduce((n, x) => n + (x.lonas || 0), 0);
+    if (Array.isArray(action.lines) && action.lines.length) {
+      const keys = [...new Set(action.lines)],
+        chosen = order.lines.filter((l) => keys.includes(lineKey(l)));
+      if (
+        chosen.length !== keys.length ||
+        chosen.some((l) => shippedKeys.has(lineKey(l)) || sum(l.packed) !== sum(l.quantities))
+      )
+        return state;
+      const rest = order.lines.filter((l) => !shippedKeys.has(lineKey(l)) && !keys.includes(lineKey(l))),
+        n = Object.keys(order.shipments || {}).filter((k) => k.startsWith('parcial-')).length + 1,
+        units = chosen.reduce((t, l) => t + sum(l.quantities), 0);
+      return commit(
+        {
+          production: lonaOut(
+            state.production,
+            action.packages,
+            `Pedido ${order.id} · entrega parcial ${n}`,
+            order.pickedBy,
+          ),
+          orders: replace({
+            ...order,
+            status: rest.length ? order.status : 'Despachado',
+            packages: lonasSoFar + action.packages,
+            shipments: {
+              ...order.shipments,
+              [`parcial-${n}`]: {
+                lonas: action.packages,
+                at: new Date().toISOString(),
+                by: order.pickedBy,
+                lines: keys,
+              },
+            },
+          }),
+        },
+        `Bodega despachó la entrega parcial ${n} del pedido ${order.id}: ${chosen.map((l) => l.ref).join(', ')} · ${units} prendas en ${action.packages} ${action.packages === 1 ? 'lona' : 'lonas'}.${rest.length ? '' : ' Pedido completo.'}`,
+      );
+    }
     if (orderUnits(order) !== packedUnits(order)) return state;
+    const remaining = order.lines.filter((l) => !shippedKeys.has(lineKey(l)));
+    if (!remaining.length) return state;
+    const partial = shippedKeys.size > 0;
     return commit(
       {
         production: lonaOut(state.production, action.packages, `Pedido ${order.id} · ${order.client}`, order.pickedBy),
         orders: replace({
           ...order,
           status: 'Despachado',
-          packages: action.packages,
-          shipments: { all: { lonas: action.packages, at: new Date().toISOString(), by: order.pickedBy } },
+          packages: lonasSoFar + action.packages,
+          shipments: partial
+            ? {
+                ...order.shipments,
+                final: {
+                  lonas: action.packages,
+                  at: new Date().toISOString(),
+                  by: order.pickedBy,
+                  lines: remaining.map(lineKey),
+                },
+              }
+            : { all: { lonas: action.packages, at: new Date().toISOString(), by: order.pickedBy } },
         }),
       },
-      `Bodega cerró ${order.id}: ${action.packages} ${action.packages === 1 ? 'lona' : 'lonas'}, ${orderUnits(order)} prendas. Sin un segundo descuento.`,
+      `Bodega cerró ${order.id}: ${action.packages} ${action.packages === 1 ? 'lona' : 'lonas'}, ${remaining.reduce((t, l) => t + sum(l.quantities), 0)} prendas${partial ? ' de la última entrega' : ''}. Sin un segundo descuento.`,
     );
   }
   return state;

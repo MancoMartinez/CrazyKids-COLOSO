@@ -13,7 +13,8 @@ const tabs = [
 const has = (row, term) => !term || Object.values(row).join(' ').toLowerCase().includes(term);
 const date = (v) => (/^\d{4}-\d\d-\d\d$/.test(v || '') ? fmt(v) : v || '—');
 
-export default function Supplies({ ops, send }) {
+// Producción ve cantidades y salidas; precios y remisiones por pagar solo Administración (reunión del 12 nov).
+export default function Supplies({ ops, send, seesMoney = true }) {
   const p = ops.production,
     [tab, setTab] = useState('stock'),
     [category, setCategory] = useState(realData.supplies[0].name),
@@ -41,28 +42,30 @@ export default function Supplies({ ops, send }) {
         description="Inventario, salidas por corte y remisiones, cargados de INSUMOS CRAZY 2026 y REMISIONES 2026. No hay ficha técnica por referencia: cada salida se registra contra el corte."
       />
       <nav className="reference-tabs">
-        {tabs.map(([k, label]) => (
-          <button
-            key={k}
-            aria-pressed={k === tab}
-            onClick={() => {
-              setTab(k);
-              setSearch('');
-              setLimit(100);
-            }}
-          >
-            <strong>{label}</strong>
-            <span>
-              {k === 'stock'
-                ? `${realData.supplies.reduce((n, c) => n + c.items.length, 0)} referencias`
-                : k === 'outs'
-                  ? `${outs.length} nuevas · ${realData.kardex.length} del Excel`
-                  : k === 'deliveries'
-                    ? `${realData.deliveries.length} entregas`
-                    : `${realData.bills.length} remisiones`}
-            </span>
-          </button>
-        ))}
+        {tabs
+          .filter(([k]) => seesMoney || k !== 'bills')
+          .map(([k, label]) => (
+            <button
+              key={k}
+              aria-pressed={k === tab}
+              onClick={() => {
+                setTab(k);
+                setSearch('');
+                setLimit(100);
+              }}
+            >
+              <strong>{label}</strong>
+              <span>
+                {k === 'stock'
+                  ? `${realData.supplies.reduce((n, c) => n + c.items.length, 0)} referencias`
+                  : k === 'outs'
+                    ? `${outs.length} nuevas · ${realData.kardex.length} del Excel`
+                    : k === 'deliveries'
+                      ? `${realData.deliveries.length} entregas`
+                      : `${realData.bills.length} remisiones`}
+              </span>
+            </button>
+          ))}
       </nav>
       <div className="wk-toolbar">
         {tab === 'stock' && (
@@ -120,7 +123,7 @@ export default function Supplies({ ops, send }) {
                     <th>Talla</th>
                   ) : (
                     <>
-                      <th>Precio</th>
+                      {seesMoney && <th>Precio</th>}
                       <th>Remisión</th>
                     </>
                   )}
@@ -158,7 +161,7 @@ export default function Supplies({ ops, send }) {
                           <strong>{i.r}</strong>
                           {i.note && <small>{i.note}</small>}
                         </td>
-                        <td>{i.p ? money(i.p) : 'Sin precio'}</td>
+                        {seesMoney && <td>{i.p ? money(i.p) : 'Sin precio'}</td>}
                         <td>{i.m || '—'}</td>
                         <td>{i.c ?? i.t ?? 'Sin cantidad'}</td>
                         <td>{spent(i) || '—'}</td>
@@ -226,7 +229,7 @@ export default function Supplies({ ops, send }) {
               <thead>
                 <tr>
                   <th>Insumo</th>
-                  <th>Precio</th>
+                  {seesMoney && <th>Precio</th>}
                   <th>Corte a utilizar</th>
                   <th>Cantidad</th>
                   <th>Fecha de entrega</th>
@@ -237,7 +240,7 @@ export default function Supplies({ ops, send }) {
                 {kardex.slice(0, limit).map((k, i) => (
                   <tr key={i}>
                     <td>{k.item || '—'}</td>
-                    <td>{k.price ? money(k.price) : '—'}</td>
+                    {seesMoney && <td>{k.price ? money(k.price) : '—'}</td>}
                     <td>{k.cut || '—'}</td>
                     <td>{k.qty || '—'}</td>
                     <td>{date(k.date)}</td>
@@ -261,7 +264,7 @@ export default function Supplies({ ops, send }) {
             <thead>
               <tr>
                 <th>Referencia</th>
-                <th>Precio</th>
+                {seesMoney && <th>Precio</th>}
                 <th>Remisión</th>
                 <th>Fecha remisión</th>
                 <th>Cantidad</th>
@@ -273,7 +276,7 @@ export default function Supplies({ ops, send }) {
               {deliveries.map((d, i) => (
                 <tr key={i}>
                   <td>{d.ref}</td>
-                  <td>{d.price ? money(d.price) : '—'}</td>
+                  {seesMoney && <td>{d.price ? money(d.price) : '—'}</td>}
                   <td>{d.rem || '—'}</td>
                   <td>{date(d.remDate)}</td>
                   <td>{d.qty || '—'}</td>

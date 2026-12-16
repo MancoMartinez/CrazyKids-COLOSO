@@ -57,6 +57,7 @@ import {
 } from './model.js';
 import { Management, Integrations } from './Management.jsx';
 import CatalogShowroom, { focusPhoto } from './CatalogShowroom.jsx';
+import CintaMetrica3D from './CintaMetrica3D.jsx';
 
 const views = [
   ['overview', 'Resumen', LayoutDashboard],
@@ -335,7 +336,10 @@ function History({ state, limit }) {
                 <p>{event.title}</p>
                 <small>
                   {event.actor} ·{' '}
-                  {new Date(event.time).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(event.time).toLocaleTimeString('es-CO', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
                 </small>
               </div>
             </div>
@@ -518,7 +522,8 @@ function Inbox({ state, act, dispatch }) {
           <div className="chat-body" ref={chatBody}>
             <span className="chat-day">Hoy</span>
             <div className="bubble received">
-              Hola, quiero conocer el catálogo para mi tienda.<small>09:41</small>
+              Hola, quiero conocer el catálogo para mi tienda.
+              <small>09:41</small>
             </div>
             <div className="bubble sent">
               Hola, {state.profile.name}. Completemos los datos de tu tienda para continuar.
@@ -662,7 +667,13 @@ function ContactCard({ state, act, dispatch }) {
             <span>Tipo de compra</span>
             <select
               value={state.profile.type}
-              onChange={(e) => dispatch({ type: 'PROFILE', key: 'type', value: e.target.value })}
+              onChange={(e) =>
+                dispatch({
+                  type: 'PROFILE',
+                  key: 'type',
+                  value: e.target.value,
+                })
+              }
             >
               <option>Mayorista</option>
               <option>Por unidad</option>
@@ -672,7 +683,13 @@ function ContactCard({ state, act, dispatch }) {
             <span>Historial de compra</span>
             <select
               value={state.profile.returning}
-              onChange={(e) => dispatch({ type: 'PROFILE', key: 'returning', value: e.target.value })}
+              onChange={(e) =>
+                dispatch({
+                  type: 'PROFILE',
+                  key: 'returning',
+                  value: e.target.value,
+                })
+              }
             >
               <option>Primera compra</option>
               <option>Ya compró antes</option>
@@ -682,7 +699,13 @@ function ContactCard({ state, act, dispatch }) {
             <span>Cuándo necesita el pedido</span>
             <select
               value={state.profile.urgency}
-              onChange={(e) => dispatch({ type: 'PROFILE', key: 'urgency', value: e.target.value })}
+              onChange={(e) =>
+                dispatch({
+                  type: 'PROFILE',
+                  key: 'urgency',
+                  value: e.target.value,
+                })
+              }
             >
               <option>Esta semana</option>
               <option>Este mes</option>
@@ -776,6 +799,7 @@ function Catalog({ state, dispatch, act }) {
       >
         <Tag tone="green">Motor existente</Tag>
       </PageTitle>
+      <CintaMetrica3D />
       <CatalogShowroom
         product={catalog.find((p) => p.id === 'CK-1210')}
         stock={state.stock['CK-1210']}
@@ -784,12 +808,10 @@ function Catalog({ state, dispatch, act }) {
           setCategory('Todas');
           setQuery('');
           requestAnimationFrame(() =>
-            document
-              .querySelector('.matrix')
-              ?.scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-                block: 'center',
-              }),
+            document.querySelector('.matrix')?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              block: 'center',
+            }),
           );
         }}
       />
@@ -927,7 +949,13 @@ function Catalog({ state, dispatch, act }) {
                               max="99"
                               value={state.cart[key] || 0}
                               disabled={!editable}
-                              onChange={(e) => dispatch({ type: 'QUANTITY', key, value: e.target.value })}
+                              onChange={(e) =>
+                                dispatch({
+                                  type: 'QUANTITY',
+                                  key,
+                                  value: e.target.value,
+                                })
+                              }
                             />
                           </td>
                         );
@@ -1277,7 +1305,13 @@ function Logistics({ state, dispatch, act }) {
               <input
                 value={state.carrier}
                 readOnly={state.step !== 7}
-                onChange={(e) => dispatch({ type: 'SHIPPING_FIELD', key: 'carrier', value: e.target.value })}
+                onChange={(e) =>
+                  dispatch({
+                    type: 'SHIPPING_FIELD',
+                    key: 'carrier',
+                    value: e.target.value,
+                  })
+                }
               />
             </label>
             <label>
@@ -1285,7 +1319,13 @@ function Logistics({ state, dispatch, act }) {
               <input
                 value={state.tracking}
                 readOnly={state.step !== 7}
-                onChange={(e) => dispatch({ type: 'SHIPPING_FIELD', key: 'tracking', value: e.target.value })}
+                onChange={(e) =>
+                  dispatch({
+                    type: 'SHIPPING_FIELD',
+                    key: 'tracking',
+                    value: e.target.value,
+                  })
+                }
               />
             </label>
           </div>

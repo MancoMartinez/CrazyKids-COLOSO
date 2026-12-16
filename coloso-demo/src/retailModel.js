@@ -176,6 +176,55 @@ export function saleTotals(lines, rebate = 0, discountPct = 0) {
   };
 }
 const clientKeys = ['name', 'legalName', 'taxId', 'phone', 'city', 'address'];
+// Precios de 1.000 en 1.000 (tablero, 15 dic: «no manejan 24.500, solo de 1000 en 1000»). Antes era a 100 (3 dic).
+// Redondea hacia arriba: 23.437 → 24.000. El valor sigue editable.
+export const PRICE_STEP = 1000;
+export const roundPrice = (n) => (Number.isFinite(n) && n > 0 ? Math.ceil(Math.round(n) / PRICE_STEP) * PRICE_STEP : 0);
+// Ficha de costo por prenda (nota del tablero, 28 nov; etiquetas, marquillas, botones, taches, aplique y sublimación
+// el 15 dic). La tela es promedio por prenda (metros) por valor del metro.
+export const costParts = [
+  ['confeccion', 'Confección'],
+  ['tintoreria', 'Tintorería'],
+  ['estampado', 'Estampado'],
+  ['sublimacion', 'Sublimación'],
+  ['bordado', 'Bordado'],
+  ['caucho', 'Caucho'],
+  ['terminacion', 'Terminación'],
+  ['telaComplemento', 'Tela complemento'],
+  ['forro', 'Forro'],
+  ['cauchoOjalado', 'Caucho ojalado'],
+  ['forroBolsillo', 'Forro de bolsillo'],
+  ['etiquetas', 'Etiquetas'],
+  ['marquillas', 'Marquillas'],
+  ['botones', 'Botones'],
+  ['taches', 'Taches'],
+  ['aplique', 'Aplique'],
+  ['cordon', 'Cordón'],
+  ['otros1', 'Otros 1'],
+  ['otros2', 'Otros 2'],
+];
+// Costos de maquila (tablero, 15 dic): la prenda llega hecha de la maquila externa; se le suma lo que pone CK.
+export const maquilaParts = [
+  ['maquila', 'Valor de la maquila por prenda'],
+  ['etiquetas', 'Etiquetas'],
+  ['marquillas', 'Marquillas'],
+  ['botones', 'Botones'],
+  ['taches', 'Taches'],
+  ['aplique', 'Aplique'],
+  ['cordon', 'Cordón'],
+  ['otros1', 'Otros 1'],
+  ['otros2', 'Otros 2'],
+];
+export const partsOf = (kind) => (kind === 'maquila' ? maquilaParts : costParts);
+export function costOf(sheet) {
+  if (!sheet) return { fabric: 0, cost: 0, price: 0 };
+  const maquila = sheet.kind === 'maquila',
+    fabric = maquila ? 0 : Math.round((sheet.avg || 0) * (sheet.fabricPrice || 0)),
+    cost = fabric + partsOf(sheet.kind).reduce((n, [k]) => n + (sheet.parts?.[k] || 0), 0),
+    price = roundPrice(cost * (1 + (sheet.margin || 0) / 100));
+  return { fabric, cost, price };
+}
+
 export function retailReducer(state, action) {
   const r = state.retail,
     u = users.find((x) => x.id === action.user && x.role === action.role);
@@ -197,6 +246,46 @@ export function retailReducer(state, action) {
     !r.lists.some((l) => l.toLowerCase() === action.name.trim().toLowerCase())
   )
     return commit({ ...r, lists: [...r.lists, action.name.trim()] }, `Lista de precios creada: ${action.name.trim()}.`);
+  // Panel de Martha (15 dic): ventas y costos reales de un mes, y los supuestos de la simulación. Solo Administración
+  // con permiso de artículos o pagos (Martha y Yazmín); contabilidad consulta.
+  const panel = u.role === 'direction' && (u.caps.includes('articles') || u.caps.includes('payments'));
+  if (action.kind === 'RETAIL_MONTH' && panel && /^\d{4}-(0[1-9]|1[0-2])$/.test(action.month || '')) {
+    const monthly = { ...(r.monthly || {}) };
+    if (action.remove) {
+      if (!monthly[action.month]) return state;
+      delete monthly[action.month];
+      return commit({ ...r, monthly }, `Datos de ${action.month} borrados del panel.`);
+    }
+    if (!(int(action.sales, 1e12) && int(action.cost, 1e12)) || !optText(action.note)) return state;
+    monthly[action.month] = {
+      sales: action.sales,
+      cost: action.cost,
+      note: (action.note || '').trim(),
+      by: u.name,
+      at: now(),
+    };
+    return commit({ ...r, monthly }, `Ventas y costos de ${action.month} registrados en el panel.`);
+  }
+  if (action.kind === 'RETAIL_PANEL' && panel && action.settings && typeof action.settings === 'object') {
+    const v = action.settings;
+    const ok =
+      int(v.price) &&
+      v.price > 0 &&
+      v.price <= 10000000 &&
+      Number.isFinite(v.sold) &&
+      v.sold >= 0 &&
+      v.sold <= 100 &&
+      Number.isFinite(v.costPct) &&
+      v.costPct >= 0 &&
+      v.costPct <= 100 &&
+      Number.isSafeInteger(v.cash) &&
+      Math.abs(v.cash) <= 1e12;
+    if (!ok) return state;
+    return commit(
+      { ...r, panel: { price: v.price, sold: v.sold, costPct: v.costPct, cash: v.cash } },
+      'Supuestos del panel actualizados.',
+    );
+  }
   if (action.kind === 'RETAIL_ARTICLE' && catalog) {
     const v = action.article;
     if (
@@ -216,10 +305,59 @@ export function retailReducer(state, action) {
       code = (v.code || '').trim() || ref,
       old = r.articles.find((a) => a.ref === ref);
     if (r.articles.some((a) => a.ref !== ref && a.code.toLowerCase() === code.toLowerCase())) return state;
-    const article = { code, ref, name: v.name.trim(), cost: v.cost || 0, prices };
+    // Foto del catálogo (tablero, 15 dic): miniatura JPEG o WebP, hasta 80 KB, para reconocer la referencia.
+    const photo = v.photo === undefined ? old?.photo : v.photo;
+    if (
+      photo &&
+      !(typeof photo === 'string' && /^data:image\/(jpeg|webp);base64,/.test(photo) && photo.length <= 110000)
+    )
+      return state;
+    const article = { code, ref, name: v.name.trim(), cost: v.cost || 0, prices, ...(photo ? { photo } : {}) };
     return commit(
       { ...r, articles: old ? r.articles.map((a) => (a.ref === ref ? article : a)) : [article, ...r.articles] },
       `Artículo ${old ? 'actualizado' : 'creado'}: ${ref} ${article.name}.`,
+    );
+  }
+  if (
+    action.kind === 'RETAIL_COST_SHEET' &&
+    catalog &&
+    text(action.ref) &&
+    action.sheet &&
+    typeof action.sheet === 'object'
+  ) {
+    const ref = action.ref.trim().toUpperCase(),
+      v = action.sheet,
+      article = r.articles.find((a) => a.ref === ref);
+    const kind = v.kind === 'maquila' ? 'maquila' : 'propia',
+      parts = Object.fromEntries(partsOf(kind).map(([k]) => [k, Number(v.parts?.[k]) || 0]));
+    if (
+      !Object.values(parts).every((n) => int(n) && n <= 100000000) ||
+      !(Number.isFinite(v.avg) && v.avg >= 0 && v.avg <= 100) ||
+      !(int(v.fabricPrice ?? 0) && (v.fabricPrice ?? 0) <= 100000000) ||
+      !(Number.isFinite(v.margin) && v.margin >= 0 && v.margin <= 500) ||
+      (action.apply && (!article || !r.lists.includes(action.apply)))
+    )
+      return state;
+    const sheet = {
+        kind,
+        parts,
+        avg: kind === 'maquila' ? 0 : v.avg,
+        fabricPrice: kind === 'maquila' ? 0 : v.fabricPrice || 0,
+        margin: v.margin,
+        by: u.name,
+        at: now(),
+      },
+      { cost, price } = costOf(sheet),
+      book = kind === 'maquila' ? 'maquilaSheets' : 'costSheets';
+    const articles =
+      action.apply && price > 0
+        ? r.articles.map((a) => (a.ref === ref ? { ...a, cost, prices: { ...a.prices, [action.apply]: price } } : a))
+        : r.articles;
+    return commit(
+      { ...r, articles, [book]: { ...(r[book] || {}), [ref]: sheet } },
+      action.apply
+        ? `Ficha de costo de ${ref}: costo ${cost}, precio ${price} aplicado a ${action.apply}.`
+        : `Ficha de costo de ${ref} guardada: costo ${cost}, precio sugerido ${price}.`,
     );
   }
   if (action.kind === 'RETAIL_CLIENT' && (catalog || u.role === 'store' || u.role === 'sales')) {
@@ -319,6 +457,8 @@ export function retailReducer(state, action) {
       });
     }
     if ((v.rebate || 0) > 0 && (v.discountPct || 0) > 0) return state;
+    // Rebaja o descuento: sin llave desde el 15 de diciembre («Quitar la llave de las rebajas», tablero). La remisión
+    // guarda quién la hizo, así que la rebaja queda a la vista en Cuentas y remisiones.
     const totals = saleTotals(lines, v.rebate || 0, v.discountPct || 0);
     if (totals.total < 0) return state;
     const number = r.remissions.filter((x) => x.storeId === store.id).length + 1,

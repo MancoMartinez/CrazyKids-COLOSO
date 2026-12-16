@@ -11,6 +11,7 @@ import {
   draftErrors,
   orderUnits,
   referenceDistribution,
+  paymentState,
 } from '../src/operationsModel.js';
 import { initialState, demoReducer } from '../src/model.js';
 const act = (s, role, kind, rest = {}) => reduce(s, { role, kind, ...rest });
@@ -216,4 +217,133 @@ test('volume migration adds matching stock and reservations once without changin
   assert.equal(available(migrated, 'X6311', '4'), avail);
   assert.equal(normalizeOperations(migrated), migrated);
   assert.equal(migrated.orders.filter((o) => o.id.startsWith('DIST-')).length, 4);
+});
+
+test('partial delivery by reference: ready lines leave first with their client date; the order closes with the last', () => {
+  let s = initialOperations();
+  const d = exampleDraft();
+  d.deliveryDate = '2026-12-31';
+  d.lines[0].scheduled = '2026-12-15';
+  assert.ok(
+    draftErrors({ ...d, lines: [{ ...d.lines[0], scheduled: '2027-01-15' }, d.lines[1]] }).length,
+    'no pasa la entrega final',
+  );
+  s = act(s, 'sales', 'DRAFT', { draft: d });
+  s = act(s, 'sales', 'SUBMIT');
+  s = act(s, 'sales', 'AUTHORIZE', { id: '0625' });
+  s = act(s, 'warehouse', 'PICKER', { id: '0625', value: 'Paola' });
+  const [first, second] = s.orders[0].lines;
+  assert.equal(first.scheduled, '2026-12-15');
+  for (const size of sizes)
+    s = act(s, 'warehouse', 'PACK', { id: '0625', ref: first.ref, size, quantity: first.quantities[size] });
+  assert.equal(
+    act(s, 'warehouse', 'SHIP', { id: '0625', packages: 1, verified: true, lines: [second.id] }),
+    s,
+    'una línea sin empacar no sale',
+  );
+  s = act(s, 'warehouse', 'SHIP', { id: '0625', packages: 1, verified: true, lines: [first.id] });
+  assert.equal(s.orders[0].status, 'En empaque');
+  assert.deepEqual(s.orders[0].shipments['parcial-1'].lines, [first.id]);
+  assert.equal(
+    act(s, 'warehouse', 'SHIP', { id: '0625', packages: 1, verified: true, lines: [first.id] }),
+    s,
+    'no sale dos veces',
+  );
+  for (const size of sizes)
+    s = act(s, 'warehouse', 'PACK', { id: '0625', ref: second.ref, size, quantity: second.quantities[size] });
+  s = act(s, 'warehouse', 'SHIP', { id: '0625', packages: 2, verified: true });
+  assert.equal(s.orders[0].status, 'Despachado');
+  assert.equal(s.orders[0].packages, 3);
+  assert.deepEqual(s.orders[0].shipments.final.lines, [second.id]);
+});
+
+test('wholesale client pays 50/50: deposit, partial payments and balance are tracked per order', () => {
+  let s = ready();
+  const o = s.orders[0],
+    { total, half } = paymentState(o);
+  assert.equal(paymentState(o).label, 'Sin abono');
+  assert.equal(act(s, 'warehouse', 'PAYMENT', { id: o.id, amount: half }), s, 'Bodega no registra pagos');
+  assert.equal(reduce(s, { role: 'direction', user: 'contabilidad', kind: 'PAYMENT', id: o.id, amount: half }), s);
+  s = act(s, 'sales', 'PAYMENT', { id: o.id, amount: 1000, method: 'Transferencia' });
+  assert.equal(paymentState(s.orders[0]).label, 'Abono parcial');
+  s = reduce(s, { role: 'direction', user: 'yazmin', kind: 'PAYMENT', id: o.id, amount: half - 1000 });
+  assert.equal(paymentState(s.orders[0]).label, 'Abono 50 % recibido');
+  assert.equal(s.orders[0].payments[1].by, 'Yazmín');
+  assert.equal(act(s, 'sales', 'PAYMENT', { id: o.id, amount: total }), s, 'no se paga más del saldo');
+  s = act(s, 'sales', 'PAYMENT', { id: o.id, amount: paymentState(s.orders[0]).due });
+  assert.equal(paymentState(s.orders[0]).label, 'Pagado');
+  assert.equal(paymentState(s.orders[0]).due, 0);
+});
+
+test('Martha’s key authorizes a price change on a line, voids a registered payment and can be changed only by her', () => {
+  let s = initialOperations();
+  s = act(s, 'sales', 'DRAFT', { draft: exampleDraft() });
+  const line = s.draft.lines[0];
+  assert.equal(
+    act(s, 'sales', 'PRICE_OVERRIDE', { line: line.id, price: 9900, authKey: '0000' }),
+    s,
+    'llave equivocada',
+  );
+  s = act(s, 'sales', 'PRICE_OVERRIDE', { line: line.id, price: 9900, authKey: '7777' });
+  assert.equal(s.draft.lines[0].price, 9900);
+  assert.equal(s.draft.lines[0].priceList, 'Autorizado por Martha');
+  s = act(s, 'sales', 'DRAFT', {
+    draft: { ...s.draft, lines: s.draft.lines.map((l) => ({ ...l, override: { price: 1 } })) },
+  });
+  assert.equal(s.draft.lines[0].price, 9900, 'un borrador no trae precios autorizados por su cuenta');
+  assert.equal(s.draft.lines[1].override, undefined);
+  s = act(s, 'sales', 'SUBMIT');
+  assert.equal(s.orders[0].lines[0].price, 9900);
+  s = act(s, 'sales', 'AUTHORIZE', { id: '0625' });
+  s = act(s, 'sales', 'PAYMENT', { id: '0625', amount: 5000 });
+  const pay = s.orders[0].payments[0];
+  assert.equal(
+    act(s, 'sales', 'PAYMENT_VOID', { id: '0625', paymentId: pay.id, reason: 'Valor errado' }),
+    s,
+    'sin llave',
+  );
+  s = act(s, 'sales', 'PAYMENT_VOID', { id: '0625', paymentId: pay.id, reason: 'Valor errado', authKey: '7777' });
+  assert.equal(paymentState(s.orders[0]).paid, 0);
+  assert.equal(
+    reduce(s, { role: 'direction', user: 'yazmin', kind: 'AUTH_KEY', current: '7777', next: '4321' }),
+    s,
+    'solo Martha',
+  );
+  s = reduce(s, { role: 'direction', user: 'martha', kind: 'AUTH_KEY', current: '7777', next: '4321' });
+  assert.equal(act(s, 'sales', 'PAYMENT', { id: '0625', amount: 1000 }).orders[0].payments.length, 2);
+  assert.equal(s.authKey, '4321');
+});
+
+test('Diseño tells Ventas what changes in the catalog; both reply and follow it until it is published', () => {
+  let s = initialOperations();
+  assert.equal(act(s, 'warehouse', 'DESIGN_NOTE', { noteType: 'Cambio de foto', ref: 'X6311', text: 'Foto nueva' }), s);
+  assert.equal(act(s, 'design', 'DESIGN_NOTE', { noteType: 'Inventado', text: 'x' }), s);
+  s = act(s, 'design', 'DESIGN_NOTE', {
+    noteType: 'Cambio de foto',
+    ref: 'x6311',
+    text: 'Foto nueva de frente y espalda',
+  });
+  const id = s.designNotes[0].id;
+  assert.equal(s.designNotes[0].ref, 'X6311');
+  s = reduce(s, { role: 'sales', user: 'adiela', kind: 'DESIGN_REPLY', noteId: id, text: 'La subo hoy a Publuu' });
+  assert.equal(s.designNotes[0].replies[0].by, 'Adiela');
+  s = reduce(s, {
+    role: 'sales',
+    user: 'adiela',
+    kind: 'DESIGN_STATUS',
+    noteId: id,
+    status: 'Publicado en el catálogo',
+  });
+  assert.equal(s.designNotes[0].status, 'Publicado en el catálogo');
+  // Por la ruta real de la app: la acción viaja como { type: 'OPS', kind, ...datos } y ningún dato puede llamarse type.
+  const app = demoReducer(initialState(), {
+    type: 'OPS',
+    role: 'design',
+    user: 'diseno',
+    kind: 'DESIGN_NOTE',
+    noteType: 'Referencia nueva',
+    ref: 'F6248',
+    text: 'Falda short jean',
+  });
+  assert.equal(app.operations.designNotes[0].type, 'Referencia nueva');
 });

@@ -23,3 +23,12 @@ venv/
 
 # Los recursos que usa la app sí se versionan
 !coloso-demo/src/assets/**
+
+# Capturas de verificación de Claude Code
+Claude outputs/
+# Fuentes de marca originales (licencia comercial de Antarctica): solo se versionan los recortes woff2
+coloso-demo/src/assets/fonts/*.ttf
+
+# Herramientas locales de cada equipo: no se versionan
+**/.claude/settings.local.json
+**/.agents/

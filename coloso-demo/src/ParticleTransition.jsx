@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { formaLogo } from './original/escena/formas.js';
-import { hexEn, Y_MIN, Y_RANGO } from './original/data/marca.js';
+import { puntosLogo, hexColor } from './ui/logoPuntos.js';
 
-// A soft logo breathes outward; smooth endpoints avoid sudden acceleration.
+// El símbolo oficial de Crazy Kids, hecho de puntos con sus colores, respira y se abre al cambiar de pantalla.
+// Los puntos salen de ui/logoPuntos.js, que se muestreó del logo oficial.
 export default function ParticleTransition({ stamp, demo, light }) {
   const ref = useRef(null),
     reduced = useReducedMotion();
@@ -19,7 +19,7 @@ export default function ParticleTransition({ stamp, demo, light }) {
     canvas.height = h * dpr;
     ctx.scale(dpr, dpr);
     const count = w < 700 ? 750 : 1400,
-      points = formaLogo(count),
+      { pos: points, col } = puntosLogo(count),
       scale = Math.min(w, h) * 0.16;
     let seed = 73,
       frame,
@@ -39,7 +39,7 @@ export default function ParticleTransition({ stamp, demo, light }) {
         spin: (random() - 0.5) * 0.25,
         size: 0.7 + random() * 1.5,
         phase: random() * 6.28,
-        color: hexEn((points[i * 3 + 1] - Y_MIN) / Y_RANGO),
+        color: hexColor(col, i),
       };
     });
     const duration = demo ? 2100 : 2400;

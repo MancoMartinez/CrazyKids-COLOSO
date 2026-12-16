@@ -2,6 +2,7 @@ import { ArrowLeft, Search, Play, Volume2, VolumeX, RotateCcw, Menu, CircleHelp 
 import { useStore } from './store.js';
 import { playSound } from './sound.js';
 import icon from './assets/ck-icon.png';
+import CrazyLogo from './ui/CrazyLogo.jsx';
 
 export function WorkspaceHeader({ onSearch, onReset, onMenu, menu }) {
   const sound = useStore((s) => s.sound),
@@ -12,8 +13,8 @@ export function WorkspaceHeader({ onSearch, onReset, onMenu, menu }) {
       <button className="mobile-nav-toggle" aria-label="Abrir navegación" aria-expanded={menu} onClick={onMenu}>
         <Menu size={22} />
       </button>
-      <a className="workspace-wordmark" href="#/demo/inbox">
-        Crazy Kids
+      <a className="workspace-wordmark" href="#/demo/inbox" aria-label="Crazy Kids · Espacio comercial">
+        <CrazyLogo variant="horizontal" tagline={false} tone="blue" height={38} />
       </a>
       <span className="workspace-subtitle">Espacio comercial</span>
       <button className="workspace-search" aria-label="Buscar capas y módulos" onClick={onSearch}>

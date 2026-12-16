@@ -7,8 +7,16 @@ export const users = [
     name: 'Martha',
     title: 'Administración · dueña',
     role: 'direction',
-    caps: ['articles'],
-    sees: 'Ve todo: costos, inventarios, cuentas y permisos. Crea artículos y fija precios.',
+    caps: ['articles', 'payments', 'authorize'],
+    sees: 'Ve todo: costos, inventarios, cuentas y permisos. Crea artículos, fija precios, registra pagos y tiene la llave de autorización.',
+  },
+  {
+    id: 'yazmin',
+    name: 'Yazmín',
+    title: 'Administración · tarifas y pagos',
+    role: 'direction',
+    caps: ['payments'],
+    sees: 'Fija las tarifas de los satélites, prepara sus cuentas y registra los pagos: 70 % y 30 % con tintorería, o el total.',
   },
   {
     id: 'contabilidad',
@@ -67,6 +75,14 @@ export const users = [
     sees: 'Aprueba surtidos y también los pide desde la caja de un local.',
   },
   {
+    id: 'diseno',
+    name: 'Diseño',
+    title: 'Diseño y catálogo · usuario de ejemplo',
+    role: 'design',
+    caps: [],
+    sees: 'Avisa a Ventas qué cambia en el catálogo (referencias nuevas, fotos, retiros) y sigue cada aviso hasta que queda publicado.',
+  },
+  {
     id: 'local-2281',
     name: 'Crazy Kids · Gran San 2281',
     title: 'Caja del local',
@@ -98,3 +114,24 @@ export const userById = (id) => users.find((u) => u.id === id);
 export const defaultUser = (role) => users.find((u) => u.role === role);
 // Quienes piden el surtido desde los locales (respuesta de Juan, 23 de noviembre de 2026). El local en que trabaja cada una está por confirmar.
 export const storeStaff = ['Karen', 'Nana', 'Mariana', 'Sofía', 'Vanessa'];
+// Llave de autorización de Martha (Juan, 3 de diciembre): autoriza rebajas, descuentos y cambios de precio, y anular
+// pagos ya registrados. La de la demo es de ejemplo; Martha la cambia en Permisos.
+const demoAuthKey = '7777';
+export const authorized = (state, key) =>
+  typeof key === 'string' && key.length > 0 && key === (state?.authKey || demoAuthKey);
+
+// Reconoce al usuario por su identificador (martha, paola, produccion, local-2281…) o por su nombre, sin importar
+// mayúsculas ni tildes.
+const plain = (s) =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export function findUser(text) {
+  const t = plain(text);
+  if (!t) return null;
+  return users.find((x) => [x.id, x.name, x.name.replace('Crazy Kids · ', '')].some((v) => plain(v) === t)) || null;
+}

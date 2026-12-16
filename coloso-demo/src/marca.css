@@ -1,0 +1,1512 @@
+/* ═══════════════════════════════════════════════════════════════════
+   COLOSO · Marca Crazy Kids (4 de diciembre de 2026)
+   Lleva la interfaz al manual de marca 2025: paleta oficial, Antarctica
+   y Syncopate, logo vectorial oficial, bloques de color planos y
+   estallidos de rayos. Reemplaza el lenguaje «Taller» (puntadas, hilo
+   mostaza, fondo crudo). Va después de taller.css y solo cambia la
+   apariencia. Cada área tiene su color (--area), el texto que va sobre
+   ese color (--area-ink), su versión para texto sobre blanco
+   (--area-text) y un segundo color de bloque (--area-2).
+   ═══════════════════════════════════════════════════════════════════ */
+
+.work-app,
+.work-access {
+  --t-ink: #201e1f;
+  --t-muted: #5e5a5b;
+  --t-crudo: #f4f0ed;
+  --t-window: #fbfaf8;
+  --t-lienzo: #ffffff;
+  --t-panel-line: #e2dcd7;
+  --t-field-line: #c9c1bc;
+  --t-line: #ebe6e2;
+  --t-hilvan: #cfc8c3;
+  --t-iris: #3939ff;
+  --t-iris-dark: #001ce9;
+  --t-hilo: #fc7abe;
+  --t-rose: #fc7abe;
+  --t-blue: #3939ff;
+  --t-focus: #001ce9;
+  --t-display: 'Antarctica', 'Archivo Variable', sans-serif;
+  --t-body: 'Antarctica', 'Archivo Variable', sans-serif;
+  --t-label: 'Syncopate', 'Antarctica', sans-serif;
+  --wk-ink: var(--t-ink);
+  --wk-muted: var(--t-muted);
+  --wk-line: var(--t-line);
+  --wk-accent: var(--area);
+  --wk-paper: var(--t-crudo);
+  --area: #3939ff;
+  --area-ink: #ffffff;
+  --area-text: #3939ff;
+  --area-soft: #e6e6ff;
+  --area-2: #a7d8f9;
+  --area-3: #fcaece;
+  font-family: var(--t-body);
+  font-stretch: 100%;
+  color: var(--t-ink);
+  background-color: var(--t-crudo);
+  background-image: none;
+}
+
+/* ── Colores de área (acordados el 4 de diciembre) ── */
+.work-sales {
+  --area: #3939ff;
+  --area-ink: #ffffff;
+  --area-text: #3939ff;
+  --area-soft: #e6e6ff;
+  --area-2: #a7d8f9;
+  --area-3: #fcaece;
+}
+.work-store,
+.work-storeadmin {
+  --area: #fc7abe;
+  --area-ink: #201e1f;
+  --area-text: #c8287d;
+  --area-soft: #ffe3f1;
+  --area-2: #fcaece;
+  --area-3: #a7d8f9;
+}
+.work-storeadmin {
+  --area-2: #a7d8f9;
+  --area-3: #fcaece;
+}
+.work-admin {
+  --area: #fc3838;
+  --area-ink: #201e1f;
+  --area-text: #c41d1d;
+  --area-soft: #ffe2e2;
+  --area-2: #fcaece;
+  --area-3: #a7d8f9;
+}
+.work-warehouse {
+  --area: #37de52;
+  --area-ink: #201e1f;
+  --area-text: #1f3d19;
+  --area-soft: #ddf8e1;
+  --area-2: #1f3d19;
+  --area-3: #daff02;
+}
+.work-direction {
+  --area: #201e1f;
+  --area-ink: #ffffff;
+  --area-text: #201e1f;
+  --area-soft: #ebe6e2;
+  --area-2: #3939ff;
+  --area-3: #fc7abe;
+}
+.work-design {
+  --area: #7d00ff;
+  --area-ink: #ffffff;
+  --area-text: #7d00ff;
+  --area-soft: #f1e5ff;
+  --area-2: #dbb8ff;
+  --area-3: #b76df7;
+}
+
+/* ── Fondo: Blanco Algodón con bloques planos y estallidos ── */
+.work-watermark {
+  display: none;
+}
+.taller-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: var(--t-crudo);
+  pointer-events: none;
+}
+.taller-backdrop::after {
+  display: none;
+}
+.fondo-bloque {
+  position: absolute;
+}
+.fondo-b1 {
+  right: 0;
+  top: 76px;
+  width: 9vw;
+  height: 36vh;
+  background: var(--area);
+}
+.fondo-b2 {
+  right: 9vw;
+  top: calc(76px + 36vh);
+  width: 7vw;
+  height: 22vh;
+  background: var(--area-2);
+}
+.fondo-b3 {
+  left: 0;
+  bottom: 0;
+  width: 8vw;
+  height: 30vh;
+  background: var(--area-3);
+}
+.fondo-rayos {
+  position: absolute;
+}
+.fondo-r1 {
+  right: -16vw;
+  bottom: -26vh;
+  width: min(64vw, 900px);
+  height: auto;
+  fill: var(--area);
+  opacity: 0.16;
+}
+.fondo-r1 path,
+.fondo-r2 path {
+  fill: inherit;
+}
+.fondo-r2 {
+  left: -70px;
+  top: 110px;
+  width: 260px;
+  fill: var(--area-2);
+  opacity: 0.55;
+}
+.fondo-access .fondo-b1 {
+  width: 4vw;
+  background: #001ce9;
+}
+.fondo-access .fondo-b2 {
+  right: 0;
+  top: calc(76px + 36vh);
+  width: 4vw;
+}
+.fondo-access .fondo-b3 {
+  width: 4vw;
+}
+.fondo-access .fondo-b2 {
+  background: #fc3838;
+}
+.fondo-access .fondo-b3 {
+  background: #a7d8f9;
+}
+.fondo-access .fondo-r1 {
+  fill: #3939ff;
+  opacity: 0.05;
+  bottom: -40vh;
+}
+.fondo-access .fondo-r2 {
+  fill: #fc7abe;
+}
+
+/* ── Encabezado: barra Negro Profundo, símbolo oficial y franja de bloques del área ── */
+.work-access header,
+.work-app .work-header {
+  background: var(--t-ink);
+  color: #fff;
+  border-bottom: 0;
+  box-shadow: none;
+  --t-focus: #daff02;
+}
+.work-access header {
+  position: relative;
+}
+.work-access header::after,
+.work-app .work-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--area) 0 62%,
+    var(--area-2) 62% 78%,
+    var(--area-3) 78% 90%,
+    #fc3838 90%
+  );
+  pointer-events: none;
+}
+.work-access header::after {
+  background: linear-gradient(90deg, #3939ff 0 46%, #a7d8f9 46% 62%, #fcaece 62% 78%, #fc3838 78% 90%, #001ce9 90%);
+}
+.work-access header span,
+.work-access header a {
+  color: #ffffffd9;
+}
+.work-access header a:hover {
+  color: #fff;
+}
+.work-brand {
+  gap: 12px;
+}
+.work-brand .ck-logo {
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.work-brand:hover .ck-logo {
+  transform: scale(1.08);
+}
+.work-header .work-brand .ck-logo {
+  animation: marca-entra 0.7s cubic-bezier(0.3, 1.5, 0.4, 1) both;
+}
+@keyframes marca-entra {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.work-brand strong,
+.work-app .work-header .work-brand strong,
+.work-access .work-brand strong {
+  font: 700 17px/1 var(--t-label);
+  letter-spacing: 0.16em;
+  color: #fff;
+}
+.work-app .work-area,
+.work-app.work-direction .work-area,
+.work-direction .work-header .work-area {
+  clip-path: none;
+  border: 0;
+  border-radius: 0;
+  padding: 8px 14px;
+  background: var(--area);
+  color: var(--area-ink);
+  font: 700 11px/1.2 var(--t-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.work-app.work-direction .work-area {
+  background: #fff;
+  color: var(--t-ink);
+}
+.work-app .work-avatar {
+  background: #fff;
+  color: var(--t-ink);
+  font-family: var(--t-display);
+  font-stretch: 125%;
+  font-weight: 900;
+  box-shadow:
+    0 0 0 2px var(--t-ink),
+    0 0 0 4px var(--area);
+}
+.work-app.work-direction .work-avatar {
+  box-shadow:
+    0 0 0 2px var(--t-ink),
+    0 0 0 4px #fff;
+}
+
+/* ── Menú y mesa de trabajo: dos planos lisos sobre el fondo, sin puntadas ── */
+.work-app .work-nav,
+.work-app .work-main {
+  background: var(--t-window);
+  border: 1px solid var(--t-panel-line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.work-app .work-main::after,
+.work-app .work-body::after,
+.work-app .adm-tile::after,
+.work-app .work-nav button[aria-current='page']::after {
+  display: none;
+}
+.work-app .work-main::before {
+  left: -1px;
+  right: auto;
+  top: -1px;
+  width: 132px;
+  height: 7px;
+  border-radius: 12px 0 0 0;
+  background: linear-gradient(90deg, var(--area) 0 64%, var(--area-2) 64% 84%, var(--area-3) 84%);
+  background-size: auto;
+  animation: none;
+  opacity: 1;
+}
+.work-app .work-nav button {
+  color: #3f3b3c;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.work-app .work-nav button:not([aria-current='page']):hover {
+  background: var(--area-soft);
+  color: var(--t-ink);
+}
+.work-app .work-nav button[aria-current='page'] {
+  background: var(--area);
+  color: var(--area-ink);
+  --ic-accent: var(--area-ink);
+  box-shadow: none;
+}
+.work-app .work-nav button b {
+  background: #daff02;
+  color: var(--t-ink);
+  font: 800 12px/1 var(--t-body);
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+}
+.work-app .work-nav button[aria-current='page'] b {
+  background: var(--t-ink);
+  color: #fff;
+}
+.work-app.work-direction .work-nav button[aria-current='page'] b,
+.work-app.work-sales .work-nav button[aria-current='page'] b,
+.work-app.work-design .work-nav button[aria-current='page'] b {
+  background: #daff02;
+  color: var(--t-ink);
+}
+.work-app .work-nav footer {
+  font-size: 12px;
+  color: var(--t-muted);
+}
+@media (max-width: 950px) {
+  .work-app .work-nav {
+    border-bottom: 1px solid var(--t-panel-line);
+    box-shadow: none;
+  }
+}
+
+/* ── Tipografía: Antarctica expandida para títulos, Antarctica para texto, Syncopate para rótulos ── */
+.work-app h1,
+.work-app h2,
+.work-app h3,
+.work-access h1,
+.work-access h2 {
+  font-family: var(--t-display);
+  color: var(--t-ink);
+}
+.work-app .work-main h1,
+.work-access h1 {
+  font-size: 34px;
+  font-stretch: 150%;
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.work-app .work-main h2 {
+  font-size: 22px;
+  font-stretch: 125%;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+.work-app .work-main h3 {
+  font-size: 17px;
+  font-stretch: 112%;
+  font-weight: 760;
+  letter-spacing: 0;
+}
+.work-app .work-main p {
+  color: #3f3b3c;
+}
+.work-app .wk-page-head > div > h1::after {
+  border: 0;
+  width: 84px;
+  height: 8px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, var(--area) 0 62%, var(--area-2) 62%);
+}
+.work-app .work-breadcrumb,
+.access-kicker,
+.work-app .adm-tile small {
+  font-family: var(--t-label);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.work-app .work-breadcrumb {
+  color: var(--t-muted);
+}
+.work-app .work-breadcrumb strong {
+  color: var(--area-text);
+  font-weight: 700;
+}
+.work-app .adm-tile small {
+  color: var(--area-text);
+}
+.access-kicker {
+  color: #3939ff;
+}
+
+/* ── Botones: planos, borde de tinta y canto sólido ── */
+.work-app .wk-btn,
+.work-access .wk-btn {
+  border-radius: 8px;
+  border: 1.5px solid var(--t-ink);
+  background: #fff;
+  color: var(--t-ink);
+  outline: 0;
+  box-shadow: none;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+.work-app .wk-btn:hover:not(:disabled),
+.work-access .wk-btn:hover:not(:disabled) {
+  background: var(--area-soft);
+  outline: 0;
+}
+.work-app .wk-btn:active:not(:disabled),
+.work-access .wk-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.work-app .wk-btn.primary,
+.work-access .wk-btn.primary {
+  border-color: var(--t-ink);
+  background: var(--area);
+  color: var(--area-ink);
+  outline: 0;
+  box-shadow: none;
+}
+.work-app .wk-btn.primary:hover:not(:disabled),
+.work-access .wk-btn.primary:hover:not(:disabled) {
+  background: var(--t-ink);
+  color: #fff;
+}
+.work-app.work-direction .wk-btn.primary:hover:not(:disabled) {
+  background: #3939ff;
+}
+.work-app .wk-btn.quiet,
+.work-access .wk-btn.quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.work-app .wk-btn.quiet:hover:not(:disabled) {
+  background: var(--area-soft);
+  text-decoration: none;
+}
+.work-app .work-header .wk-btn.quiet {
+  color: #fff;
+}
+.work-app .work-header .wk-btn.quiet:hover:not(:disabled) {
+  background: #ffffff1f;
+}
+.work-app .wk-text-button {
+  text-decoration: underline solid 1.5px;
+  color: var(--area-text);
+}
+.work-app :focus-visible,
+.work-access :focus-visible {
+  outline: 2.5px solid var(--t-focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* ── Paneles y tablas: blanco liso con borde, sin grano ── */
+.work-app .production-panel,
+.work-app .wk-panel,
+.work-app .process-notes,
+.work-app .branch-status > div,
+.work-app .branch-dispatch > div,
+.work-app .adm-tile,
+.work-app .live-entry,
+.work-app .work-explainer,
+.work-access .work-explainer {
+  background-color: #fff;
+  background-image: none;
+  border: 1px solid var(--t-panel-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.work-app .wk-table {
+  border-color: var(--t-panel-line);
+}
+.work-app .wk-table td,
+.work-app .wk-table th {
+  border-bottom: 1px solid var(--t-line);
+}
+.work-app .wk-table thead th {
+  background: var(--area-soft);
+  color: var(--t-ink);
+  font: 800 11px/1.3 var(--t-body);
+  font-stretch: 112%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.work-app .wk-table tfoot th,
+.work-app .wk-table tfoot td {
+  border-top: 2px solid var(--t-ink);
+  border-bottom: 2px solid var(--t-ink);
+}
+.work-app .wk-table tbody tr:nth-child(even) {
+  background: #faf8f6;
+}
+.work-app .wk-table tbody tr:hover td,
+.work-app .wk-table tbody tr:hover th {
+  background: var(--area-soft);
+}
+.work-app :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  border-radius: 8px;
+}
+.work-app :is(input, select, textarea):hover {
+  border-color: var(--t-ink);
+}
+
+/* ── Cifras: bloque blanco con canto del color del área ── */
+.work-app .adm-tile strong {
+  font-family: var(--t-display);
+  font-size: 28px;
+  font-stretch: 112%;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.work-app .adm-tiles.small .adm-tile strong {
+  font-size: 22px;
+}
+/* Odómetro con dígitos de ancho propio: el rodillo se centra sobre el dígito final. */
+.odo-col {
+  position: relative;
+}
+.odo-sizer {
+  display: inline-block;
+  visibility: hidden;
+  line-height: 1.08em;
+}
+.odo-reel {
+  position: absolute;
+  left: -0.3em;
+  right: -0.3em;
+  top: 0;
+  align-items: center;
+}
+/* Sin profundidad: las tarjetas no se inclinan ni tienen canto. Conservan el brillo que sigue al puntero
+   (ui/TiltDepth.jsx) y al pasar el cursor marcan el borde y una franja con el color del área. */
+.work-app :is(.adm-tile, .priority-orders button),
+.work-app :is(.adm-tile, .priority-orders button):hover,
+.work-app.work-warehouse .reference-tabs button {
+  box-shadow: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.2s,
+    background 0.15s;
+}
+.work-app :is(.adm-tile, .priority-orders button, .reference-tabs button)[data-tilting] {
+  transform: none;
+}
+.work-app :is(.adm-tile, .priority-orders button):hover,
+.work-app.work-warehouse .reference-tabs button:hover {
+  border-color: var(--area);
+  box-shadow: inset 0 -5px 0 var(--area);
+}
+.work-app.work-warehouse .reference-tabs button[aria-pressed='true'] {
+  border-color: var(--t-ink);
+  box-shadow: inset 0 -5px 0 var(--t-ink);
+}
+.work-app .priority-orders button:hover {
+  transform: none;
+}
+.order-hanger {
+  filter: none;
+}
+
+/* ── Tarjetas de trabajo: rectángulos lisos (sin esquinas de molde) ── */
+.work-app .priority-orders button,
+.work-app .packing-recipient,
+.work-app .queue-item,
+.work-app .branch-dispatch > div {
+  clip-path: none;
+  border-radius: 10px;
+}
+
+/* ── Estados: bloques de color; los de cierre conservan el sello ── */
+.work-app .wk-status {
+  border-radius: 4px;
+}
+.work-app .wk-status.active {
+  background: #a7d8f9;
+  color: var(--t-ink);
+}
+.work-app .wk-status.success {
+  background: #c9f5d0;
+  color: #1f3d19;
+}
+.work-app .wk-status.warning {
+  background: #daff02;
+  color: var(--t-ink);
+}
+.work-app .wk-status.success,
+.work-app .wk-status.warning {
+  font-family: var(--t-label);
+  font-weight: 700;
+  box-shadow: none;
+}
+.work-app .badge-urgent {
+  background: #fc3838;
+  color: var(--t-ink);
+  outline: 0;
+}
+
+/* ── Etiquetas de talla: etiqueta colgante de la marca, con su ojal ── */
+.work-app .packing-size-label {
+  clip-path: none;
+  border-radius: 6px;
+  padding-left: 24px;
+  background: var(--t-ink);
+  -webkit-mask: radial-gradient(circle 4.5px at 11px 50%, #0000 96%, #000);
+  mask: radial-gradient(circle 4.5px at 11px 50%, #0000 96%, #000);
+}
+.work-app .packing-size-label strong {
+  font-family: var(--t-display);
+  font-stretch: 130%;
+  font-weight: 900;
+}
+.work-app .packing-size.complete .packing-size-label {
+  background: var(--area);
+}
+.work-app .packing-size.complete .packing-size-label :is(span, strong) {
+  color: var(--area-ink);
+}
+.work-app .packing-size {
+  border-bottom: 1px solid var(--t-line);
+}
+@keyframes taller-sew {
+  from {
+    box-shadow: inset 0 0 0 3px var(--area);
+  }
+  to {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+/* ── Avance: barra de bloques ── */
+.work-app progress {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--t-line);
+  background-size: auto;
+}
+.work-app progress::-webkit-progress-value {
+  background: var(--area);
+  border-radius: 2px;
+}
+.work-app progress::-moz-progress-bar {
+  background: var(--area);
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ── Aviso ── */
+.work-app .work-toast {
+  clip-path: none;
+  border-radius: 8px;
+  padding-left: 24px;
+  outline: 0;
+  background: var(--t-ink);
+  box-shadow:
+    inset 7px 0 0 var(--area),
+    0 14px 30px -14px #201e1f99;
+}
+
+/* ── Entrada ── */
+.access-hero {
+  gap: 28px 48px;
+}
+.access-hero h1 {
+  font-size: 46px !important;
+}
+.access-logo {
+  display: block;
+  margin-bottom: 4px;
+}
+.access-art {
+  position: relative;
+  flex: 0 0 auto;
+  width: 380px;
+  height: 360px;
+}
+.access-bloque {
+  position: absolute;
+}
+.ab1 {
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 150px;
+  background: #001ce9;
+}
+.ab2 {
+  left: 96px;
+  top: 22px;
+  width: 190px;
+  height: 128px;
+  background: #a7d8f9;
+}
+.ab3 {
+  left: 0;
+  top: 150px;
+  width: 96px;
+  height: 150px;
+  background: #fcaece;
+}
+.ab4 {
+  right: 0;
+  top: 132px;
+  width: 112px;
+  height: 128px;
+  background: #fc3838;
+}
+.access-rayos {
+  position: absolute;
+  left: 25px;
+  top: 15px;
+  width: 330px;
+  height: 330px;
+  fill: #3939ff;
+  animation: marca-gira 90s linear infinite;
+}
+.access-rayos path {
+  fill: inherit;
+}
+.access-art::after {
+  content: '';
+  position: absolute;
+  left: 80px;
+  top: 70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: var(--t-crudo);
+}
+/* Profundidad sin 3D: cada capa sigue al puntero a distinta velocidad (--px y --py van de -1 a 1, ver
+   ui/SimboloEntrada.jsx). El logo nunca se deforma ni se rota: solo se mueve y cambia de escala. */
+.access-art {
+  --px: 0;
+  --py: 0;
+}
+.access-bloque {
+  translate: calc(var(--px) * -6px) calc(var(--py) * -6px);
+}
+.access-rayos {
+  translate: calc(var(--px) * 10px) calc(var(--py) * 10px);
+  transition: scale 0.35s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+.access-art::after {
+  translate: calc(var(--px) * 14px) calc(var(--py) * 14px);
+}
+.access-art.late .access-rayos {
+  scale: 1.07;
+}
+.simbolo-entrada {
+  position: absolute;
+  left: 107px;
+  top: 82px;
+  z-index: 1;
+  cursor: pointer;
+  translate: calc(var(--px) * 20px) calc(var(--py) * 20px);
+}
+.simbolo-entrada-pieza {
+  display: block;
+  animation: simbolo-aparece 0.9s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+}
+.simbolo-entrada-pieza.late {
+  animation: simbolo-late 0.6s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+}
+.simbolo-entrada .ck-logo {
+  display: block;
+  animation: simbolo-flota 5s ease-in-out 1s infinite;
+}
+@keyframes simbolo-aparece {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes simbolo-late {
+  40% {
+    transform: scale(1.12);
+  }
+}
+@keyframes simbolo-flota {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .simbolo-entrada-pieza,
+  .simbolo-entrada .ck-logo {
+    animation: none;
+  }
+}
+@keyframes marca-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 700px) {
+  .access-art {
+    transform: scale(0.82);
+    transform-origin: 0 0;
+    height: 300px;
+  }
+  .access-hero h1 {
+    font-size: 32px !important;
+  }
+}
+
+/* ── Mesa de marca (entrada) ── */
+.mesa-tapete {
+  border-radius: 12px;
+  border: 0;
+  box-shadow: none;
+  background: #a7d8f9;
+  background-image: none;
+}
+.mesa-tapete::before {
+  display: none;
+}
+.mesa-fondo {
+  position: absolute;
+}
+.mesa-f1 {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  background: #fcaece;
+}
+.mesa-f2 {
+  right: 0;
+  top: 0;
+  width: 20%;
+  height: 46%;
+  background: #001ce9;
+}
+.mesa-f3 {
+  right: 0;
+  bottom: 0;
+  width: 20%;
+  height: 54%;
+  background: #fc7abe;
+}
+.mesa-fondo-rayos {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  fill: #3939ff;
+  opacity: 0.22;
+}
+.mesa-fondo-rayos path {
+  fill: inherit;
+}
+.mesa-rotulo {
+  top: 18px;
+  right: auto;
+  left: calc(14% + 18px);
+  z-index: 1;
+  font: 700 10.5px var(--t-label);
+  color: var(--t-ink);
+}
+.mesa-pieza > span {
+  filter: drop-shadow(0 3px 0 #201e1f2e);
+}
+.mesa-talla {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding-left: 22px;
+  color: var(--ink);
+  background: var(--bg);
+  clip-path: none;
+  border-radius: 5px;
+  outline: 0;
+  -webkit-mask: radial-gradient(circle 4px at 11px 50%, #0000 96%, #000);
+  mask: radial-gradient(circle 4px at 11px 50%, #0000 96%, #000);
+}
+.mesa-talla::before {
+  display: none;
+}
+.mesa-talla small {
+  font: 700 7px var(--t-label);
+  letter-spacing: 0.1em;
+  color: inherit;
+  opacity: 0.8;
+}
+.mesa-talla b {
+  font: 900 19px/1 var(--t-display);
+  font-stretch: 125%;
+}
+.mesa-lema {
+  display: grid !important;
+  place-items: center;
+  color: var(--ink);
+  background: var(--bg);
+  font: 900 15px/1 var(--t-display);
+  font-stretch: 150%;
+  letter-spacing: 0.01em;
+  border-radius: 2px;
+}
+.mesa-bloque {
+  display: block;
+  background: var(--bg);
+  border-radius: 2px;
+}
+.mesa-simbolo {
+  display: grid !important;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+}
+.mesa-rayos {
+  display: block;
+}
+.mesa-rayos svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mesa-sacudir {
+  background: #fff !important;
+}
+
+/* ── Carga de marca ── */
+.taller-loader {
+  overflow: hidden;
+  color: var(--t-ink);
+  background: #f4f0ed;
+}
+.carga-bloque {
+  position: absolute;
+  animation: carga-entra 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.carga-b1 {
+  left: 0;
+  top: 0;
+  width: 16vw;
+  height: 46vh;
+  background: #001ce9;
+  --dx: -100%;
+}
+.carga-b2 {
+  left: 0;
+  bottom: 0;
+  width: 16vw;
+  height: 54vh;
+  background: #fcaece;
+  --dx: -100%;
+  animation-delay: 0.08s;
+}
+.carga-b3 {
+  right: 0;
+  top: 0;
+  width: 14vw;
+  height: 38vh;
+  background: #fc3838;
+  --dx: 100%;
+  animation-delay: 0.14s;
+}
+.carga-b4 {
+  right: 0;
+  bottom: 0;
+  width: 22vw;
+  height: 30vh;
+  background: #a7d8f9;
+  --dx: 100%;
+  animation-delay: 0.2s;
+}
+@keyframes carga-entra {
+  from {
+    transform: translateX(var(--dx));
+  }
+}
+.taller-loader-mark {
+  width: 260px;
+  height: 260px;
+}
+.carga-rayos {
+  position: absolute;
+  inset: 0;
+  fill: #3939ff;
+  animation: carga-rayos 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.carga-rayos path {
+  fill: inherit;
+}
+@keyframes carga-rayos {
+  from {
+    transform: scale(0.2) rotate(-90deg);
+    opacity: 0;
+  }
+}
+.taller-loader-mark::after {
+  content: '';
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: #f4f0ed;
+}
+.taller-loader-mark .ck-logo {
+  position: relative;
+  z-index: 1;
+  animation: taller-pop 0.6s 0.25s cubic-bezier(0.3, 1.6, 0.4, 1) both;
+}
+.taller-loader strong {
+  font: 700 40px/1 var(--t-label);
+  letter-spacing: 0.2em;
+}
+.taller-loader small {
+  font: 700 11px var(--t-label);
+  color: var(--t-muted);
+}
+
+/* ── Sello al despachar o quedar incompleto: estallido de la marca ── */
+.rubber-stamp {
+  --sello: #37de52;
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--t-ink);
+  -webkit-mask: none;
+  mask: none;
+}
+.rubber-stamp.warn {
+  --sello: #fc3838;
+}
+.rubber-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 21%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--sello);
+}
+.rubber-stamp-rayos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  fill: var(--sello);
+}
+.rubber-stamp-rayos path {
+  fill: inherit;
+}
+.rubber-stamp b {
+  font: 900 24px/1 var(--t-display);
+  font-stretch: 150%;
+  letter-spacing: 0;
+}
+.rubber-stamp small {
+  font: 700 10.5px var(--t-label);
+  letter-spacing: 0.12em;
+}
+
+/* ── Pieza del área al pie del menú ── */
+.area-art {
+  position: relative;
+  width: 184px;
+  height: 128px;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.aa-bloque {
+  position: absolute;
+}
+.aa-b1 {
+  left: 0;
+  top: 0;
+  width: 58px;
+  height: 100%;
+  background: var(--area-2);
+}
+.aa-b2 {
+  left: 58px;
+  top: 0;
+  right: 0;
+  height: 58%;
+  background: var(--area-3);
+}
+.aa-b3 {
+  left: 58px;
+  bottom: 0;
+  right: 0;
+  height: 42%;
+  background: #fff;
+}
+.aa-rayos {
+  position: absolute;
+  left: 22px;
+  top: -6px;
+  width: 140px;
+  height: 140px;
+  fill: var(--area);
+  animation: marca-gira 80s linear infinite;
+}
+.aa-rayos path {
+  fill: inherit;
+}
+.aa-icon {
+  position: absolute;
+  left: 69px;
+  top: 41px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--t-ink);
+  --ic-accent: var(--area-text);
+  transform: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .access-rayos,
+  .aa-rayos,
+  .carga-bloque,
+  .carga-rayos,
+  .work-header .work-brand .ck-logo {
+    animation: none;
+  }
+}
+
+/* ── Pedidos colgados (Bodega), talonario y avance de corte ── */
+.order-hook path {
+  stroke: var(--t-ink);
+}
+.order-hanger::before {
+  background: var(--t-ink);
+  height: 4px;
+}
+.work-app .priority-orders .order-hanger > button > span:last-child {
+  border-top: 0;
+  font-family: var(--t-label);
+  font-weight: 700;
+  font-size: 10.5px;
+  background: var(--area);
+  color: var(--area-ink);
+}
+.work-app .order-ledger td:first-child {
+  border-right: 2px solid var(--t-panel-line);
+}
+.work-app .order-ledger .ledger-no {
+  font-family: var(--t-label);
+  font-weight: 700;
+  font-size: 11px;
+  border-radius: 3px;
+  border-color: var(--area);
+}
+.work-app .production-route li::before {
+  border-radius: 4px;
+  border: 2px solid var(--t-field-line);
+  box-shadow: none;
+}
+.work-app .production-route li::after {
+  top: 13px;
+  border-top: 4px solid var(--t-line);
+}
+.work-app .production-route li b {
+  font: 800 10px/1 var(--t-body);
+  color: var(--t-ink);
+}
+.work-app .production-route .done::after {
+  border-color: var(--area);
+}
+.work-app .production-route .done > svg {
+  color: var(--area-ink);
+}
+.work-app .production-route .current::before {
+  border-color: var(--t-ink);
+  box-shadow: 0 0 0 5px var(--area-soft);
+}
+@keyframes taller-node {
+  50% {
+    box-shadow: 0 0 0 9px var(--area-soft);
+  }
+}
+
+/* ── Cinta métrica del catálogo ── */
+.cinta-3d-lienzo {
+  border-radius: 12px;
+  background: #a7d8f9;
+  box-shadow: none;
+}
+.cinta-3d-rotulo {
+  color: var(--t-ink);
+  font-weight: 700;
+}
+
+/* ── Pagos, diseño y tarjetas de la sexta pasada ── */
+.pay-box,
+.client-pay {
+  border: 1px solid var(--t-panel-line);
+  background: #fff;
+}
+.design-tag {
+  clip-path: none;
+  border-radius: 3px;
+  padding: 4px 10px;
+  font: 700 10px var(--t-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Pantallas angostas: el encabezado conserva todos sus controles ── */
+@media (max-width: 700px) {
+  .work-brand strong,
+  .work-app .work-header .work-brand strong {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  .work-app .work-area {
+    padding: 6px 9px;
+    font-size: 9.5px;
+  }
+  .work-app .work-main h1 {
+    font-size: 28px;
+  }
+}
+
+/* ── Acceso en el bloque «Entrar a COLOSO»: usuario y contraseña ── */
+.work-access .access-hero > div:last-child {
+  gap: 12px;
+}
+.work-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 8px;
+  max-width: 640px;
+}
+.work-login label {
+  display: grid;
+  gap: 6px;
+  font: 700 10.5px/1.2 var(--t-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t-ink);
+}
+.work-login input {
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--t-ink);
+  border-radius: 8px;
+  background: #fff;
+  font: 500 16px var(--t-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--t-ink);
+}
+.work-login .wk-btn {
+  min-height: 48px;
+}
+.work-login .wk-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .work-login {
+    grid-template-columns: 1fr;
+  }
+}
+.work-access .live-entry {
+  background: #3939ff;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: none;
+}
+.work-access .live-entry :is(strong, small, svg) {
+  color: #fff;
+}
+.work-access .live-entry:hover {
+  background: var(--t-ink);
+}
+@media (max-width: 900px) {
+  .work-access .access-hero {
+    grid-template-columns: 1fr;
+  }
+  .work-access .access-art {
+    position: relative;
+    top: 0;
+  }
+}
+
+/* ── Sin rueda alrededor del símbolo y nada torcido (4 dic, noche) ──
+   El símbolo de la entrada va solo sobre los bloques, sin el anillo de rayos ni el disco. En la carga y en la mesa
+   tampoco lleva círculo. Estados, sello y pedidos colgados quedan derechos. */
+.access-art::after,
+.taller-loader-mark::after {
+  display: none;
+}
+.simbolo-entrada {
+  left: 92px;
+  top: 52px;
+}
+.mesa-simbolo {
+  background: none;
+}
+.work-app .wk-status.success,
+.work-app .wk-status.warning {
+  transform: none;
+}
+.rubber-stamp {
+  transform: none;
+  animation: sello-cae 2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes sello-cae {
+  0% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  24% {
+    transform: scale(1.03);
+  }
+  32%,
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.order-hanger {
+  animation: pedido-baja 0.6s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes pedido-baja {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rubber-stamp,
+  .order-hanger {
+    animation: none;
+  }
+}
+.rubber-stamp b {
+  font-size: 19px;
+  font-stretch: 125%;
+}
+.rubber-stamp small {
+  max-width: 150px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .work-access header {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    height: auto;
+    min-height: 64px;
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+  .work-access header a {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .work-access header > span:not(.work-brand) {
+    display: none;
+  }
+  .fondo-r2 {
+    display: none;
+  }
+  .access-art {
+    margin-bottom: -40px;
+  }
+}
+
+/* ── Estado de salida en Bodega con la marca (tablero, 15 dic) ───────────────────────────── */
+.dispatch-seal {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(220px, 300px); gap: 24px; align-items: center;
+  margin: 0 0 20px; padding: 22px 26px; border-radius: 14px; color: #201e1f; background: #f4f0ed;
+  border: 2px solid #201e1f; position: relative; overflow: hidden;
+}
+.dispatch-seal::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 10px; background: var(--seal, #37de52); }
+.seal-final { --seal: #37de52; background: linear-gradient(100deg, #d9f9df 0%, #f4f0ed 60%); }
+.seal-parcial { --seal: #daff02; background: linear-gradient(100deg, #f4ffc2 0%, #f4f0ed 60%); }
+.seal-incompleto { --seal: #fc3838; background: linear-gradient(100deg, #ffd9d9 0%, #f4f0ed 60%); }
+.seal-mark { padding-left: 8px; }
+.seal-kicker { font: 700 11px/1.2 var(--t-label); letter-spacing: 0.12em; text-transform: uppercase; color: #5e5a5b; }
+.dispatch-seal h2 {
+  margin: 4px 0 2px; font: 900 clamp(28px, 3.4vw, 44px)/1 var(--t-display); font-stretch: 125%; text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.seal-lema { margin: 0 0 8px; font: 700 13px/1.2 var(--t-label); letter-spacing: 0.14em; color: #3939ff; }
+.seal-incompleto .seal-lema { color: #fc3838; }
+.seal-detail { margin: 0; font-size: 15px; max-width: 60ch; }
+.seal-track ol { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.seal-track li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; color: #8a8485; }
+.seal-track li b {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; border: 2px solid currentColor;
+  font: 700 12px/1 var(--t-label);
+}
+.seal-track li.on { color: #201e1f; }
+.seal-track li.on b { background: #201e1f; color: #f4f0ed; border-color: #201e1f; }
+.seal-bar { height: 10px; border-radius: 5px; background: rgba(32, 30, 31, 0.12); overflow: hidden; }
+.seal-bar i { display: block; height: 100%; background: #201e1f; transition: width 0.6s ease; }
+.seal-track small { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; color: #5e5a5b; }
+.queue-partial {
+  display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: #daff02; color: #201e1f;
+  font-style: normal; font-weight: 700; font-size: 12px;
+}
+.dispatch-table td small { display: block; color: #5e5a5b; }
+@media (max-width: 860px) {
+  .dispatch-seal { grid-template-columns: auto minmax(0, 1fr); }
+  .seal-track { grid-column: 1 / -1; }
+}
+
+/* ── Referencias nuevas del catálogo (tablero, 15 dic) ───────────────────────────────────── */
+.catalog-import-cta { margin-bottom: 16px; }
+.catalog-cols { display: flex; flex-wrap: wrap; gap: 8px 18px; border: 0; padding: 0; margin: 0 0 12px; }
+.catalog-cols legend { font-weight: 700; margin-bottom: 6px; }
+.catalog-paste { display: grid; gap: 6px; font-weight: 600; }
+.catalog-paste textarea { width: 100%; font: 15px/1.5 ui-monospace, monospace; padding: 10px; border: 1.5px solid #201e1f; border-radius: 8px; }
+.catalog-paste small { font-weight: 400; color: #5e5a5b; }
+.catalog-photo { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px dashed #201e1f; border-radius: 8px; cursor: pointer; overflow: hidden; }
+.catalog-photo img { width: 100%; height: 100%; object-fit: cover; }
+.catalog-photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.article-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+
+/* ── Menú lateral: la pieza de marca no se corta (15 dic) ─────────────────────────────────
+   Con 11 opciones (Administración) la pieza del pie se encogía hasta perderse. Opciones más compactas, la pieza
+   con su alto fijo y, si aun así no cabe, el menú se desplaza en vez de cortarla. */
+@media (min-width: 951px) {
+  .work-app .work-nav { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-top: 20px; padding-bottom: 18px; }
+  .work-app .work-nav nav { gap: 3px; }
+  .work-app .work-nav button { min-height: 44px; padding: 9px 12px; }
+  .work-app .work-nav .area-art { flex: 0 0 128px; margin-top: auto; }
+  .work-app .work-nav footer { flex-shrink: 0; padding-top: 12px; }
+}
+@media (min-width: 951px) and (max-height: 760px) {
+  .work-app .work-nav .area-art { flex-basis: 96px; height: 96px; }
+}
+
+/* ── Inicio de sesión (15 dic): lenguaje de login, mostrar contraseña, recordar usuario ── */
+.work-login .login-pass { position: relative; }
+.work-login .login-pass input { padding-right: 48px; }
+.work-login .login-eye {
+  position: absolute; right: 4px; bottom: 4px; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--t-ink); border-radius: 6px; cursor: pointer;
+}
+.work-login .login-eye:focus-visible { outline: 2.5px solid #3939ff; }
+.work-login .login-remember {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 40px;
+  font: 500 14px var(--t-body); letter-spacing: 0; text-transform: none;
+}
+.work-login .login-remember input { width: 20px; height: 20px; padding: 0; accent-color: #3939ff; }
+.work-login .login-help { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--t-muted); }
+.work-access .access-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 28px 0 8px; padding-top: 16px;
+  border-top: 1px solid var(--t-panel-line, #e2dcd7); font-size: 13px; color: var(--t-muted);
+}
+.work-access .access-foot a { display: inline-flex; align-items: center; gap: 6px; color: var(--t-ink); font-weight: 600; }
+.work-access .access-foot .tour-mini { margin-left: auto; }
+.tour-mini { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: -6px 0 10px; }
+.tour-mini .wk-btn { min-height: 36px; font-size: 13px; }
+.tour-mini p { margin: 0; color: #c41f1f; font-size: 13px; }

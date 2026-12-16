@@ -1,0 +1,39 @@
+/* Paneles de Administración del 15 de diciembre: barras por satélite, mapa de calor de cartera y precio base. */
+.st-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+.st-tabs button {
+  min-height: 40px; padding: 0 14px; border: 1.5px solid var(--area-ink, #201e1f); border-radius: 8px;
+  background: transparent; color: var(--area-ink, #201e1f); font: 600 14px/1 var(--t-body, inherit); cursor: pointer;
+}
+.st-tabs button[aria-selected='true'] { background: var(--area-ink, #201e1f); color: #f4f0ed; }
+.st-tabs button:focus-visible { outline: 2.5px solid #3939ff; outline-offset: 2px; }
+
+.st-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.st-bars li { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.st-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-track { height: 22px; background: rgba(32, 30, 31, 0.07); border-radius: 4px; overflow: hidden; }
+.st-track i { display: block; height: 100%; background: var(--bar, #201e1f); border-radius: 4px; transition: width 0.5s ease; }
+.st-val { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; white-space: nowrap; min-width: 92px; text-align: right; }
+.st-empty { padding: 18px; border: 1.5px dashed rgba(32, 30, 31, 0.25); border-radius: 10px; color: #5e5a5b; }
+.st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.st-two h3 { margin: 0 0 10px; font-size: 15px; }
+
+.cartera .heat { width: 100%; border-collapse: separate; border-spacing: 4px; font-variant-numeric: tabular-nums; }
+.cartera .heat th { text-align: left; font-size: 13px; padding: 6px 8px; white-space: nowrap; }
+.cartera .heat thead th { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; color: #5e5a5b; }
+.cartera .heat tbody th small { display: block; font-weight: 400; color: #5e5a5b; }
+.cartera .heat td {
+  text-align: right; padding: 10px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap;
+  background: rgba(252, 56, 56, var(--k, 0)); color: #201e1f;
+}
+.cartera .heat td.hot { color: #fff; font-weight: 700; }
+.cartera .heat td.heat-total { background: #201e1f; color: #f4f0ed; font-weight: 700; }
+.cartera .heat tfoot td, .cartera .heat tfoot th { font-weight: 700; background: rgba(32, 30, 31, 0.06); }
+.cartera .heat tfoot td.heat-total { background: #201e1f; }
+
+.base-prices input { width: 130px; min-height: 40px; font-size: 16px; }
+.base-prices td small { display: block; color: #5e5a5b; }
+
+@media (max-width: 600px) {
+  .st-bars li { grid-template-columns: minmax(0, 1fr) auto; }
+  .st-bars .st-track { grid-column: 1 / -1; grid-row: 2; }
+}

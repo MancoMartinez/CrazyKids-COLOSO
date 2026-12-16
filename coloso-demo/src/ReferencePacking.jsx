@@ -196,7 +196,13 @@ export default function ReferencePacking({ ops, send, go, initialRef = 'S6207' }
                             selection?.id === o.id && selection?.lineId === lineKey(l) && selection?.size === s
                           }
                           aria-label={`Orden ${invoice(o)}, talla ${s}: ${packed} empacadas de ${qty}, color ${l.color}`}
-                          onClick={() => setSelection({ id: o.id, lineId: lineKey(l), size: s })}
+                          onClick={() =>
+                            setSelection({
+                              id: o.id,
+                              lineId: lineKey(l),
+                              size: s,
+                            })
+                          }
                         >
                           <strong>{qty}</strong>
                           <small>
@@ -384,17 +390,22 @@ function PriorityOrders({ ops, go }) {
       <h2>Pedidos por prioridad</h2>
       <div>
         {open.map((o) => (
-          <button key={o.id} onClick={() => go(`tasks/${o.id}`)}>
-            <small>
-              Pedido {o.id}
-              {o.pickedBy ? ` · ${o.pickedBy}` : ''}
-            </small>
-            <strong>{o.client}</strong>
-            <OrderBadges order={o} />
-            <span>
-              {packedUnits(o)} / {orderUnits(o)} prendas
-            </span>
-          </button>
+          <div className="order-hanger" key={o.id}>
+            <svg className="order-hook" viewBox="0 0 24 32" aria-hidden="true">
+              <path d="M12 31 V20 C12 16 18 15 18 9.5 C18 5.5 15.3 3 12 3 C8.7 3 7 5 7 7.5" />
+            </svg>
+            <button onClick={() => go(`tasks/${o.id}`)}>
+              <small>
+                Pedido {o.id}
+                {o.pickedBy ? ` · ${o.pickedBy}` : ''}
+              </small>
+              <strong>{o.client}</strong>
+              <OrderBadges order={o} />
+              <span>
+                {packedUnits(o)} / {orderUnits(o)} prendas
+              </span>
+            </button>
+          </div>
         ))}
       </div>
     </section>

@@ -143,7 +143,7 @@ export function ProductionBill({ bill: b }) {
   );
 }
 
-export function BillButton({ a, c, provider, send }) {
+export function BillButton({ a, c, provider, send, disabled = false }) {
   const [notes, setNotes] = useState('');
   return (
     <div className="production-actions">
@@ -159,7 +159,7 @@ export function BillButton({ a, c, provider, send }) {
       </label>
       <button
         className="wk-btn primary"
-        disabled={!payable(a) || !provider.document}
+        disabled={disabled || !payable(a) || !provider.document}
         onClick={() =>
           send('PROD_BILL', { cutId: c.id, assignmentId: a.id, notes }, 'Cuenta preparada. Pendiente de firma y pago.')
         }

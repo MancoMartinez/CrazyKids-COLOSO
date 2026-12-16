@@ -32,6 +32,8 @@ import OperationsTour from './OperationsTour.jsx';
 import ColorInventory from './ColorInventory.jsx';
 import ProcessMap from './ProcessMap.jsx';
 import AdminOverview from './AdminOverview.jsx';
+import { ProductionIndicators } from './AdminStats.jsx';
+import MarthaPanel from './MarthaPanel.jsx';
 import Retail from './Retail.jsx';
 import Login from './Login.jsx';
 import LiveSales from './LiveSales.jsx';
@@ -39,8 +41,18 @@ import SalesIndicators from './SalesIndicators.jsx';
 import { userById } from './users.js';
 import './operations.css';
 import './taller.css';
-import BrandMark, { BrandStage } from './ui/BrandMark.jsx';
+import './marca.css';
+import CrazyLogo from './ui/CrazyLogo.jsx';
+import SimboloEntrada from './ui/SimboloEntrada.jsx';
+import MesaTaller from './ui/MesaTaller.jsx';
+import TallerLoader from './ui/TallerLoader.jsx';
+import TallerBackdrop from './ui/TallerBackdrop.jsx';
+import AreaArt from './ui/AreaArt.jsx';
+import TiltDepth from './ui/TiltDepth.jsx';
+import { SupplyPlanEditor, SupplyCuts } from './SupplyPlan.jsx';
+import DesignBoard from './DesignBoard.jsx';
 import * as I from './ui/icons.jsx';
+import RubberStamp from './ui/RubberStamp.jsx';
 
 // Cada área tiene su hilo (color) y su menú con iconos propios del oficio.
 const menus = {
@@ -57,9 +69,12 @@ const menus = {
     ['articles', 'Artículos y precios', I.IconoPrecio],
     ['indicators', 'Indicadores', I.IconoIndicadores],
     ['restock', 'Surtidos por aprobar', I.IconoSurtido],
+    ['design', 'Diseño y catálogo', I.IconoDiseno],
   ],
+  design: [['catalog', 'Avisos del catálogo', I.IconoDiseno]],
   admin: [
     ['cuts', 'Control de cortes', I.IconoCorte],
+    ['program', 'Programación', I.IconoMolde],
     ['stations', 'Estaciones', I.IconoEstaciones],
     ['finishing', 'Terminación', I.IconoAguja],
     ['satellites', 'Satélites', I.IconoCarrete],
@@ -75,12 +90,16 @@ const menus = {
     ['restock', 'Surtido desde Bodega', I.IconoSurtido],
   ],
   direction: [
+    ['panel', 'Panel de Martha', I.IconoIndicadores],
     ['summary', 'Resumen general', I.IconoResumen],
     ['costs', 'Costos', I.IconoCostos],
-    ['indicators', 'Indicadores de ventas', I.IconoIndicadores],
+    ['maquila-costs', 'Costos de maquila', I.IconoMaquila],
+    ['indicators', 'Indicadores', I.IconoIndicadores],
     ['articles', 'Artículos y precios', I.IconoPrecio],
     ['stock', 'Inventarios', I.IconoInventario],
     ['accounts', 'Cuentas y remisiones', I.IconoRemision],
+    ['satellites', 'Satélites y pagos', I.IconoCarrete],
+    ['supplies', 'Insumos por corte', I.IconoMedida],
     ['permissions', 'Permisos', I.IconoPermisos],
   ],
   warehouse: [
@@ -139,61 +158,49 @@ export default function Operations({ persisted = true }) {
   if (!area)
     return (
       <div className="work-access">
-        <BrandMark size={900} className="work-watermark" tone="mono" />
+        <TallerLoader />
+        <TallerBackdrop area="access" />
         <header>
           <span className="work-brand">
-            <BrandMark size={34} />
+            <CrazyLogo variant="symbol" tone="gradient" height={34} title="Crazy Kids" />
             <strong>COLOSO</strong>
           </span>
-          <span>Software interno de Crazy Kids</span>
+          <span>Crazy Kids</span>
           <a href="#/demo/operations/mapa">Mapa del proceso</a>
           <a href="#/demo/inbox" onClick={() => setRole(null)}>
-            Espacio comercial · WhatsApp y catálogo
+            Espacio comercial
           </a>
         </header>
         <main id="main" tabIndex={-1}>
           <section className="access-hero">
-            <BrandStage size={260} />
+            <div className="access-art" aria-hidden="true">
+              <span className="access-bloque ab1" />
+              <span className="access-bloque ab2" />
+              <span className="access-bloque ab3" />
+              <span className="access-bloque ab4" />
+              <SimboloEntrada />
+            </div>
             <div>
-              <p className="access-kicker">Del corte al despacho</p>
-              <h1>Entrar a COLOSO</h1>
-              <p>
-                COLOSO es el software interno de Crazy Kids. Elige un usuario y escribe la clave para ver exactamente lo
-                que esa persona ve y puede registrar.
-              </p>
+              <CrazyLogo variant="horizontal" tone="blue" height={64} className="access-logo" />
+              <p className="access-kicker">COLOSO · Crazy Kids</p>
+              <h1>Iniciar sesión</h1>
+              <p>Ingresa con tu usuario y contraseña.</p>
+              <Login
+                onEnter={(u) => {
+                  setUser(u.id);
+                  navigate(`/demo/operations/${u.role}`);
+                }}
+              />
             </div>
           </section>
-          <a className="live-entry" href="#/demo/operations/envivo">
-            <Play size={18} />
-            <span>
-              <strong>Demo en vivo · Ventas</strong>
-              <small>Un pedido de principio a fin, paso a paso, con el usuario de cada área.</small>
-            </span>
-          </a>
-          <p>
-            <a className="wk-btn primary" href="#/demo/operations/mapa">
-              Ver mapa del proceso <ArrowRight size={16} />
+          <MesaTaller />
+          <footer className="access-foot">
+            <span>COLOSO · Mancomen para Crazy Kids</span>
+            <a href="#/demo/operations/envivo">
+              <Play size={14} /> Recorrido de Ventas
             </a>
-          </p>
-          <OperationsTour />
-          <Login
-            onEnter={(u) => {
-              setUser(u.id);
-              navigate(`/demo/operations/${u.role}`);
-            }}
-          />
-          <div className="work-explainer">
-            <strong>Seis áreas, once usuarios, una misma información</strong>
-            <p>
-              Ventas registra y libera órdenes. Los locales venden con remisión y piden surtido, que aprueba la
-              administración de locales. Producción entrega prendas terminadas. Bodega recibe y despacha. Administración
-              consulta costos, inventarios y cuentas de todas.
-            </p>
-            <small>
-              Accesos simulados para presentar el flujo. Los datos se guardan en este navegador. Los enlaces del mapa
-              entran con el primer usuario de cada área.
-            </small>
-          </div>
+            <OperationsTour compact />
+          </footer>
         </main>
       </div>
     );
@@ -216,13 +223,23 @@ export default function Operations({ persisted = true }) {
   const r = roles[role],
     current = (section === 'sheet' ? 'tasks' : section) || menus[role][0][0];
   // Administración abre un corte en modo consulta: las acciones no cambian nada porque su perfil no registra movimientos.
-  const shared = { ops, send, go, section: section || current, id, notify: setNotice, persisted };
+  const shared = {
+    ops,
+    send,
+    go,
+    section: section || current,
+    id,
+    notify: setNotice,
+    persisted,
+  };
   return (
     <div className={`work-app work-${role}`}>
-      <BrandMark size={900} className="work-watermark" tone="mono" />
+      <TallerBackdrop area={role} />
+      <TiltDepth />
+      <RubberStamp orders={ops.orders} />
       <header className="work-header">
         <span className="work-brand">
-          <BrandMark key={pathname} size={30} />
+          <CrazyLogo key={pathname} variant="symbol" tone="gradient" height={30} title="Crazy Kids" />
           <strong>COLOSO</strong>
         </span>
         <span className="work-area">{r.label}</span>
@@ -272,9 +289,10 @@ export default function Operations({ persisted = true }) {
               </button>
             ))}
           </nav>
+          <AreaArt area={role} />
           <footer>
             <span className="work-online" />
-            Demo local<small>Sesión de {user.name}</small>
+            Demo · datos en este navegador<small>Sesión de {user.name}</small>
           </footer>
         </aside>
         <main id="main" tabIndex={-1} className="work-main">
@@ -284,7 +302,7 @@ export default function Operations({ persisted = true }) {
             <strong>{menus[role].find((m) => m[0] === current)?.[1] || r.label}</strong>
             <small>Guardado en este navegador</small>
           </div>
-          <OperationsTour />
+          <OperationsTour compact />
           {!persisted && (
             <p className="wk-error" role="alert">
               El navegador no pudo guardar los cambios. Mantén esta pestaña abierta para conservar el trabajo de la
@@ -296,33 +314,62 @@ export default function Operations({ persisted = true }) {
               <AdminWorkspace {...shared} section="orders" go={(part) => go(part.replace(/^orders/, 'review'))} />
             ) : current === 'indicators' ? (
               <SalesIndicators ops={ops} />
+            ) : current === 'design' ? (
+              <DesignBoard ops={ops} send={send} role="sales" />
             ) : ['articles', 'clients', 'restock'].includes(current) ? (
               <Retail {...shared} section={current} user={user} />
             ) : (
               <SalesWorkspace {...shared} />
             )
+          ) : role === 'design' ? (
+            <DesignBoard ops={ops} send={send} role="design" />
           ) : role === 'admin' ? (
             <Production {...shared} />
           ) : ['store', 'storeadmin'].includes(role) ? (
             <Retail {...shared} section={current} user={user} />
           ) : role === 'direction' ? (
             current === 'cut' && id ? (
-              <div className="adm-readonly">
-                <p className="wk-caption">
-                  Consulta de Administración: el corte se ve completo, sin registrar movimientos.
-                </p>
-                <Production
-                  {...shared}
-                  section="cuts"
-                  go={(part) => (part === 'cuts' ? go('costs') : go(part.replace(/^cuts\//, 'cut/')))}
-                />
-              </div>
+              <>
+                {ops.production.cuts.find((c) => c.id === id) && (
+                  <SupplyPlanEditor
+                    ops={ops}
+                    send={send}
+                    cut={ops.production.cuts.find((c) => c.id === id)}
+                    canEdit={!!user?.caps?.includes('articles')}
+                  />
+                )}
+                <div className="adm-readonly">
+                  <p className="wk-caption">
+                    Consulta de Administración: el corte se ve completo, sin registrar movimientos.
+                  </p>
+                  <Production
+                    {...shared}
+                    section="cuts"
+                    go={(part) => (part === 'cuts' ? go('costs') : go(part.replace(/^cuts\//, 'cut/')))}
+                  />
+                </div>
+              </>
+            ) : current === 'panel' ? (
+              <MarthaPanel ops={ops} send={send} user={user} />
+            ) : current === 'supplies' ? (
+              <SupplyCuts ops={ops} go={go} />
+            ) : current === 'satellites' ? (
+              <Production
+                {...shared}
+                section="satellites"
+                money
+                user={user}
+                go={(part) => go(part.replace(/^cuts\//, 'cut/'))}
+              />
             ) : current === 'indicators' ? (
-              <SalesIndicators ops={ops} />
+              <>
+                <SalesIndicators ops={ops} />
+                <ProductionIndicators ops={ops} />
+              </>
             ) : current === 'articles' ? (
               <Retail {...shared} section="articles" user={user} />
             ) : (
-              <AdminOverview {...shared} section={current} />
+              <AdminOverview {...shared} section={current} user={user} />
             )
           ) : current === 'restock' ? (
             <Retail {...shared} section="restock" user={user} />

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { formaLogo, coloresDe } from './original/escena/formas.js';
+import { puntosLogo } from './ui/logoPuntos.js';
 
-// The same measured logo geometry as the presentation, travelling into runway ribbons.
+// El símbolo oficial de Crazy Kids hecho de puntos (ui/logoPuntos.js), que viaja hasta las cintas de pasarela.
 export default function CatalogParticles({
   pointer,
   signal,
@@ -26,8 +26,7 @@ export default function CatalogParticles({
       elapsed = 0,
       previous = 0;
     const count = innerWidth < 650 ? 2200 : 5200;
-    const logo = formaLogo(count),
-      colors = coloresDe(logo, count);
+    const { pos: logo, col: colors } = puntosLogo(count);
     const seeds = Float32Array.from({ length: count }, (_, i) => (i * 0.61803398875) % 1);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(logo, 3));

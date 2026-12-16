@@ -21,6 +21,12 @@ import {
   unassigned,
   stageName,
   routeText,
+  ratesPending,
+  payStatus,
+  paymentsOf,
+  reachedTintoreria,
+  canPay,
+  satelliteControl,
 } from './productionModel.js';
 import {
   RoutePanel,
@@ -34,6 +40,8 @@ import {
   fmt,
 } from './ProductionStations.jsx';
 import Supplies from './Supplies.jsx';
+import { SupplyChecklist } from './SupplyPlan.jsx';
+import { VoidWithKey } from './OrderExtras.jsx';
 import { money } from './model.js';
 import { PrintButton } from './OperationsDocuments.jsx';
 import { CurveTable, ProductionBill, BillButton, AssignmentNext } from './ProductionParts.jsx';
@@ -52,7 +60,7 @@ const inKind = (c, k) =>
       : k === 'Forros y complementos'
         ? ['Forro', 'Complemento'].includes(c.kind)
         : ['Muestra', 'Retazeado'].includes(c.kind));
-export default function Production({ ops, send, go, section, id }) {
+export default function Production({ ops, send, go, section, id, money: seesMoney = false, user }) {
   const p = ops.production,
     [creating, setCreating] = useState(false),
     [kind, setKind] = useState('Principales'),
@@ -61,10 +69,21 @@ export default function Production({ ops, send, go, section, id }) {
     [search, setSearch] = useState(''),
     [limit, setLimit] = useState(60);
   if (section === 'satellites' || section === 'maquila')
-    return <Providers key={section} ops={ops} send={send} go={go} maquila={section === 'maquila'} />;
+    return (
+      <Providers
+        key={section}
+        ops={ops}
+        send={send}
+        go={go}
+        maquila={section === 'maquila'}
+        seesMoney={seesMoney}
+        user={user}
+      />
+    );
+  if (section === 'program') return <ProgramBoard ops={ops} send={send} go={go} />;
   if (section === 'stations') return <StationsBoard ops={ops} send={send} go={go} />;
   if (section === 'finishing') return <FinishingQueue ops={ops} send={send} go={go} />;
-  if (section === 'supplies') return <Supplies ops={ops} send={send} />;
+  if (section === 'supplies') return <Supplies ops={ops} send={send} seesMoney={seesMoney} />;
   const cut = p.cuts.find((c) => c.id === id);
   if (id)
     return cut ? (
@@ -260,25 +279,37 @@ function QuantityFields({ value, onChange, label = 'Prendas', only = sizes }) {
     </div>
   );
 }
-function NewCut({ send, close, go }) {
+function NewCut({ send, close, go, program }) {
   const [id, setId] = useState(''),
-    [base, setBase] = useState(''),
-    [code, setCode] = useState(''),
+    [base, setBase] = useState(program?.description || ''),
+    [code, setCode] = useState(program?.photoCode || ''),
     [origin, setOrigin] = useState('CK'),
-    [quantities, setQuantities] = useState(curve()),
+    [quantities, setQuantities] = useState(program ? { ...curve(), ...program.quantities } : curve()),
     [route, setRoute] = useState({ laser: false, bordado: false, estampado: false, tintoreria: null, termo: false });
   return (
     <form
       className="production-panel"
       onSubmit={(e) => {
         e.preventDefault();
-        if (send('PROD_CREATE', { cutId: id, base, code, origin, quantities, route }, 'Corte registrado.')) {
+        if (
+          send(
+            'PROD_CREATE',
+            { cutId: id, base, code, origin, quantities, route, programId: program?.id },
+            program ? `Corte registrado desde ${program.id}.` : 'Corte registrado.',
+          )
+        ) {
           close();
           go(`cuts/${id.trim()}`);
         }
       }}
     >
-      <h2>Registrar corte</h2>
+      <h2>{program ? `Pasar a corte · ${program.id} · ${program.description}` : 'Registrar corte'}</h2>
+      {program && (
+        <p className="wk-caption">
+          Programado por René para el {fmt(program.date)}
+          {program.fabric ? ` · tela ${program.fabric}` : ''}. Revisa las tallas y elige las estaciones.
+        </p>
+      )}
       <div className="wk-form-grid">
         <label>
           Número de corte
@@ -534,6 +565,7 @@ function CutDetail({ cut: c, p, send, go }) {
         )}
       </div>
       <PreStationsPanel c={c} p={p} send={send} />
+      <SupplyChecklist cut={c} send={send} />
       <h2 className="wk-subheading">Asignaciones y terminación</h2>
       {!c.assignments.length && (
         <Empty title="Sin asignaciones">
@@ -639,7 +671,8 @@ function Finishing({ a, c, p, send }) {
   const provider = p.providers.find((x) => x.id === a.providerId),
     free = !!c.route,
     cols = sizes.filter((s) => q(a.quantities, s) > 0),
-    needsRate = (r) => free && !provider?.rates[r.ref];
+    // Producción no ve tarifas (reunión del 12 nov): la tarifa que falte la fija Administración antes de la cuenta.
+    needsRate = () => false;
   const blank = () => ({ ref: free ? c.code || '' : 'J2530', color: '', finish: '', rate: '', quantities: curve() });
   const [rows, setRows] = useState([blank()]);
   const update = (i, patch) => setRows(rows.map((r, j) => (i === j ? { ...r, ...patch } : r)));
@@ -666,11 +699,8 @@ function Finishing({ a, c, p, send }) {
           Cargar todo en una sola referencia{c.code && ` · ${c.code}`}
         </button>
       )}
-      {free && !!provider?.priceList?.length && (
-        <details>
-          <summary>Tarifas de {provider.name} por tipo de prenda</summary>
-          <p>{provider.priceList.map(([item, price]) => `${item}: ${money(price)}`).join(' · ')}</p>
-        </details>
+      {free && !Object.keys(provider?.rates || {}).length && (
+        <p className="wk-caption">La tarifa de cada referencia la fija Administración antes de preparar la cuenta.</p>
       )}
       {c.id === '28' && a.quantities['4'] === 50 && a.quantities['6'] === 50 && a.quantities['8'] === 50 && (
         <button
@@ -788,7 +818,7 @@ function Finishing({ a, c, p, send }) {
     </div>
   );
 }
-function Providers({ ops, send, go, maquila }) {
+function Providers({ ops, send, go, maquila, seesMoney, user }) {
   const p = ops.production,
     type = maquila ? 'Maquila externa' : 'Satélite';
   const [editing, setEditing] = useState(null),
@@ -803,9 +833,11 @@ function Providers({ ops, send, go, maquila }) {
       <PageHead
         title={maquila ? 'Maquila externa' : 'Satélites'}
         description={
-          maquila
-            ? 'Contratistas que producen fuera de CK. Sus trabajos y tarifas se registran por separado.'
-            : 'Datos, tarifas por referencia y seguimiento de las asignaciones de cada taller.'
+          seesMoney
+            ? 'Tarifas, cuentas de cobro y pagos de cada taller. Con tintorería: 70 % al entregar a tintorería y 30 % al entregar los arreglos. Sin tintorería: la cuenta completa.'
+            : maquila
+              ? 'Contratistas que producen fuera de CK. Sus trabajos se registran por separado; tarifas y cuentas las maneja Administración.'
+              : 'Datos y seguimiento de las asignaciones de cada taller. Tarifas y cuentas las maneja Administración.'
         }
       >
         <button
@@ -862,14 +894,23 @@ function Providers({ ops, send, go, maquila }) {
           ))}
         </nav>
       )}
-      {editing && <ProviderForm key={editing.id || 'new'} value={editing} send={send} close={() => setEditing(null)} />}
+      {!maquila && <SatelliteControl p={p} pick={(id) => setSelected(id)} />}
+      {editing && (
+        <ProviderForm
+          key={editing.id || 'new'}
+          value={editing}
+          send={send}
+          close={() => setEditing(null)}
+          seesMoney={seesMoney}
+        />
+      )}
       {provider && (
         <>
           <section className="production-panel">
             <div className="wk-section-head">
               <h2>{provider.name}</h2>
               <button className="wk-btn" onClick={() => setEditing(provider)}>
-                Editar datos y tarifas
+                {seesMoney ? 'Editar datos y tarifas' : 'Editar datos'}
               </button>
             </div>
             <dl className="production-provider-data">
@@ -886,31 +927,35 @@ function Providers({ ops, send, go, maquila }) {
                 <dd>{provider.address || 'Pendiente'}</dd>
               </div>
             </dl>
-            <div className="wk-table-wrap">
-              <table className="wk-table">
-                <thead>
-                  <tr>
-                    <th>Referencia</th>
-                    <th>Tarifa por prenda · COP</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(provider.rates).map(([r, n]) => (
-                    <tr key={r}>
-                      <td>{r}</td>
-                      <td>{money(n)}</td>
+            {seesMoney && (
+              <div className="wk-table-wrap">
+                <table className="wk-table">
+                  <thead>
+                    <tr>
+                      <th>Referencia</th>
+                      <th>Tarifa por prenda · COP</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="wk-caption">
-              {provider.source === 'excel'
-                ? 'Sin tarifas por referencia. Se digita la tarifa al definir referencias finales.'
-                : 'Tarifas de muestra.'}{' '}
-              Cada terminación conserva la tarifa vigente al confirmarse.
-            </p>
-            {!!provider.priceList?.length && (
+                  </thead>
+                  <tbody>
+                    {Object.entries(provider.rates).map(([r, n]) => (
+                      <tr key={r}>
+                        <td>{r}</td>
+                        <td>{money(n)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {seesMoney && (
+              <p className="wk-caption">
+                {provider.source === 'excel'
+                  ? 'Sin tarifas por referencia. La tarifa se fija aquí al definirse las referencias finales.'
+                  : 'Tarifas de muestra.'}{' '}
+                Cada terminación conserva la tarifa vigente al confirmarse.
+              </p>
+            )}
+            {seesMoney && !!provider.priceList?.length && (
               <>
                 <h3>Tarifas por tipo de prenda · SEGUIMIENTO 2026</h3>
                 <div className="wk-table-wrap">
@@ -953,7 +998,7 @@ function Providers({ ops, send, go, maquila }) {
                   </p>
                 </div>
                 <div>
-                  <Tag>{assignmentStatus(a, c).label}</Tag>{' '}
+                  <Tag>{assignmentStatus(a, c).label}</Tag> <Tag>{payStatus(a, c).label}</Tag>{' '}
                   <button className="wk-btn" onClick={() => go(`cuts/${c.id}`)}>
                     Abrir corte
                   </button>
@@ -971,9 +1016,13 @@ function Providers({ ops, send, go, maquila }) {
                     : 'Pendiente de recepción'}
                 </p>
               ))}
-              {a.bill ? (
+              {!seesMoney ? (
+                <p className="wk-caption">Tarifa, cuenta y pago: los maneja Administración.</p>
+              ) : a.bill ? (
                 <>
-                  <p>{money(a.bill.total)} · pendiente de firma y pago</p>
+                  <p>
+                    {money(a.bill.total)} · {payStatus(a, c).label.toLowerCase()}
+                  </p>
                   <PrintButton document={<ProductionBill bill={a.bill} />} />
                   <details>
                     <summary>Ver cuenta de cobro</summary>
@@ -987,16 +1036,26 @@ function Providers({ ops, send, go, maquila }) {
                       {a.outputs.length ? money(assignmentAmount(a)) : 'Valor pendiente de referencias finales'}
                     </strong>
                   </p>
-                  <BillButton a={a} c={c} provider={provider} send={send} />
+                  <PendingRates a={a} c={c} send={send} canPay={canPay(user?.id)} />
+                  <BillButton
+                    a={a}
+                    c={c}
+                    provider={provider}
+                    send={send}
+                    disabled={!canPay(user?.id) || ratesPending(a)}
+                  />
                   <p className="wk-caption">
                     {!payable(a)
                       ? assignmentStatus(a, c).next
-                      : !provider.document
-                        ? 'Registra la identificación del proveedor para preparar el documento.'
-                        : 'Asignación recibida y corregida. Lista para preparar la cuenta.'}
+                      : ratesPending(a)
+                        ? 'Fija la tarifa de cada referencia para preparar la cuenta.'
+                        : !provider.document
+                          ? 'Registra la identificación del proveedor para preparar el documento.'
+                          : 'Asignación recibida y corregida. Lista para preparar la cuenta.'}
                   </p>
                 </>
               )}
+              {seesMoney && <SatellitePayments a={a} c={c} send={send} canPay={canPay(user?.id)} />}
             </section>
           ))}
           {!assignments.length && (
@@ -1007,7 +1066,7 @@ function Providers({ ops, send, go, maquila }) {
     </>
   );
 }
-function ProviderForm({ value, send, close }) {
+function ProviderForm({ value, send, close, seesMoney }) {
   const [v, set] = useState(value);
   return (
     <form
@@ -1035,7 +1094,7 @@ function ProviderForm({ value, send, close }) {
             />
           </label>
         ))}
-        {(v.source === 'excel' && !Object.keys(v.rates).length ? [] : productionRefs).map((ref) => (
+        {(!seesMoney || (v.source === 'excel' && !Object.keys(v.rates).length) ? [] : productionRefs).map((ref) => (
           <label key={ref}>
             Tarifa {ref} · COP
             <input
@@ -1056,5 +1115,410 @@ function ProviderForm({ value, send, close }) {
         </button>
       </div>
     </form>
+  );
+}
+
+// Tarifas que Producción dejó pendientes al definir referencias finales. Las fija Administración (Yazmín o Martha).
+function PendingRates({ a, c, send, canPay }) {
+  const pending = a.outputs.filter((o) => !o.rate);
+  const [rates, setRates] = useState({});
+  if (!pending.length) return null;
+  return (
+    <div className="pay-box">
+      <strong>Tarifa por fijar</strong>
+      {pending.map((o) => (
+        <div className="pay-row" key={o.id}>
+          <span>
+            {o.ref} · {o.color} · {sum(o.quantities)} prendas
+          </span>
+          <label>
+            Tarifa por prenda · COP
+            <input
+              type="number"
+              min="1"
+              step="1"
+              disabled={!canPay}
+              value={rates[o.id] || ''}
+              onChange={(e) => setRates({ ...rates, [o.id]: e.target.value })}
+            />
+          </label>
+          <button
+            className="wk-btn"
+            disabled={!canPay || !(Number(rates[o.id]) > 0)}
+            onClick={() =>
+              send(
+                'PROD_RATE',
+                { cutId: c.id, assignmentId: a.id, outputId: o.id, rate: Number(rates[o.id]) },
+                `Tarifa de ${o.ref} fijada.`,
+              )
+            }
+          >
+            Fijar tarifa
+          </button>
+        </div>
+      ))}
+      {!canPay && <p className="wk-caption">Solo consulta: las tarifas las fijan Yazmín o Martha.</p>}
+    </div>
+  );
+}
+
+const PART = { anticipo: 'Anticipo 70 %', saldo: 'Saldo 30 %', total: 'Pago total' };
+// Pagos al satélite: con tintorería, 70 % al entregar a tintorería (sobre la tarifa acordada) y 30 % al entregar los
+// arreglos (lo que falta de la cuenta). Sin tintorería, la cuenta completa. Reunión del 12 de noviembre.
+function SatellitePayments({ a, c, send, canPay }) {
+  const [rate, setRate] = useState(''),
+    [notes, setNotes] = useState('');
+  const pays = paymentsOf(a),
+    advance = pays.find((x) => x.part === 'anticipo'),
+    closed = pays.some((x) => x.part === 'saldo' || x.part === 'total'),
+    dyed = c.route?.tintoreria === true,
+    canAdvance = dyed && !advance && !a.bill && reachedTintoreria(a),
+    estimate = Math.round(sum(a.quantities) * (Number(rate) || 0) * 0.7),
+    due = a.bill ? Math.max(0, a.bill.total - (advance?.amount || 0)) : 0;
+  return (
+    <div className="pay-box">
+      <div className="pay-head">
+        <strong>Pagos al satélite</strong>
+        <span className={`wk-status ${payStatus(a, c).tone}`}>{payStatus(a, c).label}</span>
+      </div>
+      <p className="wk-caption">
+        {dyed
+          ? 'Lleva tintorería: 70 % al entregar a tintorería y 30 % al entregar los arreglos.'
+          : c.route?.tintoreria == null && c.route
+            ? 'Tintorería por definir. Sin tintorería se paga la cuenta completa.'
+            : 'Sin tintorería: se paga la cuenta completa al prepararla.'}
+      </p>
+      {(a.payments || []).length > 0 && (
+        <ol className="pay-list">
+          {a.payments.map((x) => (
+            <li key={x.id} className={x.voided ? 'voided' : ''}>
+              <strong>{PART[x.part]}</strong> · {money(x.amount)} · {fmt(x.date.slice(0, 10))} · {x.by}
+              {x.notes && <small> · {x.notes}</small>}
+              {x.voided ? (
+                <small> · Anulado: {x.voided.reason}</small>
+              ) : (
+                canPay && (
+                  <VoidWithKey
+                    onConfirm={(authKey, reason) =>
+                      send(
+                        'PROD_PAY_VOID',
+                        { cutId: c.id, assignmentId: a.id, paymentId: x.id, authKey, reason },
+                        'Pago anulado con la llave de Martha.',
+                      )
+                    }
+                  />
+                )
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {canAdvance && (
+        <div className="pay-row">
+          <label>
+            Tarifa acordada por prenda · COP
+            <input
+              type="number"
+              min="1"
+              step="1"
+              disabled={!canPay}
+              value={rate}
+              onChange={(e) => setRate(e.target.value)}
+            />
+          </label>
+          <span>
+            {sum(a.quantities)} prendas · anticipo <strong>{money(estimate)}</strong>
+          </span>
+          <button
+            className="wk-btn primary"
+            disabled={!canPay || !(Number(rate) > 0)}
+            onClick={() =>
+              send(
+                'PROD_PAY',
+                { cutId: c.id, assignmentId: a.id, part: 'anticipo', rate: Number(rate), notes },
+                'Anticipo del 70 % registrado.',
+              )
+            }
+          >
+            Registrar anticipo 70 %
+          </button>
+        </div>
+      )}
+      {dyed && !advance && !reachedTintoreria(a) && (
+        <p className="wk-caption">El anticipo se habilita cuando el satélite entregue a tintorería.</p>
+      )}
+      {a.bill && !closed && (
+        <div className="pay-row">
+          <label>
+            Observaciones del pago
+            <input maxLength={200} disabled={!canPay} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </label>
+          <span>
+            {advance ? 'Saldo 30 %' : 'Total'} <strong>{money(due)}</strong>
+          </span>
+          <button
+            className="wk-btn primary"
+            disabled={!canPay}
+            onClick={() =>
+              send(
+                'PROD_PAY',
+                { cutId: c.id, assignmentId: a.id, part: advance ? 'saldo' : 'total', notes },
+                advance ? 'Saldo del 30 % registrado. Cuenta pagada.' : 'Pago total registrado.',
+              )
+            }
+          >
+            {advance ? 'Registrar saldo 30 %' : 'Registrar pago total'}
+          </button>
+        </div>
+      )}
+      {!canPay && <p className="wk-caption">Solo consulta: los pagos los registran Yazmín o Martha.</p>}
+    </div>
+  );
+}
+
+// Programación de corte de René (reunión del 12 nov): qué se corta, con qué tela, el código base de la foto y la fecha.
+// Va antes del trazo. Se ajusta (tablero, 15 dic: «no reprogramar sino ajustar») mientras no pase a corte.
+function ProgramBoard({ ops, send, go }) {
+  const p = ops.production,
+    programs = Array.isArray(p.programs) ? p.programs : [];
+  const blank = () => ({
+    date: '',
+    description: '',
+    fabric: '',
+    photoCode: '',
+    finalCode: '',
+    notes: '',
+    quantities: curve(),
+  });
+  const [editing, setEditing] = useState(null),
+    [cutting, setCutting] = useState(null);
+  const open = programs.filter((x) => x.status === 'Programado').sort((a, b) => a.date.localeCompare(b.date)),
+    done = programs.filter((x) => x.status !== 'Programado');
+  return (
+    <>
+      <PageHead
+        title="Programación de corte"
+        description="René programa con Martha qué se corta: tallas, referencia de tela, descripción, código de referencia base, código final y fecha. Va antes del trazo."
+      >
+        <button className="wk-btn primary" onClick={() => setEditing(blank())}>
+          <Plus size={18} />
+          Programar corte
+        </button>
+      </PageHead>
+      {editing && (
+        <form
+          className="production-panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (send('PROD_PROGRAM', { program: editing }, editing.id ? 'Programación ajustada.' : 'Corte programado.'))
+              setEditing(null);
+          }}
+        >
+          <h2>{editing.id ? `Ajustar ${editing.id}` : 'Nueva programación'}</h2>
+          <div className="wk-form-grid">
+            <label>
+              Fecha de programación
+              <input
+                type="date"
+                required
+                value={editing.date}
+                onChange={(e) => setEditing({ ...editing, date: e.target.value })}
+              />
+            </label>
+            <label>
+              Descripción
+              <input
+                required
+                maxLength={200}
+                value={editing.description}
+                onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+              />
+            </label>
+            <label>
+              Referencia de tela
+              <input
+                maxLength={200}
+                value={editing.fabric}
+                onChange={(e) => setEditing({ ...editing, fabric: e.target.value })}
+              />
+            </label>
+            <label>
+              Código de referencia base
+              <input
+                maxLength={200}
+                value={editing.photoCode}
+                onChange={(e) => setEditing({ ...editing, photoCode: e.target.value })}
+              />
+              <small>El de la foto o el molde</small>
+            </label>
+            <label>
+              Código final
+              <input
+                maxLength={200}
+                value={editing.finalCode || ''}
+                onChange={(e) => setEditing({ ...editing, finalCode: e.target.value })}
+              />
+              <small>La referencia con la que sale. Puede quedar para después</small>
+            </label>
+            <label>
+              Notas
+              <input
+                maxLength={200}
+                value={editing.notes}
+                onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+              />
+            </label>
+          </div>
+          <QuantityFields value={editing.quantities} onChange={(v) => setEditing({ ...editing, quantities: v })} />
+          <div className="production-actions">
+            <button className="wk-btn primary">
+              {editing.id ? 'Guardar' : 'Programar'} · {sum(editing.quantities)} prendas
+            </button>
+            <button type="button" className="wk-btn" onClick={() => setEditing(null)}>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      )}
+      {cutting && <NewCut send={send} go={go} program={cutting} close={() => setCutting(null)} />}
+      <section className="program-board">
+        <h2>Programados · {open.length}</h2>
+        {open.length ? (
+          <ol className="program-list">
+            {open.map((x) => (
+              <li key={x.id} className="program-card">
+                <div className="program-date">
+                  <strong>{fmt(x.date)}</strong>
+                  <small>{x.id}</small>
+                </div>
+                <div>
+                  <h3>{x.description}</h3>
+                  <p>
+                    {x.fabric ? `Tela ${x.fabric}` : 'Tela por definir'}
+                    {x.photoCode ? ` · base ${x.photoCode}` : ''}
+                    {x.finalCode ? ` · final ${x.finalCode}` : ' · código final por definir'} · {sum(x.quantities)}{' '}
+                    prendas
+                  </p>
+                  <p className="wk-caption">
+                    {sizes
+                      .filter((s) => q(x.quantities, s) > 0)
+                      .map((s) => `T${s}: ${x.quantities[s]}`)
+                      .join(' · ')}
+                    {x.notes ? ` · ${x.notes}` : ''}
+                  </p>
+                  {x.history.length > 1 && <p className="wk-caption">{x.history.at(-1)}</p>}
+                </div>
+                <div className="program-actions">
+                  <button className="wk-btn" onClick={() => setEditing({ finalCode: '', ...x })}>
+                    Ajustar
+                  </button>
+                  <button
+                    className="wk-btn primary"
+                    onClick={() => {
+                      setEditing(null);
+                      setCutting(x);
+                    }}
+                  >
+                    Pasar a corte
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Empty title="No hay cortes programados">Programa el próximo corte con su fecha, tela y tallas.</Empty>
+        )}
+        {done.length > 0 && (
+          <>
+            <h2>Ya en corte · {done.length}</h2>
+            <ul className="program-done">
+              {done.map((x) => (
+                <li key={x.id}>
+                  <span>
+                    {x.id} · {x.description} · {fmt(x.date)}
+                  </span>
+                  <button className="wk-text-button" onClick={() => go(`cuts/${x.cutId}`)}>
+                    Corte {x.cutId}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+// Control de satélites: enviado, vuelto, falta, calidad en la recepción y tiempo promedio. Producción lo ve sin dinero.
+function SatelliteControl({ p, pick }) {
+  const rows = satelliteControl(p),
+    [all, setAll] = useState(false);
+  const total = rows.reduce(
+    (t, r) => ({ sent: t.sent + r.sent, back: t.back + r.back, missing: t.missing + r.missing }),
+    { sent: 0, back: 0, missing: 0 },
+  );
+  return (
+    <section className="production-panel sat-control">
+      <div className="wk-section-head">
+        <div>
+          <h2>Control de satélites</h2>
+          <p>
+            {total.sent.toLocaleString('es-CO')} prendas enviadas · {total.back.toLocaleString('es-CO')} volvieron ·{' '}
+            <strong>{total.missing.toLocaleString('es-CO')} faltan por volver</strong>
+          </p>
+        </div>
+      </div>
+      <div className="wk-table-wrap">
+        <table className="wk-table">
+          <thead>
+            <tr>
+              <th>Satélite</th>
+              <th>Trabajos</th>
+              <th>Enviadas</th>
+              <th>Volvieron</th>
+              <th>Faltan</th>
+              <th>Calidad en Bodega</th>
+              <th>Tiempo promedio</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(all ? rows : rows.slice(0, 8)).map((r) => (
+              <tr key={r.id}>
+                <td>
+                  <button className="wk-text-button" onClick={() => pick(r.id)}>
+                    {r.name}
+                  </button>
+                </td>
+                <td>
+                  {r.assignments}
+                  {r.open > 0 && <small>{r.open} en el satélite</small>}
+                </td>
+                <td>{r.sent.toLocaleString('es-CO')}</td>
+                <td>
+                  <span className="sat-bar" style={{ '--p': r.sent ? r.back / r.sent : 0 }} />
+                  {r.back.toLocaleString('es-CO')}
+                </td>
+                <td>
+                  <strong>{r.missing.toLocaleString('es-CO')}</strong>
+                  {r.short > 0 && <small>{r.short} faltantes reportados</small>}
+                </td>
+                <td>{r.quality == null ? '—' : `${r.quality} % aptas`}</td>
+                <td>{r.avgDays == null ? '—' : `${r.avgDays} días`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > 8 && (
+        <button className="wk-btn" onClick={() => setAll(!all)}>
+          {all ? 'Ver los 8 con más pendientes' : `Ver los ${rows.length} satélites`}
+        </button>
+      )}
+      <p className="wk-caption">
+        Enviadas y vueltas salen de SEGUIMIENTO 2026 o del avance en COLOSO. La calidad sale de la recepción en Bodega y
+        el tiempo de las fechas que registra COLOSO; el Excel no trae la fecha de regreso, por eso muchos muestran «—».
+      </p>
+    </section>
   );
 }

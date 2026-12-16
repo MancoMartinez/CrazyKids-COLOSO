@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PageHead, Empty } from './ui/work.jsx';
 import { money } from './model.js';
 
-import { salesIndicators } from './salesMetrics.js';
+import { salesIndicators, periodRange, shiftAnchor } from './salesMetrics.js';
+import { today } from './operationsModel.js';
+import Odometer from './ui/Odometer.jsx';
 const days = (d) =>
   d == null
     ? 'Sin datos'
@@ -11,8 +13,37 @@ const days = (d) =>
       : d < 1
         ? `${Math.round(d * 24)} h`
         : `${d.toLocaleString('es-CO', { maximumFractionDigits: 1 })} días`;
+const PERIODS = [
+  ['day', 'Día'],
+  ['week', 'Semana'],
+  ['month', 'Mes'],
+  ['year', 'Año'],
+  ['all', 'Todo'],
+];
+const longDate = (d) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString('es-CO', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+function rangeText(period, range) {
+  if (!range) return 'Todo lo registrado';
+  if (period === 'day') return longDate(range.from);
+  if (period === 'year') return `Año ${range.from.slice(0, 4)}`;
+  if (period === 'month')
+    return new Date(`${range.from}T12:00:00Z`).toLocaleDateString('es-CO', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  return `${longDate(range.from)} al ${longDate(range.to)}`;
+}
 export default function SalesIndicators({ ops }) {
-  const k = salesIndicators(ops),
+  const [period, setPeriod] = useState('all'),
+    [anchor, setAnchor] = useState(today()),
+    range = periodRange(period, anchor);
+  const k = salesIndicators(ops, range),
     open = k.byStatus.filter((s) => ['En revisión', 'En empaque', 'Incompleto'].includes(s.status)),
     shipped = k.byStatus.find((s) => s.status === 'Despachado'),
     store = k.stores.reduce((a, s) => ({ count: a.count + s.count, total: a.total + s.total }), { count: 0, total: 0 });
@@ -22,6 +53,40 @@ export default function SalesIndicators({ ops }) {
         title="Indicadores de ventas"
         description="Pedidos, ventas por referencia y por local, y tiempo de envío a despacho, con lo registrado en COLOSO."
       />
+      <div className="period-bar" role="group" aria-label="Periodo de los indicadores">
+        <div className="period-seg">
+          {PERIODS.map(([p, l]) => (
+            <button key={p} aria-pressed={period === p} onClick={() => setPeriod(p)}>
+              {l}
+            </button>
+          ))}
+        </div>
+        {period !== 'all' && (
+          <div className="period-nav">
+            <button
+              className="wk-icon-button"
+              aria-label="Periodo anterior"
+              onClick={() => setAnchor(shiftAnchor(period, anchor, -1))}
+            >
+              ‹
+            </button>
+            <input
+              type="date"
+              value={anchor}
+              onChange={(e) => e.target.value && setAnchor(e.target.value)}
+              aria-label="Fecha del periodo"
+            />
+            <button
+              className="wk-icon-button"
+              aria-label="Periodo siguiente"
+              onClick={() => setAnchor(shiftAnchor(period, anchor, 1))}
+            >
+              ›
+            </button>
+          </div>
+        )}
+        <strong className="period-label">{rangeText(period, range)}</strong>
+      </div>
       <div className="adm-tiles">
         <Tile
           label="Pedidos en curso"
@@ -170,7 +235,9 @@ function Tile({ label, value, note }) {
   return (
     <div className="adm-tile">
       <small>{label}</small>
-      <strong>{value}</strong>
+      <strong>
+        <Odometer value={value} />
+      </strong>
       {note && <span>{note}</span>}
     </div>
   );

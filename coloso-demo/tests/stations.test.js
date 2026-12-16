@@ -12,8 +12,10 @@ import {
   supplyAvailable,
   preDone,
   finishingDone,
+  satelliteControl,
 } from '../src/productionModel.js';
 const act = (s, kind, args = {}, role = 'admin') => operationsReducer(s, { role, kind, ...args });
+const pay = (s, kind, args = {}, user = 'yazmin') => operationsReducer(s, { role: 'direction', user, kind, ...args });
 const cut = (s, id) => s.production.cuts.find((c) => c.id === id);
 const route = { laser: false, bordado: true, estampado: true, tintoreria: false, termo: false };
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
@@ -61,7 +63,7 @@ test('saved version 1 production is upgraded without losing its cuts or duplicat
   assert.equal(next.production.cuts.length, s.production.cuts.length);
   assert.equal(normalizeOperations(next), next);
 });
-test('stations before the satellite run in order, estampado needs its three steps, and assignment waits for them', () => {
+test('stations before the satellite run in order, estampado needs its four steps (termofijación included), and assignment waits for them', () => {
   let s = initialOperations();
   const quantities = { ...pcurve(), '12-18M': 10, 6: 20, XS: 5 };
   s = act(s, 'PROD_CREATE', { cutId: '900', base: 'Jean prueba', code: 'J9000', origin: 'CK', quantities, route });
@@ -110,7 +112,7 @@ test('stations before the satellite run in order, estampado needs its three step
   s = act(s, 'PROD_STATION', { cutId: '900', station: 'estampado', move: 'start', owner: 'Luis' });
   assert.equal(act(s, 'PROD_STATION', { cutId: '900', station: 'estampado', move: 'finish' }), s);
   assert.equal(act(s, 'PROD_STATION', { cutId: '900', station: 'estampado', move: 'step', step: 'lavado' }), s);
-  for (const step of ['revelado', 'estampado', 'lavado'])
+  for (const step of ['revelado', 'estampado', 'lavado', 'termofijacion'])
     s = act(s, 'PROD_STATION', { cutId: '900', station: 'estampado', move: 'step', step });
   s = act(s, 'PROD_STATION', {
     cutId: '900',
@@ -177,8 +179,10 @@ test('finishing: reception, floor, seven unordered tasks, then references and wa
   s = act(s, 'PROD_ADVANCE', args);
   assert.equal(cut(s, '901').assignments[0].stage, 'Terminación');
   const out = { ref: 'J9001', color: 'Azul', finish: 'Liso', quantities };
-  assert.equal(act(s, 'PROD_FINISH', { ...args, outputs: [out] }), s, 'sin tarifa no confirma');
-  s = act(s, 'PROD_FINISH', { ...args, outputs: [{ ...out, rate: 6000 }] });
+  s = act(s, 'PROD_FINISH', { ...args, outputs: [out] });
+  assert.equal(cut(s, '901').assignments[0].outputs[0].rate, 0, 'sin tarifa queda pendiente para Administración');
+  assert.equal(act(s, 'PROD_RATE', { ...args, outputId: '901-A1-1', rate: 6000 }), s, 'Producción no fija tarifas');
+  s = pay(s, 'PROD_RATE', { ...args, outputId: '901-A1-1', rate: 6000 });
   assert.equal(cut(s, '901').assignments[0].outputs[0].rate, 6000);
   s = act(
     s,
@@ -230,11 +234,157 @@ test('promotion is paid normally to the satellite; repairs still hold the bill; 
     },
     'warehouse',
   );
-  assert.equal(act(s, 'PROD_BILL', id), s, 'corrección pendiente bloquea');
+  assert.equal(pay(s, 'PROD_BILL', id), s, 'corrección pendiente bloquea');
   s = act(s, 'PROD_REPAIR', { ...id, outputId: '31-A1-1', size: '6', quantity: 1 }, 'warehouse');
-  s = act(s, 'PROD_BILL', { ...id, notes: 'Una prenda dañada: se negocia con el satélite.' });
+  s = pay(s, 'PROD_BILL', { ...id, notes: 'Una prenda dañada: se negocia con el satélite.' });
   const bill = cut(s, '31').assignments[0].bill;
   assert.equal(bill.total, 20 * 3700);
   assert.match(bill.notes, /negocia/);
   assert.equal(s.stock.F6161['6'], 9, 'promoción sigue fuera del inventario');
+});
+test('satellite with dyeing is paid 70 % on delivery to tintorería and 30 % with the repairs; without dyeing, in full', () => {
+  let s = initialOperations();
+  const quantities = { ...pcurve(), 6: 20 },
+    args = { cutId: '902', assignmentId: '902-A1' };
+  s = act(s, 'PROD_CREATE', {
+    cutId: '902',
+    base: 'Buzo prueba',
+    code: 'B9002',
+    origin: 'CK',
+    quantities,
+    route: { ...route, bordado: false, estampado: false, tintoreria: true },
+  });
+  s = act(act(s, 'PROD_ADVANCE', { cutId: '902' }), 'PROD_ADVANCE', { cutId: '902' });
+  s = act(s, 'PROD_ASSIGN', { cutId: '902', providerId: 'sat-1', quantities });
+  assert.equal(pay(s, 'PROD_PAY', { ...args, part: 'anticipo', rate: 5000 }), s, 'aún en el satélite');
+  s = act(s, 'PROD_ADVANCE', args);
+  assert.equal(cut(s, '902').assignments[0].stage, 'Tintorería');
+  assert.equal(act(s, 'PROD_PAY', { ...args, part: 'anticipo', rate: 5000 }), s, 'Producción no paga');
+  s = pay(s, 'PROD_PAY', { ...args, part: 'anticipo', rate: 5000 });
+  const advance = cut(s, '902').assignments[0].payments[0];
+  assert.equal(advance.amount, 70000, '20 prendas × 5.000 × 70 %');
+  assert.equal(advance.by, 'Yazmín');
+  assert.equal(pay(s, 'PROD_PAY', { ...args, part: 'anticipo', rate: 5000 }), s, 'un solo anticipo');
+  assert.equal(pay(s, 'PROD_PAY', { ...args, part: 'saldo' }), s, 'el saldo espera la cuenta');
+  const out = cut(s, '902').assignments[0];
+  const done = {
+    ...s,
+    production: {
+      ...s.production,
+      cuts: s.production.cuts.map((c) =>
+        c.id === '902'
+          ? {
+              ...c,
+              assignments: [
+                {
+                  ...out,
+                  stage: 'Terminado',
+                  outputs: [
+                    {
+                      id: '902-A1-1',
+                      ref: 'B9002',
+                      color: 'Gris',
+                      finish: 'Liso',
+                      rate: 5000,
+                      quantities,
+                      receipt: { good: quantities, repair: pcurve(), promotion: pcurve(), corrected: pcurve() },
+                    },
+                  ],
+                },
+              ],
+            }
+          : c,
+      ),
+    },
+  };
+  s = pay(done, 'PROD_PROVIDER', {
+    provider: { ...done.production.providers.find((p) => p.id === 'sat-1'), document: 'DEMO' },
+  });
+  s = pay(s, 'PROD_BILL', args);
+  assert.equal(cut(s, '902').assignments[0].bill.total, 100000);
+  assert.equal(pay(s, 'PROD_PAY', { ...args, part: 'total' }), s, 'con anticipo se paga el saldo');
+  s = pay(s, 'PROD_PAY', { ...args, part: 'saldo' });
+  assert.equal(cut(s, '902').assignments[0].payments[1].amount, 30000);
+});
+
+test('Martha assigns supplies by group and number; finishing checks them off and only then they leave the supply stock', () => {
+  let s = initialOperations();
+  const cat = realData.supplies.find((c) => c.name === 'BOTON NIÑA'),
+    item = cat.items.find((i) => i.r === '1'),
+    before = supplyAvailable(s.production, 'BOTON NIÑA', item),
+    plan = { cutId: '28', category: 'BOTON NIÑA', ref: '1', qty: 20 };
+  assert.equal(act(s, 'PROD_SUPPLY_PLAN', plan), s, 'Producción no asigna');
+  assert.equal(pay(s, 'PROD_SUPPLY_PLAN', plan, 'contabilidad'), s, 'contabilidad solo consulta');
+  assert.equal(pay(s, 'PROD_SUPPLY_PLAN', { ...plan, ref: '9999' }, 'martha'), s, 'el número debe existir en el grupo');
+  s = pay(s, 'PROD_SUPPLY_PLAN', plan, 'martha');
+  s = pay(
+    s,
+    'PROD_SUPPLY_PLAN',
+    {
+      ...plan,
+      category: 'APLIQUES NIÑA',
+      ref: realData.supplies.find((c) => c.name === 'APLIQUES NIÑA').items[0].r,
+      qty: 150,
+    },
+    'martha',
+  );
+  const [button, patch] = cut(s, '28').supplyPlan;
+  assert.equal(button.kind, 'Insumo');
+  assert.equal(patch.kind, 'Aplique');
+  assert.equal(supplyAvailable(s.production, 'BOTON NIÑA', item), before, 'asignar no descuenta');
+  assert.equal(act(s, 'PROD_SUPPLY_CHECK', { cutId: '28', planId: button.id, owner: 'Ana' }, 'warehouse'), s);
+  s = act(s, 'PROD_SUPPLY_CHECK', { cutId: '28', planId: button.id, owner: 'Ana' });
+  assert.equal(supplyAvailable(s.production, 'BOTON NIÑA', item), before - 20);
+  assert.equal(cut(s, '28').supplyPlan[0].checked.owner, 'Ana');
+  assert.equal(act(s, 'PROD_SUPPLY_CHECK', { cutId: '28', planId: button.id, owner: 'Ana' }), s, 'una sola vez');
+  assert.equal(pay(s, 'PROD_SUPPLY_PLAN', { cutId: '28', remove: button.id }, 'martha'), s, 'lo entregado no se quita');
+  s = pay(s, 'PROD_SUPPLY_PLAN', { cutId: '28', remove: patch.id }, 'martha');
+  assert.equal(cut(s, '28').supplyPlan.length, 1);
+});
+
+test('René programs a cut with date, fabric, description and photo code; it can be rescheduled until it becomes a cut', () => {
+  let s = initialOperations();
+  const program = {
+    date: '2026-12-10',
+    description: 'Jogger niña',
+    fabric: 'French terry gris',
+    photoCode: 'J7001',
+    quantities: { ...pcurve(), 6: 12, 8: 12 },
+  };
+  assert.equal(act(s, 'PROD_PROGRAM', { program }, 'sales'), s);
+  assert.equal(act(s, 'PROD_PROGRAM', { program: { ...program, date: '10/12' } }), s, 'fecha obligatoria');
+  s = act(s, 'PROD_PROGRAM', { program });
+  const id = s.production.programs[0].id;
+  s = act(s, 'PROD_PROGRAM', { program: { ...program, id, date: '2026-12-12' } });
+  assert.equal(s.production.programs[0].date, '2026-12-12');
+  assert.match(s.production.programs[0].history.at(-1), /Ajustado: fecha del 2026-12-10 al 2026-12-12/);
+  s = act(s, 'PROD_CREATE', {
+    cutId: '903',
+    programId: id,
+    base: program.description,
+    code: program.photoCode,
+    origin: 'CK',
+    quantities: program.quantities,
+  });
+  assert.equal(cut(s, '903').program.fabric, 'French terry gris');
+  assert.equal(s.production.programs[0].status, 'En corte');
+  assert.equal(s.production.programs[0].cutId, '903');
+  assert.equal(act(s, 'PROD_PROGRAM', { program: { ...program, id, date: '2026-12-20' } }), s, 'ya es corte');
+  assert.equal(
+    act(s, 'PROD_CREATE', { cutId: '904', programId: id, base: 'x', origin: 'CK', quantities: program.quantities }),
+    s,
+    'una programación pasa a corte una sola vez',
+  );
+});
+
+test('satellite control adds up sent, returned and missing garments per satellite from SEGUIMIENTO and COLOSO', () => {
+  const s = initialOperations(),
+    rows = satelliteControl(s.production);
+  assert.ok(rows.length > 10);
+  for (const r of rows) {
+    assert.ok(r.back <= r.sent);
+    assert.ok(r.missing <= r.sent - r.back + 0);
+  }
+  const top = rows[0];
+  assert.ok(top.missing >= rows[rows.length - 1].missing, 'ordenado por lo que falta');
 });

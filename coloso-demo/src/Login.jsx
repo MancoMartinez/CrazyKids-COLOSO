@@ -1,77 +1,91 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { users, demoKey } from './users.js';
-import { roles } from './operationsModel.js';
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { demoKey, findUser } from './users.js';
 
-// Entrada de demostración: muestra qué ve cada tipo de usuario. No es seguridad real.
+// Inicio de sesión: usuario y contraseña, con opción de recordar el usuario en el equipo. En la demo la contraseña
+// es la misma para todos y no es seguridad real; las cuentas propias llegan con el servidor.
+// El usuario se reconoce con findUser (users.js).
+
+const REMEMBER = 'coloso-usuario';
+const remembered = () => {
+  try {
+    return localStorage.getItem(REMEMBER) || '';
+  } catch {
+    return '';
+  }
+};
+
 export default function Login({ onEnter }) {
-  const [id, setId] = useState(''),
+  const [name, setName] = useState(remembered),
     [key, setKey] = useState(''),
+    [show, setShow] = useState(false),
+    [remember, setRemember] = useState(() => !!remembered()),
     [error, setError] = useState('');
-  const u = users.find((x) => x.id === id);
   const enter = (e) => {
     e.preventDefault();
-    if (!u) return;
-    if (key !== demoKey) {
-      setError('Clave incorrecta. La clave de demostración es 1234.');
+    const u = findUser(name);
+    if (!u || key !== demoKey) {
+      setError('Usuario o contraseña incorrectos.');
       return;
+    }
+    try {
+      if (remember) localStorage.setItem(REMEMBER, name.trim());
+      else localStorage.removeItem(REMEMBER);
+    } catch {
+      /* sin almacenamiento: se entra igual */
     }
     onEnter(u);
   };
   return (
     <form className="work-login" onSubmit={enter}>
-      <div className="work-access-list" role="radiogroup" aria-label="Usuario">
-        {users.map((x) => (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={x.id === id}
-            key={x.id}
-            onClick={() => {
-              setId(x.id);
-              setError('');
-            }}
-          >
-            <span className="work-access-icon">{x.name.replace('Crazy Kids · ', '').slice(0, 2).toUpperCase()}</span>
-            <span>
-              <strong>{x.name}</strong>
-              <b>
-                {roles[x.role].label} · {x.title}
-              </b>
-              <small>{x.sees}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="work-login-key">
-        <label>
-          Clave de {u ? u.name : 'usuario'}
-          <input
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={20}
-            value={key}
-            disabled={!u}
-            onChange={(e) => {
-              setKey(e.target.value);
-              setError('');
-            }}
-          />
-        </label>
-        <button className="wk-btn primary" disabled={!u || !key}>
-          Entrar <ArrowRight size={16} />
+      <label>
+        Usuario
+        <input
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setError('');
+          }}
+        />
+      </label>
+      <label className="login-pass">
+        Contraseña
+        <input
+          type={show ? 'text' : 'password'}
+          autoComplete="current-password"
+          value={key}
+          onChange={(e) => {
+            setKey(e.target.value);
+            setError('');
+          }}
+        />
+        <button
+          type="button"
+          className="login-eye"
+          aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-pressed={show}
+          onClick={() => setShow(!show)}
+        >
+          {show ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
-      </div>
+      </label>
+      <button className="wk-btn primary" disabled={!name.trim() || !key}>
+        Ingresar <ArrowRight size={16} />
+      </button>
+      <label className="login-remember">
+        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+        Recordar mi usuario en este equipo
+      </label>
+      <p className="login-help">¿No puedes entrar? Pide tu usuario o una contraseña nueva a Administración.</p>
       {error && (
         <p className="wk-error" role="alert">
           {error}
         </p>
       )}
-      <p className="wk-caption">
-        Clave de demostración para todos los usuarios: 1234. Acceso simulado para mostrar qué ve cada persona: los datos
-        viven en este navegador y no hay servidor. Los usuarios de Producción y de los locales son genéricos.
-      </p>
     </form>
   );
 }

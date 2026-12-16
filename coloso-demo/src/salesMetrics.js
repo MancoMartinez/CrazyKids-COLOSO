@@ -2,8 +2,38 @@ import { orderUnits, orderTotal } from './operationsModel.js';
 // Indicadores de ventas calculados con lo registrado en COLOSO. Primer avance del «Tablero de indicadores» del board.
 const statuses = ['En revisión', 'En empaque', 'Incompleto', 'Despachado', 'Devuelto'];
 const when = (ops, id, start) => ops.history.find((h) => h.id === id && h.text?.startsWith(start))?.time;
-export function salesIndicators(ops) {
-  const orders = ops.orders.filter((o) => o.seller === 'Adiela' || o.example || o.source);
+// Filtro de fechas del tablero (28 nov): día, semana (lunes a domingo), mes, año o todo. Fechas en texto AAAA-MM-DD.
+const iso = (d) => d.toISOString().slice(0, 10);
+export function periodRange(period, anchor) {
+  if (period === 'all' || !/^\d{4}-\d\d-\d\d$/.test(anchor || '')) return null;
+  const d = new Date(`${anchor}T12:00:00Z`),
+    y = d.getUTCFullYear(),
+    m = d.getUTCMonth();
+  if (period === 'day') return { from: anchor, to: anchor };
+  if (period === 'week') {
+    const monday = new Date(d);
+    monday.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const sunday = new Date(monday);
+    sunday.setUTCDate(monday.getUTCDate() + 6);
+    return { from: iso(monday), to: iso(sunday) };
+  }
+  if (period === 'month')
+    return { from: iso(new Date(Date.UTC(y, m, 1, 12))), to: iso(new Date(Date.UTC(y, m + 1, 0, 12))) };
+  if (period === 'year') return { from: `${y}-01-01`, to: `${y}-12-31` };
+  return null;
+}
+export function shiftAnchor(period, anchor, step) {
+  const d = new Date(`${anchor}T12:00:00Z`);
+  if (period === 'day') d.setUTCDate(d.getUTCDate() + step);
+  if (period === 'week') d.setUTCDate(d.getUTCDate() + 7 * step);
+  if (period === 'month') d.setUTCMonth(d.getUTCMonth() + step, 1);
+  if (period === 'year') d.setUTCFullYear(d.getUTCFullYear() + step);
+  return iso(d);
+}
+const within = (range, date) => !range || (!!date && date.slice(0, 10) >= range.from && date.slice(0, 10) <= range.to);
+export function salesIndicators(ops, range = null) {
+  const orders = ops.orders.filter((o) => (o.seller === 'Adiela' || o.example || o.source) && within(range, o.date));
+  const remissions = ops.retail.remissions.filter((r) => within(range, r.at));
   const byStatus = statuses.map((s) => {
     const rows = orders.filter((o) => o.status === s);
     return {
@@ -25,8 +55,7 @@ export function salesIndicators(ops) {
       add(l.ref, l.name, 'orderUnits', u, u * l.price);
       refs[l.ref].shipped += o.status === 'Despachado' ? Object.values(l.packed).reduce((a, b) => a + b, 0) : 0;
     }
-  for (const r of ops.retail.remissions)
-    for (const l of r.lines) add(l.ref, l.name, 'storeUnits', l.qty, l.qty * l.price);
+  for (const r of remissions) for (const l of r.lines) add(l.ref, l.name, 'storeUnits', l.qty, l.qty * l.price);
   const times = orders
     .map((o) => {
       const a = when(ops, o.id, 'Adiela envió'),
@@ -35,7 +64,7 @@ export function salesIndicators(ops) {
     })
     .filter((x) => x != null && x >= 0);
   const stores = ops.retail.stores.map((s) => {
-    const rows = ops.retail.remissions.filter((r) => r.storeId === s.id);
+    const rows = remissions.filter((r) => r.storeId === s.id);
     return {
       name: s.name,
       count: rows.length,
