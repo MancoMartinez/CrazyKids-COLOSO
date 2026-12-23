@@ -1,6 +1,6 @@
 // Locales: artículos, listas de precios, clientes, remisiones con descuento manual, inventario por local y surtido desde Bodega.
 // Reemplaza la parte de remisión de FacturPOS. La factura legal sigue en World Office y no se construye aquí.
-import real from './data/real2026.js';
+import real from '#datos';
 import { users, storeStaff } from './users.js';
 import { lonaOut, warehousePeople } from './lonas.js';
 const text = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 200;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   LogOut,
   ArrowRight,
@@ -39,6 +39,11 @@ import Login from './Login.jsx';
 import LiveSales from './LiveSales.jsx';
 import SalesIndicators from './SalesIndicators.jsx';
 import { userById } from './users.js';
+import { conServidor } from './servidor/modo.js';
+import Conexion, { SinConexion, useAvisoServidor } from './servidor/Conexion.jsx';
+import MiCuenta from './servidor/MiCuenta.jsx';
+import './servidor/servidor.css';
+import { salir } from './servidor/sesion.js';
 import './operations.css';
 import './taller.css';
 import './marca.css';
@@ -126,7 +131,12 @@ export default function Operations({ persisted = true }) {
     [notice, setNotice] = useState('');
   const [, , , area, section, id] = pathname.split('/');
   const go = (part = '') => navigate(`/demo/operations/${role}${part ? '/' + part : ''}`);
+  useAvisoServidor(setNotice);
   const exit = () => {
+    if (conServidor) {
+      salir();
+      return;
+    }
     setRole(null);
     navigate('/demo/operations');
   };
@@ -152,6 +162,8 @@ export default function Operations({ persisted = true }) {
     if (message) setNotice(changed ? message : 'No se pudo completar. Revisa los datos y el estado del pedido.');
     return changed;
   };
+  // El mapa, el recorrido en vivo y la elección de perfil son de la demo: con servidor cada persona entra a su área.
+  if (conServidor && !roles[area]) return <Navigate to={`/demo/operations/${role}`} replace />;
   if (area === 'mapa') return <ProcessMap />;
   if (area === 'envivo') return <LiveSales />;
   if (area && roles[area] && !roles[role]) return null;
@@ -259,9 +271,13 @@ export default function Operations({ persisted = true }) {
         >
           {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </button>
-        <a className="wk-btn quiet" href="#/demo/operations/mapa" onClick={() => setRole(null)}>
-          Mapa
-        </a>
+        {conServidor ? (
+          <MiCuenta />
+        ) : (
+          <a className="wk-btn quiet" href="#/demo/operations/mapa" onClick={() => setRole(null)}>
+            Mapa
+          </a>
+        )}
         <button className="wk-btn quiet" aria-label="Cerrar sesión" onClick={exit}>
           <LogOut size={17} />
           <span>Cerrar sesión</span>
@@ -291,8 +307,15 @@ export default function Operations({ persisted = true }) {
           </nav>
           <AreaArt area={role} />
           <footer>
-            <span className="work-online" />
-            Demo · datos en este navegador<small>Sesión de {user.name}</small>
+            {conServidor ? (
+              <Conexion />
+            ) : (
+              <>
+                <span className="work-online" />
+                Demo · datos en este navegador
+              </>
+            )}
+            <small>Sesión de {user.name}</small>
           </footer>
         </aside>
         <main id="main" tabIndex={-1} className="work-main">
@@ -300,9 +323,9 @@ export default function Operations({ persisted = true }) {
             <span>{r.label}</span>
             <ArrowRight size={13} />
             <strong>{menus[role].find((m) => m[0] === current)?.[1] || r.label}</strong>
-            <small>Guardado en este navegador</small>
+            <small>{conServidor ? 'Datos compartidos' : 'Guardado en este navegador'}</small>
           </div>
-          <OperationsTour compact />
+          {conServidor ? <SinConexion /> : <OperationsTour compact />}
           {!persisted && (
             <p className="wk-error" role="alert">
               El navegador no pudo guardar los cambios. Mantén esta pestaña abierta para conservar el trabajo de la

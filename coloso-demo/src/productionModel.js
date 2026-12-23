@@ -1,5 +1,5 @@
 import { addColorQuantities } from './colorInventory.js';
-import real from './data/real2026.js';
+import real from '#datos';
 import { userById, authorized } from './users.js';
 
 // Tallas de producción: las 18 columnas de CORTES 2026. Ventas conserva sus 8 tallas.

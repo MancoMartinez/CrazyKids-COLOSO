@@ -117,8 +117,12 @@ export const storeStaff = ['Karen', 'Nana', 'Mariana', 'Sofía', 'Vanessa'];
 // Llave de autorización de Martha (Juan, 3 de diciembre): autoriza rebajas, descuentos y cambios de precio, y anular
 // pagos ya registrados. La de la demo es de ejemplo; Martha la cambia en Permisos.
 const demoAuthKey = '7777';
+// Con servidor, el navegador nunca recibe la llave: esta marca deja pasar la acción y el servidor decide.
+export const llaveEnServidor = 'la-revisa-el-servidor';
 export const authorized = (state, key) =>
-  typeof key === 'string' && key.length > 0 && key === (state?.authKey || demoAuthKey);
+  typeof key === 'string' &&
+  key.length > 0 &&
+  (state?.authKey === llaveEnServidor || key === (state?.authKey || demoAuthKey));
 
 // Reconoce al usuario por su identificador (martha, paola, produccion, local-2281…) o por su nombre, sin importar
 // mayúsculas ni tildes.

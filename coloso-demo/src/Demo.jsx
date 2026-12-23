@@ -2,6 +2,7 @@ import Operations from './Operations.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from './store.js';
+import { conServidor } from './servidor/modo.js';
 import { playSound } from './sound.js';
 import { JourneyGuide, CleanState } from './JourneyGuide.jsx';
 import icon from './assets/ck-icon.png';
@@ -102,7 +103,7 @@ export default function Demo({ view, onSearch }) {
   const [toast, setToast] = useState('');
   const [persisted, setPersisted] = useState(true);
   useEffect(() => {
-    setPersisted(saveStored('ck-demo-v1', state));
+    if (!conServidor) setPersisted(saveStored('ck-demo-v1', state));
   }, [state]);
   useEffect(() => {
     if (!toast) return;

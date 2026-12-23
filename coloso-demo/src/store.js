@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { initialState, demoReducer, readStored } from './model.js';
 import { userById, defaultUser } from './users.js';
+import { conServidor } from './servidor/modo.js';
+import { sesionServidor } from './servidor/sesion.js';
 
 const readRole = () => {
   try {
@@ -42,9 +44,11 @@ export const useStore = create(
       scenePulse: 0,
       sound: true,
       demoRevision: 0,
-      opsRole: readRole(),
-      opsUser: readUser(),
-      setOpsRole: (opsRole) =>
+      // Con servidor, el área y el usuario salen de la sesión y no se eligen en el navegador.
+      opsRole: sesionServidor ? sesionServidor.usuario.role : readRole(),
+      opsUser: sesionServidor ? sesionServidor.usuario.id : readUser(),
+      setOpsRole: (opsRole) => {
+        if (sesionServidor) return;
         set((s) => {
           const opsUser = opsRole
             ? userById(s.opsUser)?.role === opsRole
@@ -53,15 +57,18 @@ export const useStore = create(
             : null;
           remember(opsRole, opsUser);
           return { opsRole, opsUser };
-        }),
+        });
+      },
       setOpsUser: (id) => {
         const u = userById(id);
-        if (!u) return;
+        if (!u || sesionServidor) return;
         remember(u.role, u.id);
         set({ opsRole: u.role, opsUser: u.id });
       },
       toggleSound: () => set((s) => ({ sound: !s.sound })),
-      demo: { ...initialState(), ...readStored('ck-demo-v1', initialState()) },
+      demo: sesionServidor
+        ? { ...initialState(), operations: sesionServidor.cliente.visible }
+        : { ...initialState(), ...readStored('ck-demo-v1', initialState()) },
       estimate: {
         leads: '200',
         ticket: '500000',
@@ -75,7 +82,13 @@ export const useStore = create(
       alternarTema: () => set((s) => ({ tema: s.tema === 'oscuro' ? 'claro' : 'oscuro' })),
       setSeccion: (seccion) => set((s) => ({ seccion, recorridas: [...new Set([...s.recorridas, seccion])] })),
       setScene: (scene) => set({ scene }),
-      dispatch: (action) =>
+      dispatch: (action) => {
+        if (sesionServidor) {
+          // La acción viaja al servidor; el estado visible llega por la suscripción de abajo.
+          const { type, kind, ...datos } = action;
+          if (type === 'OPS') sesionServidor.cliente.enviar(kind, datos);
+          return;
+        }
         set((s) => {
           const demo = demoReducer(
             s.demo,
@@ -87,19 +100,23 @@ export const useStore = create(
             demoRevision: ['RESET', 'CLEAR', 'START'].includes(action.type) ? s.demoRevision + 1 : s.demoRevision,
             scenePulse: demo.history.length !== s.demo.history.length ? s.scenePulse + 1 : s.scenePulse,
           };
-        }),
+        });
+      },
     }),
     {
-      name: 'crazykids-experience-v2',
+      name: conServidor ? 'coloso-preferencias' : 'crazykids-experience-v2',
       version: 1,
       migrate: (saved) => ({ ...saved, tema: 'claro' }),
-      partialize: (s) => ({
-        tema: s.tema,
-        sound: s.sound,
-        recorridas: s.recorridas,
-        demo: s.demo,
-        estimate: s.estimate,
-      }),
+      // Con servidor, en el equipo solo quedan el tema y el sonido: ningún dato del negocio.
+      partialize: (s) =>
+        conServidor
+          ? { tema: s.tema, sound: s.sound }
+          : { tema: s.tema, sound: s.sound, recorridas: s.recorridas, demo: s.demo, estimate: s.estimate },
     },
   ),
 );
+
+sesionServidor?.cliente.suscribir(({ visible }) => {
+  const { demo } = useStore.getState();
+  if (demo.operations !== visible) useStore.setState({ demo: { ...demo, operations: visible } });
+});

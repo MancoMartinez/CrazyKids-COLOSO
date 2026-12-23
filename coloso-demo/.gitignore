@@ -4,3 +4,7 @@ dist-single/
 test-results/
 # Carpetas de otros asistentes que no se usan
 .cursor/
+
+# Servidor: web compilada y base de datos embebida de cada equipo
+dist-servidor/
+.coloso-datos/

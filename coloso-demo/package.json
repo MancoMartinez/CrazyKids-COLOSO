@@ -12,11 +12,20 @@
     "test:browser": "node tests/browser.mjs",
     "test:coverage": "node --test --experimental-test-coverage tests/*.test.js",
     "audit:sin-uso": "npx -y knip@5 --no-exit-code",
-    "audit:arquitectura": "npx -y dependency-cruiser@18 src --config .dependency-cruiser.cjs --output-type err",
+    "audit:arquitectura": "npx -y dependency-cruiser@18 src server --config .dependency-cruiser.cjs --output-type err",
     "audit": "npm run audit:sin-uso && npm run audit:arquitectura && npm run test:coverage",
-    "format": "npx -y prettier@3 --write src tests"
+    "format": "npx -y prettier@3 --write src tests server",
+    "servidor:web": "vite build --mode servidor",
+    "servidor:cuentas": "node --conditions=coloso-servidor server/cuentas.js",
+    "servidor": "node --conditions=coloso-servidor server/index.js",
+    "test:servidor": "node --conditions=coloso-servidor --test server/pruebas/*.test.js",
+    "test:servidor:navegador": "node --conditions=coloso-servidor server/pruebas/navegador.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fastify/compress": "^9.4.2",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/static": "^11.0.0",
     "@fontsource-variable/archivo": "^5.2.0",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource/dm-mono": "^5.2.0",
@@ -27,10 +36,12 @@
     "@react-three/drei": "9.122.0",
     "@react-three/fiber": "8.18.0",
     "d3": "7.9.0",
+    "fastify": "^5.12.10",
     "framer-motion": "11.18.2",
     "lucide-react": "^0.468.0",
     "matter-js": "0.20.0",
     "pdfjs-dist": "4.10.38",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6",
@@ -45,5 +56,14 @@
     "terser": "^5.49.0",
     "vite": "^5.4.21",
     "vite-plugin-singlefile": "^2.3.3"
+  },
+  "imports": {
+    "#datos": {
+      "coloso-servidor": "./src/data/remota.js",
+      "default": "./src/data/real2026.js"
+    }
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

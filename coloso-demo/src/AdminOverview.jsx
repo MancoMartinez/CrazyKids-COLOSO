@@ -19,6 +19,8 @@ import { fmt } from './ProductionStations.jsx';
 import Odometer from './ui/Odometer.jsx';
 import CostSheet from './CostSheet.jsx';
 import { SatelliteStats, CarteraHeat, BasePrices } from './AdminStats.jsx';
+import { conServidor } from './servidor/modo.js';
+import CuentasPanel from './servidor/CuentasPanel.jsx';
 
 const Tile = ({ label, value, note }) => (
   <div className="adm-tile">
@@ -410,6 +412,7 @@ export default function AdminOverview({ ops, section, go, send, user }) {
           description="Qué registra y qué consulta cada área sobre la información compartida."
         />
         <AuthKeyPanel ops={ops} send={send} isMartha={!!user?.caps?.includes('authorize')} />
+        {conServidor && user?.caps?.includes('authorize') && <CuentasPanel />}
         <section className="production-panel">
           <div className="wk-table-wrap">
             <table className="wk-table">
@@ -480,11 +483,20 @@ export default function AdminOverview({ ops, section, go, send, user }) {
             </table>
           </div>
           <p className="wk-caption">
-            Estas reglas ya se aplican en la demo: cada área abre solo sus pantallas y cada acción comprueba el perfil
-            activo. Bodega no muestra precios ni costos en ninguna pantalla. Falta confirmar si Producción debe ver
-            tarifas y cuentas. La demo tiene ocho usuarios con entrada por clave de demostración: Martha, Contabilidad,
-            Adiela, Producción, Bodega y uno por local. Usuarios con contraseña propia, jerarquías y auditoría requieren
-            servidor.
+            {conServidor ? (
+              <>
+                El servidor aplica estas reglas: cada área recibe solo sus datos y cada cambio queda guardado con
+                usuario, fecha y hora. Producción no recibe tarifas ni cuentas.
+              </>
+            ) : (
+              <>
+                Estas reglas ya se aplican en la demo: cada área abre solo sus pantallas y cada acción comprueba el
+                perfil activo. Bodega no muestra precios ni costos en ninguna pantalla. Falta confirmar si Producción
+                debe ver tarifas y cuentas. La demo tiene ocho usuarios con entrada por clave de demostración: Martha,
+                Contabilidad, Adiela, Producción, Bodega y uno por local. Usuarios con contraseña propia, jerarquías y
+                auditoría requieren servidor.
+              </>
+            )}
           </p>
         </section>
       </>
@@ -654,7 +666,9 @@ function AuthKeyPanel({ ops, send, isMartha }) {
             y de satélites). Las rebajas de los locales ya no la piden.
           </p>
         </div>
-        <span className="wk-status">{ops.authKey ? 'Llave propia' : 'Llave de ejemplo: 7777'}</span>
+        <span className="wk-status">
+          {ops.authKey ? (conServidor ? 'Guardada en el servidor' : 'Llave propia') : 'Llave de ejemplo: 7777'}
+        </span>
       </div>
       {isMartha ? (
         <div className="pay-row">

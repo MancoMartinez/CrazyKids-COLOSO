@@ -1,3 +1,4 @@
+import { conServidor } from './servidor/modo.js';
 import { lineKey, colorKey } from './colorInventory.js';
 import React, { useState } from 'react';
 import { Plus, Trash2, Send, ArrowRight, Search, FileText, Shirt, FileUp, Zap } from 'lucide-react';
@@ -68,7 +69,11 @@ export default function SalesWorkspace({ ops, send, go, section, id, persisted }
           description="Conserva la estructura de tu orden en papel. Las referencias vienen del catálogo de Bodega y los precios, de Artículos y precios."
         >
           <span className="wk-saved">
-            {persisted ? 'Borrador guardado en este navegador' : 'Borrador en esta sesión'}
+            {conServidor
+              ? 'Borrador guardado en tu cuenta'
+              : persisted
+                ? 'Borrador guardado en este navegador'
+                : 'Borrador en esta sesión'}
           </span>
           <PrintButton document={<BlankOrderDocument />}>Orden en blanco</PrintButton>
         </PageHead>

@@ -1,6 +1,24 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.jsx", "tests/*.test.js", "tests/*.mjs", "scripts/**/*.{js,mjs,cjs}"],
-  "project": ["src/**/*.{js,jsx}", "tests/**/*.{js,mjs}", "scripts/**/*.{js,mjs,cjs}"],
-  "ignore": ["archive-v1/**"]
+  "entry": [
+    "src/main.jsx",
+    "tests/*.test.js",
+    "tests/*.mjs",
+    "scripts/**/*.{js,mjs,cjs}",
+    "server/index.js",
+    "server/cuentas.js",
+    "server/pruebas/*.{js,mjs}",
+    "src/servidor/arranque.jsx",
+    "src/servidor/Acceso.jsx",
+    "src/data/remota.js"
+  ],
+  "project": [
+    "src/**/*.{js,jsx}",
+    "tests/**/*.{js,mjs}",
+    "scripts/**/*.{js,mjs,cjs}",
+    "server/**/*.{js,mjs}"
+  ],
+  "ignore": [
+    "archive-v1/**"
+  ]
 }

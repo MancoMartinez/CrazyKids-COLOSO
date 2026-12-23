@@ -222,6 +222,7 @@ test('volume migration adds matching stock and reservations once without changin
 test('partial delivery by reference: ready lines leave first with their client date; the order closes with the last', () => {
   let s = initialOperations();
   const d = exampleDraft();
+  d.date = '2026-12-10'; // fechas fijas: la prueba no depende del día en que corre
   d.deliveryDate = '2026-12-31';
   d.lines[0].scheduled = '2026-12-15';
   assert.ok(

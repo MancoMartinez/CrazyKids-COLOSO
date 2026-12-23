@@ -1,6 +1,6 @@
 # CrazyKids-COLOSO
 
-Plataforma interna y de ventas para Crazy Kids (ropa infantil). COLOSO es el nombre del software. Hoy es una demo local de un solo navegador, sin servidor ni usuarios reales.
+Plataforma interna y de ventas para Crazy Kids (ropa infantil). COLOSO es el nombre del software. Corre como demo en un navegador o con servidor, base de datos y usuarios propios (`coloso-demo/SERVIDOR.md`).
 
 ## Contenido
 
@@ -21,6 +21,16 @@ npm install
 npm run dev      # http://127.0.0.1:5274
 npm test         # pruebas del modelo
 npm run single   # un solo index.html en dist-single/
+```
+
+## Correr con servidor (varios usuarios)
+
+```sh
+cd coloso-demo
+npm install
+npm run servidor:web
+npm run servidor:cuentas   # muestra las contraseñas temporales una sola vez
+npm run servidor           # http://127.0.0.1:5280
 ```
 
 Usuarios de demostración y clave: ver `contexto/04-reunion-12-nov-2026-respuestas-y-pendientes.md`.

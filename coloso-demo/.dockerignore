@@ -1,0 +1,18 @@
+# Los datos reales de Crazy Kids no entran en la imagen.
+src/data/real2026.js
+docs
+entregables
+node_modules
+dist
+dist-single
+dist-servidor
+.coloso-datos
+.claude
+.agents
+.cursor
+.impeccable
+.mcp.json
+.git
+tests
+scripts
+*.command

@@ -1,6 +1,11 @@
 # COLOSO · instrucciones para Claude Code
 
-COLOSO es el software interno de Crazy Kids (ropa infantil). Esta carpeta es una demo local en React + Vite: sin servidor, con el estado guardado en el navegador (localStorage). No la presentes como una aplicación desplegada ni multiusuario.
+COLOSO es el software interno de Crazy Kids (ropa infantil). Esta carpeta tiene dos formas de correr con las mismas pantallas y reglas:
+
+- **Demo** (`npm run dev`): React + Vite, sin servidor, con el estado en el navegador (localStorage).
+- **Con servidor** (`npm run servidor`): varios usuarios, base de datos PostgreSQL y contraseñas propias. Ver `SERVIDOR.md`.
+
+No presentes la versión con servidor como publicada hasta comprobar que está desplegada.
 
 ## Reglas del negocio
 
@@ -13,12 +18,21 @@ COLOSO es el software interno de Crazy Kids (ropa infantil). Esta carpeta es una
 ## Comandos
 
 - `npm run dev`: servidor local en http://127.0.0.1:5274/#/demo/operations
-- `npm test`: pruebas de los modelos (deben pasar las 55)
+- `npm test`: pruebas de los modelos (deben pasar las 71)
+- `npm run test:servidor`: pruebas del servidor (deben pasar las 18)
 - `npm run audit`: código sin uso (knip) y reglas de arquitectura (dependency-cruiser)
 - `npm run format`: Prettier sobre src y tests
 - `npm run single`: compila un solo archivo en `dist-single/index.html`
 
 Usuarios de la demo (clave 1234): Adiela (Ventas), Paola (Bodega), Producción (Corte y Producción), Gran San 2281 (Local), Johana (Administración de locales), Martha (Administración).
+
+## Servidor
+
+- Las reglas del negocio viven solo en `src/*Model.js`. El servidor las importa desde `server/dominio/reglas.js`: no las copies.
+- Capas: `http` → `aplicacion` → `dominio` e `infra`. `npm run audit:arquitectura` lo comprueba.
+- Todo dato nuevo que tenga dinero o sea reservado se filtra en `server/aplicacion/vista.js` y se agrega a `server/pruebas/privacidad.test.js`.
+- Nada que importe modelos, usuarios o datos entra en `src/servidor/Acceso.jsx`: es la única página pública.
+- `src/data/real2026.js` no entra en la web con servidor ni en la imagen de Docker.
 
 ## Sistema visual «Taller»
 
